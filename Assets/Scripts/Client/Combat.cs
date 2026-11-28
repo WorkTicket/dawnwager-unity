@@ -114,6 +114,50 @@ namespace Wolfsun
         }
 
         /// <summary>A played card flies from its owner, hangs in the air so it can be read, then slams into its lane.</summary>
+        /// <summary>
+        /// Announces a played card: it rises from its owner's hand to the middle of the table, holds so it can be
+        /// read, then fades away before the spell or unit takes over. It never travels to the target.
+        /// </summary>
+        private IEnumerator CardShowcase(RectTransform layer, Card card, int side, Vector2 from, Color accent)
+        {
+            if (!layer || reduceMotion) yield break;
+            const int w = 270, h = 383;
+            Vector2 mid = new Vector2(960f, -500f);
+            var ghost = PaperCard(card, 0, 0, w, h, card.Cost, false, layer, false);
+            var group = ghost.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            ghost.pivot = new Vector2(.5f, .5f);
+            ghost.SetAsLastSibling();
+            var caption = OutlinedText(ghost, side == 0 ? "YOU PLAY" : "OPPONENT PLAYS", 0, -46, w, 38, 26, accent, true, TextAnchor.MiddleCenter, 16);
+            caption.raycastTarget = false;
+            UiSound("card-select");
+            const float fly = .3f, hold = .62f, leave = .16f;
+            for (float t = 0; t < fly && ghost; t += Time.unscaledDeltaTime)
+            {
+                float k = EaseOut(t / fly);
+                ghost.anchoredPosition = Vector2.Lerp(from, mid, k);
+                ghost.localScale = Vector3.one * Mathf.Lerp(.55f, 1f, k);
+                ghost.localRotation = Quaternion.Euler(0, 0, (1f - k) * (side == 0 ? -8f : 8f));
+                group.alpha = Mathf.Clamp01(t / (fly * .5f));
+                yield return null;
+            }
+            if (ghost) { ghost.anchoredPosition = mid; ghost.localRotation = Quaternion.identity; group.alpha = 1f; }
+            StartCoroutine(RingFx(layer, mid, 150f, 330f, accent, .5f, 0f));
+            for (float t = 0; t < hold && ghost; t += Time.unscaledDeltaTime)
+            {
+                ghost.localScale = Vector3.one * (1f + .025f * Mathf.Sin(t / hold * Mathf.PI));
+                yield return null;
+            }
+            for (float t = 0; t < leave && ghost; t += Time.unscaledDeltaTime)
+            {
+                float k = EaseIn(t / leave);
+                ghost.localScale = Vector3.one * (1f + .12f * k);
+                group.alpha = 1f - k;
+                yield return null;
+            }
+            if (ghost) Destroy(ghost.gameObject);
+        }
+
         private IEnumerator CardSlam(RectTransform layer, Card card, Vector2 from, Vector2 to, Color accent)
         {
             if (!layer || reduceMotion) yield break;

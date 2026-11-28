@@ -64,6 +64,7 @@ namespace Wolfsun
             DrawLeftHud();
             DrawHand(legal);
             DrawControls(legal, choices);
+            DrawTurnClock();
             if (match.Opening) OpeningPanel();
             if (tutorialMatch) DrawTutorialCoach();
         }
@@ -194,14 +195,18 @@ namespace Wolfsun
             Medal(tile, "Health", unit.Hp.ToString(), 120 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Pic(tile, Foundry + "UnitPlate", 44 * sc, 180 * sc, 88 * sc, 30 * sc, new Color(1, 1, 1, .92f));
             OutlinedText(tile, unit.Card.Name, 50 * sc, 182 * sc, 76 * sc, 26 * sc, Mathf.RoundToInt(14 * sc), unit.Card.Legendary ? Gold : White, true, TextAnchor.MiddleCenter, 8);
-            if (unit.Shield) Pic(tile, Foundry + "Shield", (TileW - 44) * sc, 0, 44 * sc, 44 * sc);
-            if (unit.Guard)
+            // Status glyphs sit in the gap between the two stat medals, never over the painted figure.
+            var marks = new List<(string glyph, Color color)>();
+            if (unit.Guard) marks.Add(("◆", Frost));
+            if (unit.Card.Rush && !unit.Spent) marks.Add(("➤", Gold));
+            if (unit.Shield) marks.Add(("✦", new Color32(255, 236, 160, 255)));
+            if (unit.Spent) marks.Add(("z", Muted));
+            for (int i = 0; i < marks.Count && i < 3; i++)
             {
-                ColorBox(tile, "Guard chip", 0, 0, 70, 24, new Color(.08f, .2f, .3f, .9f));
-                OutlinedText(tile, "◆ Guard", 2, 1, 66, 22, 14, Frost, true, TextAnchor.MiddleCenter, 9);
+                float mx = (TileW * sc - marks.Count * 20f * sc) / 2f + i * 20f * sc;
+                ColorBox(tile, "Mark chip", mx, 160 * sc, 18 * sc, 18 * sc, new Color(.04f, .06f, .09f, .85f));
+                OutlinedText(tile, marks[i].glyph, mx - 2 * sc, 158 * sc, 22 * sc, 22 * sc, Mathf.RoundToInt(15 * sc), marks[i].color, true, TextAnchor.MiddleCenter, 8);
             }
-            else if (unit.Card.Rush) OutlinedText(tile, "Rush", 2, 2, 62, 22, 14, Gold, true, TextAnchor.MiddleLeft, 9);
-            if (unit.Spent) OutlinedText(tile, "zzz", TileW * sc / 2f - 30, 4, 60, 22, 15, Muted, false, TextAnchor.MiddleCenter, 9);
             if (target) Pic(tile, Foundry + "TargetNode", TileW * sc / 2f - 36, TileH * sc / 2f - 56, 72, 72);
             Action act = null;
             if (target) act = () => CommitMove(choices.First(m => m.Target == unit.Key));

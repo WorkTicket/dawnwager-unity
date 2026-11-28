@@ -183,27 +183,34 @@ namespace Wolfsun
                 PlayerPrefs.SetInt("wolfsun.reduceMotion", reduceMotion ? 1 : 0);
                 Render();
             }, true, reduceMotion);
-            Label(root, "Fullscreen", 740, 428, 300, 56, 26, White, true);
-            TableButton(Screen.fullScreen ? "On" : "Off", 1056, 428, 150, 56, () => { ToggleFullscreen(); Render(); }, !Application.isEditor, Screen.fullScreen);
-            Label(root, "Fast enemy turns", 740, 504, 300, 56, 26, White, true);
-            TableButton(fastEnemy ? "On" : "Off", 1056, 504, 150, 56, () =>
+            Label(root, "Fullscreen", 740, 420, 300, 56, 26, White, true);
+            TableButton(Screen.fullScreen ? "On" : "Off", 1056, 420, 150, 56, () => { ToggleFullscreen(); Render(); }, !Application.isEditor, Screen.fullScreen);
+            Label(root, "Fast enemy turns", 740, 488, 300, 56, 26, White, true);
+            TableButton(fastEnemy ? "On" : "Off", 1056, 488, 150, 56, () =>
             {
                 fastEnemy = !fastEnemy;
                 PlayerPrefs.SetInt("wolfsun.fastEnemy", fastEnemy ? 1 : 0);
                 Render();
             }, true, fastEnemy);
-            Label(root, "Opponent skill", 740, 576, 300, 44, 26, White, true);
+            Label(root, "Turn timer", 740, 556, 300, 56, 26, White, true);
+            TableButton(turnTimerOn ? "75 s" : "Off", 1056, 556, 150, 56, () =>
+            {
+                turnTimerOn = !turnTimerOn;
+                PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0);
+                Render();
+            }, true, turnTimerOn);
+            Label(root, "Opponent skill", 740, 624, 300, 44, 26, White, true);
             string[] levels = { "Easy", "Normal", "Hard" };
             for (int i = 0; i < 3; i++)
             {
                 int level = i;
-                TableButton(levels[i], 740 + i * 150, 628, 140, 52, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
+                TableButton(levels[i], 740 + i * 150, 674, 140, 52, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
             }
-            SafeText(root, "Practice and campaign. The tutorial always uses Easy.", 740, 686, 440, 28, 15, Quiet, false, TextAnchor.UpperLeft, 12);
-            TableButton("How It Works", 740, 728, 440, 56, () => { settings = false; OpenRules(); });
+            SafeText(root, "Practice and campaign. The tutorial always uses Easy.", 740, 732, 440, 28, 15, Quiet, false, TextAnchor.UpperLeft, 12);
+            TableButton("How It Works", 740, 768, 440, 50, () => { settings = false; OpenRules(); });
             bool inMatch = page == Page.Battle && match != null && match.Winner < 0;
             if (inMatch)
-                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 740, 794, 440, 56, () =>
+                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 740, 824, 440, 50, () =>
                 {
                     if (!concedeArmed) { concedeArmed = true; UiSound("deny"); Render(); return; }
                     concedeArmed = false;
@@ -213,9 +220,9 @@ namespace Wolfsun
                     Render();
                 });
             else if (page != Page.Home)
-                TableButton("Main Menu", 740, 794, 440, 56, () => Go(Page.Home));
-            TableButton(page == Page.Battle ? "Resume" : "Close", 740, 860, 440, 66, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0", 740, 936, 440, 28, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
+                TableButton("Main Menu", 740, 824, 440, 50, () => Go(Page.Home));
+            TableButton(page == Page.Battle ? "Resume" : "Close", 740, 882, 440, 58, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0", 740, 948, 440, 28, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
         }
 
         // ---------------------------------------------------------------- inspect
