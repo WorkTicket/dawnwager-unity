@@ -67,6 +67,7 @@ namespace Wolfsun
             }
             MixLog();
             choosing = false; selected = ActionKind.Pass; cursor = -1;
+            if (played != null) RecordPlay(side, played);
             Render();
             var layer = CardAnimationLayer();
             QueuePhaseFeedback(layer, oldRound, oldTurn, move);

@@ -49,6 +49,7 @@ namespace Wolfsun
             pendingRelicChoices=Array.Empty<string>();pendingRelicEncounter="";
             PlayerPrefs.SetInt("dawnwager.rated",0);
             ResetPhaseAnnouncements();
+            playHistory.Clear();
         }
 
         private void Command(Move move, Vector2? dragOrigin = null)

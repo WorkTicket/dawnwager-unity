@@ -62,6 +62,7 @@ namespace Wolfsun
             DrawChargeRow();
             DrawHeroPower();
             DrawLeftHud();
+            DrawPlayHistory();
             DrawHand(legal);
             DrawControls(legal, choices);
             DrawTurnClock();
