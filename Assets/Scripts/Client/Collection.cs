@@ -10,6 +10,7 @@ namespace Wolfsun
     public sealed partial class Game
     {
         private const string FilterLetters = "AMJHLN";
+        private int costFilter;
         private const int GridCols = 6, GridRows = 2, GridW = 205, GridH = 290;
 
         private static bool CardMatchesQuery(Card card, string query)
@@ -25,6 +26,9 @@ namespace Wolfsun
         {
             var cards = Catalog.All.Where(c => c.Faction != 'X' && c.Faction != 'P');
             if (filter > 0 && filter <= FilterLetters.Length) cards = cards.Where(c => c.Faction == FilterLetters[filter - 1]);
+            if (costFilter == 1) cards = cards.Where(c => c.Cost <= 2);
+            else if (costFilter == 2) cards = cards.Where(c => c.Cost >= 3 && c.Cost <= 4);
+            else if (costFilter == 3) cards = cards.Where(c => c.Cost >= 5);
             if (ownedOnly) cards = cards.Where(c => owned.Contains(c.Id));
             string q = profile.collectionQuery;
             cards = cards.Where(c => CardMatchesQuery(c, q));
@@ -82,10 +86,11 @@ namespace Wolfsun
             for (int i = 0; i < labels.Length; i++)
             {
                 int f = i;
-                float tx = 50 + i * 150;
+                float tx = 50 + i * 128;
                 TextLink(labels[i], tx, 262, 140, 48, 25, filter == f ? Gold : Muted, () => { filter = f; collectionPage = 0; UiSound("tab"); Render(); });
                 if (filter == f) ColorBox(root, "Tab line", tx, 310, 100, 3, Gold);
             }
+            TableButton(new[] { "Any cost", "Cost 0-2", "Cost 3-4", "Cost 5+" }[costFilter], 940, 266, 140, 44, () => { costFilter = (costFilter + 1) % 4; collectionPage = 0; UiSound("tab"); Render(); }, true, costFilter != 0);
             TableButton(ownedOnly ? "Owned only" : "Show all", 1090, 266, 140, 44, () => { ownedOnly = !ownedOnly; collectionPage = 0; Render(); }, true, ownedOnly);
             DrawSearchField(1244, 264, 130, 48);
 
@@ -178,7 +183,7 @@ namespace Wolfsun
             // list
             var rows = build.GroupBy(x => x).Select(g => new { Card = Catalog.Get(g.Key), Count = g.Count() })
                 .OrderBy(r => r.Card.Cost).ThenBy(r => r.Card.Name).ToList();
-            var scroll = ScrollPanel(root, 1410, 552, 472, 430, rows.Count * 34 + 8);
+            var scroll = ScrollPanel(root, 1410, 552, 472, 378, rows.Count * 34 + 8);
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
@@ -191,6 +196,14 @@ namespace Wolfsun
                 Click(line, () => RemoveDeck(id)).transition = Selectable.Transition.None;
                 BindPreview(line, id, null);
             }
+            TableButton("Copy Code", 1416, 938, 220, 46, () =>
+            {
+                GUIUtility.systemCopyBuffer = EncodeDeck(profile.hero, build);
+                status = "Deck code copied to the clipboard.";
+                UiSound("click");
+                Render();
+            });
+            TableButton("Paste Code", 1656, 938, 220, 46, () => ImportDeckCode(GUIUtility.systemCopyBuffer));
             TableButton("Recommended", 1416, 996, 150, 52, () =>
             {
                 build = Campaign.Recommend(owned, profile.hero).ToList();
@@ -200,6 +213,34 @@ namespace Wolfsun
             });
             TableButton("Clear", 1576, 996, 120, 52, () => { build.Clear(); status = ""; Render(); });
             TableButton("Revert", 1706, 996, 170, 52, () => { build = profile.deck.ToList(); status = "Reverted to your saved deck."; Render(); });
+        }
+
+        // Deck codes: "DW1-" + base64("hero;id,id,...") so a list can be shared as one line of text.
+        private static string EncodeDeck(string hero, List<string> ids) =>
+            "DW1-" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(hero + ";" + string.Join(",", ids)));
+
+        private void ImportDeckCode(string code)
+        {
+            code = (code ?? "").Trim();
+            try
+            {
+                if (!code.StartsWith("DW1-")) throw new FormatException();
+                var parts = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(code.Substring(4))).Split(';');
+                if (parts.Length != 2) throw new FormatException();
+                var ids = parts[1].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).ToList();
+                foreach (var id in ids) Catalog.Get(id);
+                if (UnlockedHero(parts[0])) profile.hero = parts[0];
+                build = ids;
+                CommitDeckIfLegal();
+                status = DeckLegal ? "Deck imported." : "Imported. " + DeckProblem();
+                UiSound("click");
+            }
+            catch (Exception e) when (e is FormatException || e is InvalidOperationException)
+            {
+                status = "That is not a valid deck code. Copy one first, then press Paste Code.";
+                UiSound("deny");
+            }
+            Render();
         }
     }
 }

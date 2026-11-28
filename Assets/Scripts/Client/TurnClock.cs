@@ -46,7 +46,7 @@ namespace Wolfsun
             if (acting && !clockActing) turnClock = TurnSeconds;
             clockActing = acting;
             if (!acting) return;
-            if (settings || showRules || inspected != null || presenting) return;
+            if (settings || showRules || inspected != null || presenting || pendingPlay != null) return;
             turnClock -= Time.unscaledDeltaTime;
             PaintClock();
             if (turnClock > 0f) return;
