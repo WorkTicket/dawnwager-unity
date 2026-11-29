@@ -27,7 +27,7 @@ namespace Wolfsun
         }
         [Serializable] private sealed class Profile
         {
-            public int progress, wins, losses, sealsClaimed, embers;
+            public int progress, wins, losses, sealsClaimed, embers, xp;
             public string hero="A23";
             public string[] deck=Campaign.Starter;
             public List<DeckSlot> loadouts=new List<DeckSlot>();

@@ -106,6 +106,8 @@ namespace Wolfsun
             ChromePanel(root, "Wallet", 1500, 22, 380, 56, "Panel");
             Pic(root, Foundry + "Attack", 1516, 30, 40, 40);
             Label(root, profile.embers + " Embers", 1564, 22, 300, 56, 24, Gold, true, TextAnchor.MiddleLeft);
+            LevelOf(profile.xp, out int homeLevel, out int homeInto, out int homeNeed);
+            SafeText(root, "Level " + homeLevel + " · " + homeInto + "/" + homeNeed + " XP", 1564, 72, 300, 22, 16, Muted, false, TextAnchor.MiddleLeft, 11);
             CirclePortrait(root, HeroArt(profile.hero), 1418, 18, 64, HeroFrameArt(profile.hero));
             Label(root, hero.Name, 1170, 24, 232, 28, 21, White, true, TextAnchor.MiddleRight);
             Label(root, Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), 1170, 52, 232, 24, 15, Muted, false, TextAnchor.MiddleRight);
@@ -168,7 +170,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "fx-split-5";
+        private const string BuildStamp = "rewards-6";
 
         private bool concedeArmed, refundArmed;
 
@@ -330,6 +332,18 @@ namespace Wolfsun
                 SafeText(root, "You: " + matchPlays[0] + " cards, " + matchAttacks[0] + " attacks   ·   Foe: " + matchPlays[1] + " cards, " + matchAttacks[1] + " attacks",
                     906, 258, 900, 26, 19, Muted, false, TextAnchor.MiddleLeft, 12);
             float y = 290;
+            if (lastReward.embers > 0 || lastReward.xp > 0)
+            {
+                ChromePanel(root, "Rewards", 900, y, 920, 92, "Panel");
+                OutlinedText(root, "+" + lastReward.embers + " Embers", 924, y + 8, 260, 40, 28, Gold, true, TextAnchor.MiddleLeft, 16);
+                SafeText(root, "+" + lastReward.xp + " XP" + (lastReward.levelEmbers > 0 ? "   ·   Level up! +" + lastReward.levelEmbers + " Embers" : ""), 924, y + 48, 620, 30, 20,
+                    lastReward.levelAfter > lastReward.levelBefore ? AllySage : White, false, TextAnchor.MiddleLeft, 12);
+                LevelOf(profile.xp, out int level, out int into, out int need);
+                SafeText(root, "Level " + level, 1560, y + 10, 240, 30, 24, Gold, true, TextAnchor.MiddleRight, 14);
+                ColorBox(root, "XP track", 1560, y + 52, 240, 12, new Color(1, 1, 1, .16f));
+                ColorBox(root, "XP fill", 1560, y + 52, 240f * into / Mathf.Max(1, need), 12, Gold);
+                y += 104;
+            }
             if (!string.IsNullOrEmpty(status))
             {
                 SafeText(root, status, 906, y, 900, 36, 22, Gold, false, TextAnchor.MiddleLeft, 14);
