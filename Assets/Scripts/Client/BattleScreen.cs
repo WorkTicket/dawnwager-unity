@@ -59,6 +59,7 @@ namespace Wolfsun
             if(presenting || !ResolveWithMotion(0,move,dragOrigin))return;
             Schedule();
         }
+        private float cueDelay;
         private string MixLog()
         {
             var newBeats=match.Log.Skip(listened).Where(b=>!string.IsNullOrEmpty(b.Sound)).ToList();
@@ -87,7 +88,8 @@ namespace Wolfsun
                 ordered.Add(beat.Sound);
             }
             if(ordered.Count==0)ordered.Add(newBeats[newBeats.Count-1].Sound);
-            StartCoroutine(PlayCueQueue(ordered));
+            float wait=cueDelay;cueDelay=0f;
+            StartCoroutine(PlayCueQueue(ordered,wait));
             return ordered[0];
         }
 
@@ -104,8 +106,9 @@ namespace Wolfsun
             return null;
         }
 
-        private System.Collections.IEnumerator PlayCueQueue(System.Collections.Generic.List<string> cues)
+        private System.Collections.IEnumerator PlayCueQueue(System.Collections.Generic.List<string> cues,float wait=0f)
         {
+            if(wait>0f)yield return new WaitForSecondsRealtime(wait);
             string lastVariation=null;
             int burst=0;
             float burstWindow=Time.unscaledTime;

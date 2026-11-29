@@ -195,6 +195,11 @@ namespace Wolfsun
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
             if (keyboard != null) BattleKeys(keyboard);
+            if (presenting && page == Page.Battle && match != null && !ai)
+            {
+                var pointer = Mouse.current;
+                if ((pointer != null && pointer.leftButton.wasPressedThisFrame) || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)) SkipPresentation();
+            }
             if (dragLayer != null) RefreshDrag();
             TickTurnClock();
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || presenting) return;

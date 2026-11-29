@@ -32,11 +32,38 @@ namespace Wolfsun
             relay.EndDrag = e => EndHandDrag(e);
         }
 
+        /// <summary>An unplayable card shakes, says why, and settles back instead of silently ignoring the drag.</summary>
+        private void DenyCard(RectTransform card, int slot)
+        {
+            UiSound("deny");
+            var hand = match.Players[0].Hand;
+            if (slot < hand.Count)
+            {
+                var def = Catalog.Get(hand[slot]);
+                int cost = match.Cost(0, def), have = match.Players[0].Charge;
+                Callout(cost > have ? "Needs " + cost + " Charge (you have " + have + ")" : "No legal target for " + def.Name, EnemyCopper);
+            }
+            if (!reduceMotion && card) StartCoroutine(ShakeCard(card));
+        }
+
+        private IEnumerator ShakeCard(RectTransform card)
+        {
+            const float duration = .24f;
+            Vector2 home = card.anchoredPosition;
+            for (float t = 0; t < duration && card; t += Time.unscaledDeltaTime)
+            {
+                float k = t / duration;
+                card.anchoredPosition = home + new Vector2(Mathf.Sin(k * Mathf.PI * 6f) * 6f * (1f - k * .5f), 0f);
+                yield return null;
+            }
+            if (card) card.anchoredPosition = home;
+        }
+
         private void BeginHandDrag(RectTransform source, int slot, PointerEventData e)
         {
             if (!canAct || presenting || dragLayer != null) return;
             var options = match.Legal(0).Where(m => m.Kind == ActionKind.Play && m.Slot == slot).ToArray();
-            if (options.Length == 0) { UiSound("deny"); return; }
+            if (options.Length == 0) { DenyCard(source, slot); return; }
             ClearCardPreview();
             dragPointer = e.pointerId;
             dragTargets.Clear();
@@ -54,7 +81,7 @@ namespace Wolfsun
                 }
                 else if (move.Target == 0 && move.Lane >= 0)
                 {
-                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .05f));
+                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .16f));
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Target == 0 && move.Lane < 0)
@@ -99,7 +126,7 @@ namespace Wolfsun
         private static Color BaseGlow(Move move) =>
             move.Kind == ActionKind.Attack ? new Color(1f, .4f, .32f, .26f)
             : move.Kind == ActionKind.March ? new Color(.6f, .8f, 1f, .16f)
-            : move.Target != 0 ? new Color(1f, .8f, .4f, .24f) : new Color(1f, .9f, .62f, .05f);
+            : move.Target != 0 ? new Color(1f, .8f, .4f, .24f) : new Color(1f, .9f, .62f, .16f);
 
         /// <summary>Runs every frame while dragging: moves the carried card or aim chain and pulses every legal target.</summary>
         private void RefreshDrag()
@@ -115,7 +142,7 @@ namespace Wolfsun
                 var c = BaseGlow(target.Move);
                 bool hovered = hit != null && target.Move == hit;
                 bool piece = target.Move.Target != 0;
-                c.a = hovered ? (piece ? .16f : .14f) : c.a * (piece ? .22f : 1f) * (.75f + .5f * pulse);
+                c.a = hovered ? (piece ? .16f : .3f) : c.a * (piece ? .22f : 1f) * (.75f + .5f * pulse);
                 var edge = new Color(c.r, c.g, c.b, hovered ? 1f : .5f + .35f * pulse);
                 // Targets that are units or the Bastion are marked by their corner brackets only; nothing tints the art.
                 if (piece || target.Area.name == "Bastion") c.a = 0f;

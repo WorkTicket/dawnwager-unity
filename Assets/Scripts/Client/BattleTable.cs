@@ -437,16 +437,17 @@ namespace Wolfsun
                 float tilt = -t * 2.2f;
                 float y = HandBaseY + t * t * 5f - (picked ? 46 : 0);
                 var rect = PaperCard(card, x0 + i * step, y, HandCardW, HandCardH, match.Cost(0, card), picked, root, false);
-                // No standing glow on the hand: a playable card only lights up while hovered (or while picked up).
+                // Affordable cards keep a soft standing glow and brighten on hover.
                 RawImage hoverGlow = null;
                 if (playable && !picked)
                 {
                     hoverGlow = Pic(rect, Foundry + "CardPlayableGlow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y);
                     hoverGlow.transform.SetSiblingIndex(1);
                     hoverGlow.raycastTarget = false;
-                    hoverGlow.enabled = false;
+                    if (hoverGlow.texture == null) { Destroy(hoverGlow.gameObject); hoverGlow = null; }
+                    else hoverGlow.color = new Color(1, 1, 1, .55f); // standing glow: affordable cards are always readable
                 }
-                if (!playable && canAct) Pic(rect, Foundry + "CardShadow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y, new Color(0, 0, 0, .45f));
+                if (!playable && canAct) Pic(rect, Foundry + "CardShadow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y, new Color(0, 0, 0, .6f));
                 var size = rect.sizeDelta;
                 rect.pivot = new Vector2(.5f, .5f);
                 rect.anchoredPosition = new Vector2(x0 + i * step + size.x / 2f, -(y + size.y / 2f));
@@ -454,7 +455,7 @@ namespace Wolfsun
                 handPoints[slot] = rect;
                 Click(rect, () => SelectHand(slot)).transition = Selectable.Transition.None;
                 BindHandHover(rect, card.Id, tilt, picked, hoverGlow);
-                if (playable) BindCardDrag(rect, slot);
+                if (canAct) BindCardDrag(rect, slot);
             }
         }
 
@@ -500,7 +501,7 @@ namespace Wolfsun
             {
                 UiSound("hover");
                 if (pinned || dragLayer != null) return;
-                if (hoverGlow) hoverGlow.enabled = true;
+                if (hoverGlow) hoverGlow.color = Color.white;
                 card.SetAsLastSibling();
                 // Lift and enlarge so the full rules are comfortably readable.
                 // Lift only as far as keeps the enlarged card covering the resting card's bottom edge, so the pointer
@@ -509,7 +510,7 @@ namespace Wolfsun
             };
             relay.Exit = () =>
             {
-                if (hoverGlow) hoverGlow.enabled = false;
+                if (hoverGlow) hoverGlow.color = new Color(1, 1, 1, .55f);
                 if (pinned) return;
                 TweenCard(card, rest, 1f, restTilt, .12f);
             };
