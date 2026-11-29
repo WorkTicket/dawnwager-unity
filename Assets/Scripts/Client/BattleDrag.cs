@@ -116,8 +116,10 @@ namespace Wolfsun
                 bool hovered = hit != null && target.Move == hit;
                 bool piece = target.Move.Target != 0;
                 c.a = hovered ? (piece ? .16f : .14f) : c.a * (piece ? .22f : 1f) * (.75f + .5f * pulse);
-                target.Glow.color = c;
                 var edge = new Color(c.r, c.g, c.b, hovered ? 1f : .5f + .35f * pulse);
+                // Targets that are units or the Bastion are marked by their corner brackets only; nothing tints the art.
+                if (piece || target.Area.name == "Bastion") c.a = 0f;
+                target.Glow.color = c;
                 for (int i = 0; i < target.Area.childCount; i++)
                 {
                     var child = target.Area.GetChild(i);
@@ -197,14 +199,15 @@ namespace Wolfsun
                 if (move.Target != 0 && battlePieces.TryGetValue(move.Target, out var victim) && victim)
                 {
                     var c = RootCenter(victim);
-                    var box = ColorBox(dragLayer, "Target", c.x - victim.rect.width / 2f, c.y - victim.rect.height / 2f, victim.rect.width, victim.rect.height, new Color(1, .45f, .35f, .24f));
+                    var box = ColorBox(dragLayer, "Target", c.x - victim.rect.width / 2f, c.y - victim.rect.height / 2f, victim.rect.width, victim.rect.height, new Color(1, .45f, .35f, 0f));
                     TargetBrackets(box, victim.rect.width, victim.rect.height);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Kind == ActionKind.Attack && move.Target == 0 && heroBadges[1])
                 {
                     var c = RootCenter(heroBadges[1]);
-                    var box = ColorBox(dragLayer, "Bastion", c.x - 100, c.y - 120, 200, 200, new Color(1, .45f, .35f, .2f));
+                    var box = ColorBox(dragLayer, "Bastion", c.x - 100, c.y - 120, 200, 200, new Color(1, .45f, .35f, 0f));
+                    TargetBrackets(box, 200, 200);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Kind == ActionKind.March && move.Lane >= 0)
@@ -225,8 +228,8 @@ namespace Wolfsun
                         veil.GetComponent<Image>().raycastTarget = false;
                     }
             arrowFrom = RootCenter(tile);
-            var ring = Pic(dragLayer, Foundry + "UnitTokenGlow", arrowFrom.x - tile.rect.width / 2f - 18, arrowFrom.y - tile.rect.height / 2f - 18, tile.rect.width + 36, tile.rect.height + 36, Gold);
-            ring.raycastTarget = false;
+            var mark = ColorBox(dragLayer, "Attacker", arrowFrom.x - tile.rect.width / 2f, arrowFrom.y - tile.rect.height / 2f, tile.rect.width, tile.rect.height, new Color(0, 0, 0, 0));
+            TargetBrackets(mark, tile.rect.width, tile.rect.height);
             dragArrow = Box(dragLayer, "Aim", 0, 0, 1, 1);
             aimDots.Clear();
             for (int i = 0; i < AimDotCount; i++)

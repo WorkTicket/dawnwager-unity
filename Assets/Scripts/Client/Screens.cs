@@ -204,7 +204,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-12";
+        private const string BuildStamp = "ea-13";
 
         private bool concedeArmed, refundArmed;
 
