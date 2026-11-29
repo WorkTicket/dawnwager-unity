@@ -86,6 +86,7 @@ namespace Wolfsun
 
         private void Awake()
         {
+            StartErrorLog();
             Application.targetFrameRate=60;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             ImportPreviousWindowsProfile();
@@ -105,8 +106,7 @@ namespace Wolfsun
             confirmPlays=PlayerPrefs.GetInt("wolfsun.confirmPlays",0)!=0;
             score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
             sfx.volume=PlayerPrefs.GetFloat("wolfsun.effects",.8f);
-            try{profile=JsonUtility.FromJson<Profile>(PlayerPrefs.GetString("wolfsun.profile",""))??new Profile();}
-            catch(ArgumentException){profile=new Profile();}
+            profile=LoadProfileSafely();
             profile.progress=Mathf.Clamp(profile.progress,0,Campaign.Chapters.Length);
             if(!UnlockedHero(profile.hero))profile.hero="A23";
             LoadOwned();
@@ -158,7 +158,23 @@ namespace Wolfsun
         }
         private void Save()
         {
+            string current=PlayerPrefs.GetString("wolfsun.profile","");
+            // Keep the previous good save so a corrupted write can be recovered on the next launch.
+            if(!string.IsNullOrEmpty(current))PlayerPrefs.SetString("wolfsun.profile.bak",current);
             PlayerPrefs.SetString("wolfsun.profile",JsonUtility.ToJson(profile));PlayerPrefs.Save();
+        }
+        private static Profile TryParseProfile(string json)
+        {
+            if(string.IsNullOrWhiteSpace(json))return null;
+            try{return JsonUtility.FromJson<Profile>(json);}catch(ArgumentException){return null;}
+        }
+        private Profile LoadProfileSafely()
+        {
+            var loaded=TryParseProfile(PlayerPrefs.GetString("wolfsun.profile",""));
+            if(loaded!=null)return loaded;
+            var backup=TryParseProfile(PlayerPrefs.GetString("wolfsun.profile.bak",""));
+            if(backup!=null){Debug.LogWarning("Dawnwager: save was unreadable, restored the previous backup.");return backup;}
+            return new Profile();
         }
         private void StoreDeck()
         {
@@ -183,6 +199,7 @@ namespace Wolfsun
             TickTurnClock();
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || presenting) return;
             if(dragLayer){CancelDrag();return;}
+            if(showAbout){showAbout=false;Render();return;}
             if(showFounders){showFounders=false;Render();return;}
             if(showRules){showRules=false;Render();return;}
             if(settings){settings=false;concedeArmed=false;PlayerPrefs.Save();Render();return;}
@@ -197,7 +214,7 @@ namespace Wolfsun
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
             var previousPage=page;
-            ai=false;presenting=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;page=destination;inspected=null;settings=false;status="";
+            ai=false;presenting=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;showAbout=false;page=destination;inspected=null;settings=false;status="";
             if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;}
             if(destination!=Page.Battle)ResetPhaseAnnouncements();
             Render();
@@ -277,6 +294,7 @@ namespace Wolfsun
             if(inspected!=null)Inspect();
             if(showRules)RulesOverlay();
             if(showFounders)FoundersOverlay();
+            if(showAbout)AboutOverlay();
             if(settings)Settings();
         }
         private RectTransform Box(Transform parent,string name,float x,float y,float w,float h)

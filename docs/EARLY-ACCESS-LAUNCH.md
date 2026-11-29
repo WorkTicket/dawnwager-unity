@@ -9,6 +9,17 @@ What the code already does, and what still needs a human (Steamworks account, st
 - Rewards loop: Embers + XP per match, player level, level-up Embers, card back every 5th level.
 - Turn timer (75 s, optional), confirm-plays option, death-cause captions, recent plays list, build stamp.
 
+## Added for Early Access readiness
+- **Honest mode labels:** Ranked and Casual are played against computer rivals (the game has no networking).
+  In-game text now says so, the queue reads "Summoning a rival", and the About screen states that online play is planned.
+  Your Steam store text must say the same: do not advertise online multiplayer.
+- **About screen** (home screen, "About"): version, Early Access note, credits, privacy statement, support tools.
+- **Save safety:** the previous save is kept as a backup and restored if the current one is unreadable; About has
+  "Copy save data" and "Restore save" (clipboard) for manual backups.
+- **Error log:** errors and exceptions are written to `dawnwager-log.txt` in the player data folder; About has
+  "Open log folder" so testers can send it with bug reports.
+- Version set to 0.7.0 in Project Settings.
+
 ## Needs you
 1. **Steamworks app + store page.** Create the app, set `SteamStoreAppId` in `Entitlements.cs`.
 2. **Founders as a Steam DLC (or a second package).** Put its App ID in `SteamFoundersDlcAppId`.
