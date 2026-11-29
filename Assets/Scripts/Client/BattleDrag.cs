@@ -49,7 +49,7 @@ namespace Wolfsun
                 {
                     var c = RootCenter(tile);
                     var box = ColorBox(dragLayer, "Target", c.x - tile.rect.width / 2f, c.y - tile.rect.height / 2f, tile.rect.width, tile.rect.height, new Color(1, .8f, .4f, .22f));
-                    Pic(box, Foundry + "TargetNode", tile.rect.width / 2f - 30, tile.rect.height / 2f - 30, 60, 60);
+                    TargetBrackets(box, tile.rect.width, tile.rect.height);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Target == 0 && move.Lane >= 0)
@@ -81,6 +81,21 @@ namespace Wolfsun
             RefreshDrag();
         }
 
+        /// <summary>Four corner brackets around a legal target: tight to the tile, no filled circle in the middle of the art.</summary>
+        private void TargetBrackets(RectTransform box, float w, float h)
+        {
+            const float len = 30f, thick = 4f, inset = 6f;
+            var tint = new Color(1f, .86f, .5f, .9f);
+            foreach (var (x, y, bw, bh) in new[]
+            {
+                (inset, inset, len, thick), (inset, inset, thick, len),
+                (w - inset - len, inset, len, thick), (w - inset - thick, inset, thick, len),
+                (inset, h - inset - thick, len, thick), (inset, h - inset - len, thick, len),
+                (w - inset - len, h - inset - thick, len, thick), (w - inset - thick, h - inset - len, thick, len),
+            })
+                ColorBox(box, "Edge", x, y, bw, bh, tint);
+        }
+
         private static Color BaseGlow(Move move) =>
             move.Kind == ActionKind.Attack ? new Color(1f, .4f, .32f, .26f)
             : move.Kind == ActionKind.March ? new Color(.6f, .8f, 1f, .16f)
@@ -99,8 +114,17 @@ namespace Wolfsun
                 if (!target.Glow) continue;
                 var c = BaseGlow(target.Move);
                 bool hovered = hit != null && target.Move == hit;
-                c.a = hovered ? (target.Move.Target == 0 ? .14f : .5f) : c.a * (.75f + .5f * pulse);
+                bool piece = target.Move.Target != 0;
+                c.a = hovered ? (piece ? .16f : .14f) : c.a * (piece ? .22f : 1f) * (.75f + .5f * pulse);
                 target.Glow.color = c;
+                var edge = new Color(c.r, c.g, c.b, hovered ? 1f : .5f + .35f * pulse);
+                for (int i = 0; i < target.Area.childCount; i++)
+                {
+                    var child = target.Area.GetChild(i);
+                    if (child.name != "Edge") continue;
+                    var img = child.GetComponent<Image>();
+                    if (img) img.color = edge;
+                }
             }
             if (dragArrow != null) AimArrow(at, hit);
         }
@@ -174,7 +198,7 @@ namespace Wolfsun
                 {
                     var c = RootCenter(victim);
                     var box = ColorBox(dragLayer, "Target", c.x - victim.rect.width / 2f, c.y - victim.rect.height / 2f, victim.rect.width, victim.rect.height, new Color(1, .45f, .35f, .24f));
-                    Pic(box, Foundry + "TargetNode", victim.rect.width / 2f - 30, victim.rect.height / 2f - 30, 60, 60);
+                    TargetBrackets(box, victim.rect.width, victim.rect.height);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Kind == ActionKind.Attack && move.Target == 0 && heroBadges[1])
