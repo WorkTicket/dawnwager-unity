@@ -56,6 +56,7 @@ namespace Wolfsun
         private bool TryStartCardVfx(RectTransform layer, string cardId, Vector2 at, Vector2 size, float opacity = .78f)
         {
             if (reduceMotion || !layer) return false;
+            layer = UnderEffectsLayer();
             var entry = VfxFor(cardId);
             if (entry == null || string.IsNullOrEmpty(entry.primary)) return false;
             var primary = LoadVfxAtlas(entry.primary);
