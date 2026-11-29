@@ -35,7 +35,7 @@ namespace Wolfsun
         private static CanvasGroup HideUntilLanding(RectTransform destination)
         {
             if (!destination) return null;
-            var group = destination.GetComponent<CanvasGroup>() ?? destination.gameObject.AddComponent<CanvasGroup>();
+            var group = Ensure<CanvasGroup>(destination.gameObject);
             group.alpha = 0;
             return group;
         }

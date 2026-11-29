@@ -26,7 +26,7 @@ namespace Wolfsun
 
         private void BindCardDrag(RectTransform area, int slot)
         {
-            var relay = area.gameObject.GetComponent<PointerRelay>() ?? area.gameObject.AddComponent<PointerRelay>();
+            var relay = Ensure<PointerRelay>(area.gameObject);
             relay.BeginDrag = e => BeginHandDrag(area, slot, e);
             relay.Drag = e => ContinueHandDrag(e);
             relay.EndDrag = e => EndHandDrag(e);
@@ -41,7 +41,7 @@ namespace Wolfsun
             dragPointer = e.pointerId;
             dragTargets.Clear();
             dragLayer = Box(root, "Drag layer", 0, 0, 1920, 1080);
-            dragSource = source.GetComponent<CanvasGroup>() ?? source.gameObject.AddComponent<CanvasGroup>();
+            dragSource = Ensure<CanvasGroup>(source.gameObject);
             dragSource.alpha = .25f;
             foreach (var move in options)
             {
@@ -176,7 +176,7 @@ namespace Wolfsun
 
         private void BindUnitDrag(RectTransform tile, Piece unit)
         {
-            var relay = tile.gameObject.GetComponent<PointerRelay>() ?? tile.gameObject.AddComponent<PointerRelay>();
+            var relay = Ensure<PointerRelay>(tile.gameObject);
             relay.BeginDrag = e => BeginUnitDrag(tile, unit, e);
             relay.Drag = e => ContinueHandDrag(e);
             relay.EndDrag = e => EndHandDrag(e);

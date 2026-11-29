@@ -59,7 +59,7 @@ namespace Wolfsun
             CanvasGroup realGroup = null;
             if (realTile)
             {
-                realGroup = realTile.GetComponent<CanvasGroup>() ?? realTile.gameObject.AddComponent<CanvasGroup>();
+                realGroup = Ensure<CanvasGroup>(realTile.gameObject);
                 realGroup.alpha = 0f;
             }
             var holder = Box(layer, "Striker", 0, 0, TileW, TileH);
@@ -208,7 +208,7 @@ namespace Wolfsun
         private IEnumerator SpawnReveal(RectTransform tile, float delay)
         {
             if (!tile || delay <= 0f) yield break;
-            var group = tile.GetComponent<CanvasGroup>() ?? tile.gameObject.AddComponent<CanvasGroup>();
+            var group = Ensure<CanvasGroup>(tile.gameObject);
             group.alpha = 0f;
             yield return new WaitForSecondsRealtime(delay);
             if (!tile) yield break;

@@ -207,7 +207,7 @@ namespace Wolfsun
         {
             if (!rect) return;
             CenterPivot(rect);
-            var relay = rect.gameObject.GetComponent<PointerRelay>() ?? rect.gameObject.AddComponent<PointerRelay>();
+            var relay = Ensure<PointerRelay>(rect.gameObject);
             relay.HoverIn = () => { if (active == null || active()) TweenScale(rect, scale, .12f); };
             relay.HoverOut = () => TweenScale(rect, 1f, .14f);
         }
