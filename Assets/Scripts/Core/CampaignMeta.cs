@@ -176,6 +176,20 @@ namespace Wolfsun
             return parts.ToArray();
         }
 
+        /// <summary>Who you face in an optional encounter: hero, themed deck, prophecies and Bastion health.</summary>
+        public static (string Hero, string Deck, string First, string Second, int Health) OptionalFoe(string id)
+        {
+            switch (id)
+            {
+                case "O01": return ("M23", "Wrong Side of the River", "P01", "P04", 16);
+                case "O02": return ("H23", "The Last Honor Guard", "P04", "P02", 20);
+                case "O03": return ("J23", "The Broken Oath", "P05", "P03", 22);
+                case "O04": return ("A23", "The Lantern Guard", "P04", "P05", 23);
+                case "O05": return ("H23", "The Long Wake", "P04", "P02", 21);
+                default: return ("M23", "No One Left Behind", "P01", "P02", 18);
+            }
+        }
+
         private static CampaignEncounter[] FallbackEncounters() => new[]
         {
             new CampaignEncounter("C01", "Main", "Fimbulwinter", "Runa Ice Ferrier", "", 1, "Ferry Bell"),
@@ -187,7 +201,9 @@ namespace Wolfsun
             new CampaignEncounter("C07", "Main", "Surtrs Fire", "Surtr the Coming Fire", "C06", 1, "Last Lantern"),
             new CampaignEncounter("O01", "Optional", "The Frost Ford", "Start with a quiet Site in each lane", "C01", 1, "Frost Nail"),
             new CampaignEncounter("O02", "Optional", "The Toll at Gjoll", "Enemy starts with one Guard in each lane", "C03", 1, "Ferry Bell"),
-            new CampaignEncounter("O03", "Optional", "The Buried Forge", "First Site played by each side gains one Shield", "C05", 1, "Charred Coin"),
+            new CampaignEncounter("O03", "Optional", "The Buried Forge", "The first unit each side plays gains Shield", "C05", 1, "Charred Coin"),
+            new CampaignEncounter("O04", "Optional", "The Lantern Road", "Enemy Bastion starts with 4 extra health", "C02", 1, ""),
+            new CampaignEncounter("O05", "Optional", "The Long Ledger", "Both sides start with a Guard in the East lane", "C04", 2, ""),
         };
 
         private static CampaignPassive[] FallbackPassives() => new[]
