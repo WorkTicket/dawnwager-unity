@@ -188,7 +188,7 @@ namespace Wolfsun
             Color glow = target ? (mine ? AllySage : EnemyCopper) : picked ? Gold : new Color(1f, .88f, .5f, 1f);
             // Soft ground shadow, warmed when the unit can act.
             Shade(tile, -12 * sc, 176 * sc - 4, 200 * sc, 46 * sc, new Color(0, 0, 0, .75f));
-            if (picked || target || ready) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, target || picked ? .85f : .5f));
+            if (picked || target || ready) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, target || picked ? .85f : .8f));
             FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 166 * sc, (TileW - 16) * sc, 23 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
             DrawBoardUnit(art, UnitArt(unit.Card.Id), sc, tint);
@@ -431,6 +431,7 @@ namespace Wolfsun
             var hand = match.Players[0].Hand;
             int n = hand.Count;
             handPoints.Clear();
+            bool drew = !reduceMotion && lastHandCount > 0 && n > lastHandCount && !match.Opening;
             float step = n <= 1 ? 0 : Mathf.Min(212f, 1060f / (n - 1));
             float x0 = 960 - (HandCardW + step * Mathf.Max(0, n - 1)) / 2f;
             for (int i = 0; i < n; i++)
@@ -462,7 +463,34 @@ namespace Wolfsun
                 Click(rect, () => SelectHand(slot)).transition = Selectable.Transition.None;
                 BindHandHover(rect, card.Id, tilt, picked, hoverGlow);
                 if (canAct) BindCardDrag(rect, slot);
+                if (drew && i >= lastHandCount) StartCoroutine(DrawIn(rect, (i - lastHandCount) * .09f, tilt));
             }
+            lastHandCount = n;
+        }
+
+        private int lastHandCount;
+
+        /// <summary>A drawn card slides in from the deck at the right, turning upright as it settles.</summary>
+        private IEnumerator DrawIn(RectTransform card, float delay, float restTilt)
+        {
+            if (!card) yield break;
+            var group = Ensure<CanvasGroup>(card.gameObject);
+            Vector2 rest = card.anchoredPosition;
+            group.alpha = 0f;
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            if (!card) yield break;
+            SoundVaried("card-draw-" + (1 + Random.Range(0, 3)), .04f);
+            const float duration = .35f;
+            for (float t = 0; t < duration && card; t += Time.unscaledDeltaTime)
+            {
+                float k = EaseOut(t / duration);
+                // Hover tweening may have taken over the card; only drive it while it is still near its path.
+                card.anchoredPosition = Vector2.LerpUnclamped(rest + new Vector2(640f, -70f), rest, k);
+                card.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-14f, restTilt, k));
+                group.alpha = Mathf.Clamp01(t / .1f);
+                yield return null;
+            }
+            if (card) { card.anchoredPosition = rest; card.localRotation = Quaternion.Euler(0, 0, restTilt); group.alpha = 1f; }
         }
 
         private readonly Dictionary<RectTransform, Coroutine> handTweens = new Dictionary<RectTransform, Coroutine>();
