@@ -121,6 +121,9 @@ namespace Wolfsun
             {
                 string verb = zone.Kind == ActionKind.March ? "March to " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";
                 TableButton("▶ " + verb + Lane(lane), lx + (LaneWidth - 340) / 2f, 118, 340, 46, () => CommitMove(zone), true, true);
+                // The whole lane is a click target (behind the units), so the card can be placed from where the player is looking.
+                var field = ColorBox(root, "Lane target " + lane, lx, 262, LaneWidth, 520, new Color(1f, .9f, .62f, .06f), true);
+                Click(field, () => CommitMove(zone)).transition = Selectable.Transition.None;
             }
             for (int side = 1; side >= 0; side--)
             {

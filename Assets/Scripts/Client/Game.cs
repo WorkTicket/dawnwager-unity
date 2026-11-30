@@ -216,7 +216,7 @@ namespace Wolfsun
 
         private void Go(Page destination)
         {
-            if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ambientOn=false;ambientRunning=false;FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
+            if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ambientOn=false;ambientRunning=false;fuseRunning=false;fuseSparks.Clear();FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
             var previousPage=page;
