@@ -34,7 +34,7 @@ namespace Wolfsun
                 float fade = Mathf.Lerp(1f, .55f, i / (float)HistoryRows);
                 var row = ColorBox(root, "Play " + i, x, y + i * 40, 230, 36, new Color(.05f, .07f, .1f, .72f * fade), true);
                 ColorBox(row, "Side", 0, 0, 5, 36, side);
-                SafeText(row, card.Name, 14, 0, 172, 36, 17, new Color(1f, 1f, 1f, fade), i == 0, TextAnchor.MiddleLeft, 11);
+                SafeText(row, card.Name, 14, 0, 172, 36, 17, new Color(1f, 1f, 1f, fade), i == 0, TextAnchor.MiddleLeft, 13);
                 SafeText(row, "R" + entry.round, 186, 0, 40, 36, 14, Muted, false, TextAnchor.MiddleRight, 10);
                 string id = entry.id;
                 Click(row, () => { inspected = id; inspectBack = true; UiSound("open"); Render(); }, true).transition = UnityEngine.UI.Selectable.Transition.None;

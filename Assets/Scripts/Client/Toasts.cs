@@ -23,7 +23,7 @@ namespace Wolfsun
             ChromePanel(holder, "Toast panel", 0, 0, 420, 88, "Panel");
             ColorBox(holder, "Accent", 0, 10, 4, 68, accent);
             OutlinedText(holder, title, 26, 8, 380, 34, 26, accent, true, TextAnchor.MiddleLeft, 14);
-            SafeText(holder, text, 26, 44, 380, 34, 19, new Color32(207, 214, 218, 255), false, TextAnchor.MiddleLeft, 11);
+            SafeText(holder, text, 26, 44, 380, 34, 19, new Color32(207, 214, 218, 255), false, TextAnchor.MiddleLeft, 13);
             UiSound("open");
             float t = 0;
             var start = holder.anchoredPosition;

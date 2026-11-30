@@ -78,7 +78,7 @@ namespace Wolfsun
             TextLink("Menu", 40, 26, 190, 30, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 60, 190, 26, 17, Muted, () => OpenRules(), false);
             OutlinedText(root, "Round " + Mathf.Max(1, match.Round), 40, 350, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            SafeText(root, "Seals  You " + match.Players[Me].Seals + " · Foe " + match.Players[Foe].Seals + "  ·  first to 6 wins", 40, 322, 300, 26, 16, Quiet, false, TextAnchor.MiddleLeft, 11);
+            SafeText(root, "Seals  You " + match.Players[Me].Seals + " · Foe " + match.Players[Foe].Seals + "  ·  first to 6 wins", 40, 322, 300, 26, 16, Quiet, false, TextAnchor.MiddleLeft, 13);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(root, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
@@ -245,7 +245,7 @@ namespace Wolfsun
                 Pic(badge, Foundry + "TargetNode", 45, 45, 100, 100);
                 var move = choices.First(m => m.Kind == ActionKind.Attack && m.Target == 0);
                 Click(portrait, () => CommitMove(move)).transition = Selectable.Transition.None;
-                SafeText(badge, "Strike the Bastion", 0, 150, 190, 24, 19, EnemyCopper, true, TextAnchor.MiddleCenter, 11);
+                SafeText(badge, "Strike the Bastion", 0, 150, 190, 24, 19, EnemyCopper, true, TextAnchor.MiddleCenter, 13);
             }
             else if (side != Me) Click(portrait, null).transition = Selectable.Transition.None;
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
@@ -273,7 +273,7 @@ namespace Wolfsun
             float size = Mathf.Min(34f, (210f - 6f * (cap - 1)) / cap);
             for (int i = 0; i < cap; i++)
                 Pic(root, Foundry + (i < pilot.Charge ? "ChargePipOn" : "ChargePipOff"), 1700 + i * (size + 6), 764, size, size);
-            SafeText(root, "CHARGE  " + pilot.Charge + " / " + cap, 1700, 764 + size + 6, 220, 24, 17, Frost, true, TextAnchor.MiddleLeft, 11);
+            SafeText(root, "CHARGE  " + pilot.Charge + " / " + cap, 1700, 764 + size + 6, 220, 24, 17, Frost, true, TextAnchor.MiddleLeft, 13);
         }
 
         private void DrawHeroPower()
@@ -298,7 +298,7 @@ namespace Wolfsun
             relay.Exit = () => { var t = Texture(Foundry + baseArt); if (t != null) image.texture = t; };
             if (picked) Pic(root, Foundry + "UnitTokenGlow", 1750, 850, 94, 94, Gold);
             Medal(root, "Cost", "2", 1810, 910, 34, 18);
-            SafeText(root, info.Power, 1700, 938, 210, 26, 19, usable ? Gold : Quiet, true, TextAnchor.MiddleCenter, 11);
+            SafeText(root, info.Power, 1700, 938, 210, 26, 19, usable ? Gold : Quiet, true, TextAnchor.MiddleCenter, 13);
             SafeText(root, info.Description, 1700, 964, 210, 52, 13, Muted, false, TextAnchor.UpperCenter, 9);
         }
 

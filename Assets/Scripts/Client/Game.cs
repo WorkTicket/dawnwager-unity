@@ -198,6 +198,7 @@ namespace Wolfsun
 
         private void Update()
         {
+            TickDuck();
             PollOnline();
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
@@ -269,9 +270,21 @@ namespace Wolfsun
         {
             if(string.IsNullOrEmpty(cue))return;
             var path=cue.Length==3&&char.IsDigit(cue[1])?"Cards/"+cue:cue;
-            var clip=Clip(path);if(clip)sfx.PlayOneShot(clip,path.StartsWith("Cards/")?.8f:.65f);
+            var clip=Clip(path);if(clip){sfx.PlayOneShot(clip,path.StartsWith("Cards/")?.8f:.65f);if(DuckCues.Contains(cue))DuckMusic(clip.length*.8f+.3f);}
         }
         private AudioSource[] sfxPool;
+        private float duckUntil, duckDepth=1f, duckLevel=1f;
+        private static readonly HashSet<string> DuckCues=new HashSet<string>{"hero-hit","boss-intro","prophecy-reveal","fimbulwinter","defeat","rank-up","relic-reveal","beacon-claim","match-found"};
+
+        /// <summary>Dips the music under a big stinger or impact and lets it swell back.</summary>
+        private void DuckMusic(float seconds,float depth=.45f){duckUntil=Mathf.Max(duckUntil,Time.unscaledTime+seconds);duckDepth=Mathf.Min(duckDepth<1f&&Time.unscaledTime<duckUntil?duckDepth:1f,depth);}
+        private void TickDuck()
+        {
+            bool on=Time.unscaledTime<duckUntil;
+            duckLevel=Mathf.MoveTowards(duckLevel,on?duckDepth:1f,Time.unscaledDeltaTime*(on?6f:1.2f));
+            if(!on)duckDepth=1f;
+            if(score!=null&&musicFade==null)score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f)*duckLevel;
+        }
         private int sfxPoolNext;
         private int hitVariant;
 
@@ -291,6 +304,7 @@ namespace Wolfsun
             source.pitch=1f+pitchBias+Random.Range(-pitchJitter,pitchJitter);
             source.volume=sfx.volume*(path.StartsWith("Cards/")?.8f:.65f)*Random.Range(.88f,1f);
             source.PlayOneShot(clip);
+            if(DuckCues.Contains(cue))DuckMusic(Mathf.Min(1.8f,clip.length*.8f+.3f),.55f);
         }
 
         private AudioSource score2;
