@@ -36,7 +36,7 @@ namespace Wolfsun
         private RectTransform clockFill;
         private Image clockFillImage;
 
-        private bool TimerApplies => turnTimerOn && !tutorialMatch && match != null && !match.Opening && page == Page.Battle;
+        private bool TimerApplies => turnTimerOn && !online && !tutorialMatch && match != null && !match.Opening && page == Page.Battle;
 
         /// <summary>Draws the bar under the turn button. Called from the battle layout.</summary>
         private void DrawTurnClock()

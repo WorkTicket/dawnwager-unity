@@ -36,7 +36,7 @@ namespace Wolfsun
         private const float EnemyRowY = 302f, AllyRowY = 530f, EnemySiteY = 262f, AllySiteY = 744f;
         private const float EnemyFoot = 478f, AllyFoot = 742f, EnemyScale = .9f, AllyScale = 1f;
 
-        private static float RowY(int side) => side == 1 ? EnemyRowY : AllyRowY;
+        private static float RowY(int side) => side != Me ? EnemyRowY : AllyRowY;
         private static float SlotCx(int lane, int index) => LaneX[lane] + 26 + (LaneWidth - 52) / 3f * (index + .5f);
         private Vector2 LanePoint(int side, int lane) => new Vector2(LaneX[lane] + LaneWidth / 2f, -(RowY(side) + TileH / 2f));
 
@@ -45,8 +45,8 @@ namespace Wolfsun
             if (match == null) { page = Page.Home; UpdateBackdrop(); Home(); return; }
             battlePieces.Clear();
             bool live = match.Winner < 0 && !match.Opening;
-            canAct = live && match.Turn == 0 && !ai && !presenting;
-            var legal = live && match.Turn == 0 ? match.Legal(0) : new List<Move>();
+            canAct = live && match.Turn == Me && !ai && !presenting && !onlineAwaiting;
+            var legal = live && match.Turn == Me ? match.Legal(Me) : new List<Move>();
             if (!canAct && !match.Opening) { choosing = false; selected = ActionKind.Pass; cursor = -1; }
             var choices = PresentMoves(legal);
 
@@ -57,8 +57,8 @@ namespace Wolfsun
             DrawPiles();
             BoardLane(0, choices);
             BoardLane(1, choices);
-            PlayerBadge(1, 112, Hero.Info(match.Players[1].Hero).Name, choices);
-            PlayerBadge(0, 524, Hero.Info(match.Players[0].Hero).Name, choices);
+            PlayerBadge(Foe, 112, Hero.Info(match.Players[Foe].Hero).Name, choices);
+            PlayerBadge(Me, 524, Hero.Info(match.Players[Me].Hero).Name, choices);
             DrawChargeRow();
             DrawHeroPower();
             DrawLeftHud();
@@ -78,7 +78,7 @@ namespace Wolfsun
             TextLink("Menu", 40, 26, 190, 30, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 60, 190, 26, 17, Muted, () => OpenRules(), false);
             OutlinedText(root, "Round " + Mathf.Max(1, match.Round), 40, 350, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            SafeText(root, "Seals  You " + match.Players[0].Seals + " · Foe " + match.Players[1].Seals + "  ·  first to 6 wins", 40, 322, 300, 26, 16, Quiet, false, TextAnchor.MiddleLeft, 11);
+            SafeText(root, "Seals  You " + match.Players[Me].Seals + " · Foe " + match.Players[Foe].Seals + "  ·  first to 6 wins", 40, 322, 300, 26, 16, Quiet, false, TextAnchor.MiddleLeft, 11);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(root, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
@@ -90,7 +90,7 @@ namespace Wolfsun
                 BindPreview(note.rectTransform, id, null);
             }
             if (match.Winner < 0 && !match.Opening)
-                OutlinedText(root, match.Turn == 0 ? "Your turn" : "Enemy turn", 40, 496, 260, 34, 24, match.Turn == 0 ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 14);
+                OutlinedText(root, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 496, 260, 34, 24, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 14);
             var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 4)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
                 SafeText(root, lines[i], 40, 600 + i * 26, 290, 26, 15, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 10);
@@ -102,11 +102,11 @@ namespace Wolfsun
         {
             int lx = LaneX[lane];
             bool contested = match.Contested == lane;
-            int mine = match.SealPower(0, lane), theirs = match.SealPower(1, lane);
+            int mine = match.SealPower(Me, lane), theirs = match.SealPower(Foe, lane);
             var lead = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : Muted;
             OutlinedText(root, Lane(lane).ToUpperInvariant(), lx, 170, LaneWidth, 42, 32, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 20);
-            var site0 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == 0);
-            var site1 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == 1);
+            var site0 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == Me);
+            var site1 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side != Me);
             string extra = (contested ? " · Contested" : "");
             var power = OutlinedText(root, "Seal power " + mine + " – " + theirs + extra, lx, 212, LaneWidth, 26, 17, lead, false, TextAnchor.MiddleCenter, 12);
             if (contested)
@@ -127,11 +127,11 @@ namespace Wolfsun
             }
             for (int side = 1; side >= 0; side--)
             {
-                float foot = side == 1 ? EnemyFoot : AllyFoot, sc = side == 1 ? EnemyScale : AllyScale;
+                float foot = side != Me ? EnemyFoot : AllyFoot, sc = side != Me ? EnemyScale : AllyScale;
                 var units = match.Units(side, lane).ToList();
                 for (int i = 0; i < units.Count && i < 3; i++)
                     UnitTile(root, units[i], SlotCx(lane, i), foot, sc, choices);
-                DrawSite(side == 0 ? site0 : site1, lx + (LaneWidth - 360) / 2f, side == 1 ? EnemySiteY : AllySiteY, choices);
+                DrawSite(side == Me ? site0 : site1, lx + (LaneWidth - 360) / 2f, side != Me ? EnemySiteY : AllySiteY, choices);
             }
         }
 
@@ -182,7 +182,7 @@ namespace Wolfsun
             float tx = cx - 88 * sc, ty = foot - 200 * sc + 4;
             var tile = Box(parent, unit.Card.Name + " " + unit.Key, tx, ty, TileW * sc, TileH * sc);
             battlePieces[unit.Key] = tile;
-            bool mine = unit.Side == 0;
+            bool mine = unit.Side == Me;
             bool target = choices.Any(m => m.Target == unit.Key);
             bool picked = choosing && selected == ActionKind.Attack && cursor == unit.Key;
             bool ready = mine && canAct && !unit.Spent && !choosing;
@@ -234,7 +234,7 @@ namespace Wolfsun
             var badge = Box(root, "Hero " + side, 880, y, 210, 270);
             badge.localScale = Vector3.one * .78f; // heroes face each other down the centre of the table
             heroBadges[side] = badge;
-            bool strike = side == 1 && choices.Any(m => m.Kind == ActionKind.Attack && m.Target == 0);
+            bool strike = side != Me && choices.Any(m => m.Kind == ActionKind.Attack && m.Target == 0);
             Shade(badge, 10, 176, 170, 34, new Color(0, 0, 0, .8f));
             string heroPortrait = "HeroPortraits/" + pilot.Hero;
             var portrait = CirclePortrait(badge, Texture(heroPortrait) != null ? heroPortrait : HeroArt(pilot.Hero),
@@ -247,7 +247,7 @@ namespace Wolfsun
                 Click(portrait, () => CommitMove(move)).transition = Selectable.Transition.None;
                 SafeText(badge, "Strike the Bastion", 0, 150, 190, 24, 19, EnemyCopper, true, TextAnchor.MiddleCenter, 11);
             }
-            else if (side == 1) Click(portrait, null).transition = Selectable.Transition.None;
+            else if (side != Me) Click(portrait, null).transition = Selectable.Transition.None;
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
             ChromePanel(badge, "Hero plate", 2, 194, 186, 82, "Panel");
             OutlinedText(badge, name, 0, 198, 190, 34, 26, White, true, TextAnchor.MiddleCenter, 14);
@@ -268,7 +268,7 @@ namespace Wolfsun
 
         private void DrawChargeRow()
         {
-            var pilot = match.Players[0];
+            var pilot = match.Players[Me];
             int cap = Mathf.Max(1, match.Capacity);
             float size = Mathf.Min(34f, (210f - 6f * (cap - 1)) / cap);
             for (int i = 0; i < cap; i++)
@@ -278,8 +278,8 @@ namespace Wolfsun
 
         private void DrawHeroPower()
         {
-            var info = Hero.Info(match.Players[0].Hero);
-            bool usable = canAct && match.Legal(0).Any(m => m.Kind == ActionKind.Power);
+            var info = Hero.Info(match.Players[Me].Hero);
+            bool usable = canAct && match.Legal(Me).Any(m => m.Kind == ActionKind.Power);
             bool picked = choosing && selected == ActionKind.Power;
             var rect = Box(root, "Hero power", 1760, 860, 74, 74);
             var image = rect.gameObject.AddComponent<RawImage>();
@@ -312,7 +312,7 @@ namespace Wolfsun
                 : move.Kind == selected && (selected == ActionKind.Power || move.Slot == cursor)).ToArray();
         }
 
-        private bool IsOmenTimingMove(Move move) => move.Kind == ActionKind.Play && match.Players[0].Hand[move.Slot] == "L11";
+        private bool IsOmenTimingMove(Move move) => move.Kind == ActionKind.Play && match.Players[Me].Hand[move.Slot] == "L11";
         private string MoveLabel(Move move) => move.Kind.ToString();
 
         private void CancelSelection(bool sound = true)
@@ -342,14 +342,14 @@ namespace Wolfsun
         private void DrawPlayConfirm()
         {
             if (pendingPlay == null) return;
-            var hand = match.Players[0].Hand;
+            var hand = match.Players[Me].Hand;
             if (!canAct || pendingPlay.Slot < 0 || pendingPlay.Slot >= hand.Count) { pendingPlay = null; return; }
             var card = Catalog.Get(hand[pendingPlay.Slot]);
             ViewportShade("Confirm shade", new Color(0, 0, 0, .5f));
             ChromePanel(root, "Confirm plate", 660, 400, 600, 250, "Panel");
             string where = pendingPlay.Lane >= 0 ? " in the " + Lane(pendingPlay.Lane) + " lane" : "";
             OutlinedText(root, "Play " + card.Name + where + "?", 680, 420, 560, 80, 34, Gold, true, TextAnchor.MiddleCenter, 18);
-            SafeText(root, "Costs " + match.Cost(0, card) + " — this cannot be undone.", 680, 500, 560, 34, 20, Muted, false, TextAnchor.MiddleCenter, 12);
+            SafeText(root, "Costs " + match.Cost(Me, card) + " — this cannot be undone.", 680, 500, 560, 34, 20, Muted, false, TextAnchor.MiddleCenter, 12);
             var go = pendingPlay;
             TableButton("Play", 700, 560, 240, 64, () => { pendingPlay = null; CommitMoveNow(go); }, true, true);
             TableButton("Cancel", 980, 560, 240, 64, () => { pendingPlay = null; UiSound("close"); Render(); });
@@ -366,7 +366,7 @@ namespace Wolfsun
         {
             endTurnArmed = false;
             if (!canAct) return;
-            var options = match.Legal(0).Where(m => m.Kind == ActionKind.Play && m.Slot == slot).ToArray();
+            var options = match.Legal(Me).Where(m => m.Kind == ActionKind.Play && m.Slot == slot).ToArray();
             if (options.Length == 0) { UiSound("deny"); status = "Not enough Charge or no legal target."; Render(); return; }
             if (choosing && selected == ActionKind.Play && cursor == slot) { CancelSelection(); return; }
             if (options.Length == 1 && options[0].Lane < 0 && options[0].Target == 0) { CommitMove(options[0]); return; }
@@ -380,7 +380,7 @@ namespace Wolfsun
             endTurnArmed = false;
             if (!canAct) return;
             if (choosing && selected == ActionKind.Power) { CancelSelection(); return; }
-            if (!match.Legal(0).Any(m => m.Kind == ActionKind.Power)) { UiSound("deny"); return; }
+            if (!match.Legal(Me).Any(m => m.Kind == ActionKind.Power)) { UiSound("deny"); return; }
             selected = ActionKind.Power; cursor = -1; choosing = true;
             UiSound("card-select");
             Render();
@@ -388,9 +388,9 @@ namespace Wolfsun
 
         private void SelectPiece(Piece piece)
         {
-            if (piece == null || piece.Side != 0 || !canAct) return;
+            if (piece == null || piece.Side != Me || !canAct) return;
             if (choosing && selected == ActionKind.Attack && cursor == piece.Key) { CancelSelection(); return; }
-            bool any = match.Legal(0).Any(m => (m.Kind == ActionKind.Attack || m.Kind == ActionKind.March) && m.Slot == piece.Key);
+            bool any = match.Legal(Me).Any(m => (m.Kind == ActionKind.Attack || m.Kind == ActionKind.March) && m.Slot == piece.Key);
             if (!any)
             {
                 UiSound("deny");
@@ -418,7 +418,7 @@ namespace Wolfsun
 
         private void DrawEnemyHand()
         {
-            int n = Mathf.Min(8, match.Players[1].Hand.Count);
+            int n = Mathf.Min(8, match.Players[Foe].Hand.Count);
             for (int i = 0; i < n; i++)
             {
                 float t = n == 1 ? 0 : i - (n - 1) / 2f;
@@ -431,7 +431,7 @@ namespace Wolfsun
 
         private void DrawHand(List<Move> legal)
         {
-            var hand = match.Players[0].Hand;
+            var hand = match.Players[Me].Hand;
             int n = hand.Count;
             handPoints.Clear();
             bool drew = !reduceMotion && lastHandCount > 0 && n > lastHandCount && !match.Opening;
@@ -446,7 +446,7 @@ namespace Wolfsun
                 float t = n == 1 ? 0 : i - (n - 1) / 2f;
                 float tilt = -t * 2.2f;
                 float y = HandBaseY + t * t * 5f - (picked ? 46 : 0);
-                var rect = PaperCard(card, x0 + i * step, y, HandCardW, HandCardH, match.Cost(0, card), picked, root, false);
+                var rect = PaperCard(card, x0 + i * step, y, HandCardW, HandCardH, match.Cost(Me, card), picked, root, false);
                 // Affordable cards keep a soft standing glow and brighten on hover.
                 RawImage hoverGlow = null;
                 if (playable && !picked)
@@ -582,7 +582,7 @@ namespace Wolfsun
 
         private void EndTurnWithAutoCombat()
         {
-            var attack = BestAutoAttack(match.Legal(0));
+            var attack = BestAutoAttack(match.Legal(Me));
             Command(attack != null ? attack : new Move(ActionKind.Pass));
         }
 
@@ -610,7 +610,7 @@ namespace Wolfsun
             ViewportShade("Opening shade", new Color(0, 0, 0, .72f));
             OutlinedText(root, "Your opening hand", 360, 120, 1200, 70, 54, Gold, true, TextAnchor.MiddleCenter, 28);
             SafeText(root, "Click the cards you want to replace, then confirm.", 360, 190, 1200, 40, 26, White, false, TextAnchor.MiddleCenter, 16);
-            var hand = match.Players[0].Hand;
+            var hand = match.Players[Me].Hand;
             const int w = 330;
             int h = Mathf.RoundToInt(w * 590f / 416f);
             float total = hand.Count * (w + 40) - 40;
@@ -627,16 +627,18 @@ namespace Wolfsun
                     OutlinedText(root, "REPLACE", cx, cy + h / 2f - 40, w, 80, 44, new Color32(255, 170, 156, 255), true, TextAnchor.MiddleCenter, 24);
                 }
                 OutlinedText(root, swap ? "Click to keep" : "Keep", cx, cy + h + 12, w, 40, 28, swap ? Muted : AllySage, true, TextAnchor.MiddleCenter, 16);
-                Click(rect, () =>
-                {
-                    UiSound("card-select");
-                    if (!mulligan.Remove(slot)) mulligan.Add(slot);
-                    Render();
-                }).transition = Selectable.Transition.None;
+                if (!onlineKept)
+                    Click(rect, () =>
+                    {
+                        UiSound("card-select");
+                        if (!mulligan.Remove(slot)) mulligan.Add(slot);
+                        Render();
+                    }).transition = Selectable.Transition.None;
                 HoverCue(rect);
             }
             string keep = mulligan.Count == 0 ? "Keep Hand" : "Replace " + mulligan.Count + (mulligan.Count == 1 ? " Card" : " Cards");
-            TableButton(keep, 760, 940, 400, 80, () => FinishOpening(), true, true);
+            if (onlineKept) OutlinedText(root, "Waiting for " + onlineOpponent + "…", 560, 944, 800, 70, 40, Gold, true, TextAnchor.MiddleCenter, 22);
+            else TableButton(keep, 760, 940, 400, 80, () => FinishOpening(), true, true);
         }
 
         private void FinishOpening()
@@ -644,10 +646,11 @@ namespace Wolfsun
             var replace = mulligan.ToList();
             mulligan.Clear();
             UiSound("card-shuffle");
+            if (online) { if (!onlineKept) SendOnlineKeep(replace); return; }
             if (!match.ChooseOpeningHand(0, replace)) return;
             if (!match.ChooseOpeningHand(1, Array.Empty<int>()) && match.Opening) return;
             Render();
-            ShowPhaseBanner(CardAnimationLayer(), "Round 1", match.Turn == 0 ? "You move first" : "The enemy moves first", Brass, 1.0f);
+            ShowPhaseBanner(CardAnimationLayer(), "Round 1", match.Turn == Me ? "You move first" : "The enemy moves first", Brass, 1.0f);
             announcedRound = match.Round;
             Schedule();
         }
@@ -666,7 +669,7 @@ namespace Wolfsun
             var digits = new[] { keyboard.digit1Key, keyboard.digit2Key, keyboard.digit3Key, keyboard.digit4Key,
                 keyboard.digit5Key, keyboard.digit6Key, keyboard.digit7Key, keyboard.digit8Key };
             for (int i = 0; i < digits.Length; i++)
-                if (digits[i].wasPressedThisFrame && i < match.Players[0].Hand.Count) { SelectHand(i); return; }
+                if (digits[i].wasPressedThisFrame && i < match.Players[Me].Hand.Count) { SelectHand(i); return; }
             if (keyboard.qKey.wasPressedThisFrame) { SelectPower(); return; }
             if (keyboard.spaceKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)
             {
@@ -680,7 +683,7 @@ namespace Wolfsun
         private void EndTurnPressed()
         {
             if (!canAct) return;
-            bool movesLeft = !match.AwaitingSecondPass && match.Legal(0).Any(m => m.Kind != ActionKind.Pass);
+            bool movesLeft = !match.AwaitingSecondPass && match.Legal(Me).Any(m => m.Kind != ActionKind.Pass);
             if (movesLeft && !endTurnArmed)
             {
                 endTurnArmed = true;

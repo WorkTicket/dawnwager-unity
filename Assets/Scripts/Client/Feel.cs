@@ -136,7 +136,7 @@ namespace Wolfsun
                 UiSound("round-start");
             }
             else if (match.Turn != oldTurn && match.Winner < 0 && !match.Opening)
-                StartCoroutine(TurnBanner(layer, match.Turn == 0));
+                StartCoroutine(TurnBanner(layer, match.Turn == Me));
         }
 
         /// <summary>Announces whose turn it is once the move that ended the last one has finished playing.</summary>
@@ -144,7 +144,7 @@ namespace Wolfsun
         {
             for (float t = 0; t < 4f && presenting; t += Time.unscaledDeltaTime) yield return null;
             yield return null;
-            if (!layer || page != Page.Battle || match == null || match.Winner >= 0 || match.Turn != (mine ? 0 : 1)) yield break;
+            if (!layer || page != Page.Battle || match == null || match.Winner >= 0 || match.Turn != (mine ? Me : Foe)) yield break;
             UiSound(mine ? "your-turn" : "enemy-turn");
             if (reduceMotion) yield break;
             ShowPhaseBanner(layer, mine ? "Your turn" : "Enemy turn", mine ? "Play cards, attack, then End Turn" : "", mine ? Gold : EnemyCopper, mine ? .45f : .35f);

@@ -26,7 +26,7 @@ namespace Wolfsun
             {
                 impactCard = actor.Card;
                 strike = true;
-                impactAt = victim != null ? LanePoint(victim.Side, victim.Lane) : new Vector2(150, side == 0 ? -105f : -625f);
+                impactAt = victim != null ? LanePoint(victim.Side, victim.Lane) : new Vector2(150, side == Me ? -105f : -625f);
                 if (victim != null && battlePieces.TryGetValue(victim.Key, out var tile)) impactAt = CenterAnchored(tile);
             }
             else if (played != null)
@@ -53,15 +53,15 @@ namespace Wolfsun
                 if (victim == null && heroBadges[1 - side]) impactAt = CenterAnchored(heroBadges[1 - side]) + new Vector2(-20, 40);
             }
             Vector2? handFrom = null;
-            if (move.Kind == ActionKind.Play && side == 0 && handPoints.TryGetValue(move.Slot, out var handRect) && handRect) handFrom = CenterAnchored(handRect);
-            else if (move.Kind == ActionKind.Play && side == 1) handFrom = new Vector2(960, -60);
+            if (move.Kind == ActionKind.Play && side == Me && handPoints.TryGetValue(move.Slot, out var handRect) && handRect) handFrom = CenterAnchored(handRect);
+            else if (move.Kind == ActionKind.Play && side != Me) handFrom = new Vector2(960, -60);
             var pendingProphecies = match.Prophecies.Where(prophecy => !prophecy.Spent).ToArray();
             if (!match.Apply(side, move))
             {
                 UiSound("deny");
                 return false;
             }
-            if (side == 1)
+            if (side != Me)
             {
                 string line = null;
                 if (played != null) line = "The enemy plays " + played.Name;
@@ -90,7 +90,7 @@ namespace Wolfsun
                     StartCoroutine(DelayedBanner(layer, "Prophecy", prophecy.Card.Name, Gold, 1.4f, 0f));
                     StartCoroutine(ResolveArt(layer, prophecy.Card.Id, new Vector2(960, -520), 650));
                 }
-            Color accent = side == 0 ? Gold : EnemyCopper;
+            Color accent = side == Me ? Gold : EnemyCopper;
             float feedbackDelay = 0f;
             if (played != null)
             {
@@ -110,7 +110,7 @@ namespace Wolfsun
                     else
                     {
                         float castDelay = ShowcaseTime;
-                        StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == 0 ? -900f : -40f), accent));
+                        StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == Me ? -900f : -40f), accent));
                         Vector2 caster = heroBadges[side] ? CenterAnchored(heroBadges[side]) : handFrom ?? spellAt;
                         StartCoroutine(DelayedSpell(layer, played, caster, spellAt, castDelay));
                         feedbackDelay = castDelay + ImpactDelay(kind) + .06f;
@@ -122,7 +122,7 @@ namespace Wolfsun
                         !previousPieces.Contains(piece.Key));
                     if (arrival != null && battlePieces.TryGetValue(arrival.Key, out var arrivalTile) && arrivalTile)
                         impactAt = PieceEffectPoint(arrival, arrivalTile);
-                    StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == 0 ? -900f : -40f), accent));
+                    StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == Me ? -900f : -40f), accent));
                     feedbackDelay = ShowcaseTime;
                 }
             }
@@ -332,13 +332,13 @@ namespace Wolfsun
                 int delta = match.Players[side].Hp - before.HeroHp[side];
                 if (delta != 0 && heroBadges[side])
                 {
-                    var at = CenterAnchored(heroBadges[side]) + new Vector2(70, side == 0 ? 20 : 40);
+                    var at = CenterAnchored(heroBadges[side]) + new Vector2(70, side == Me ? 20 : 40);
                     StartCoroutine(FloatText(layer, (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, at));
                     if (delta < 0) { UiSound("hero-hit"); StartCoroutine(Shake(Mathf.Min(16f, 5f + -delta * 1.5f))); }
                 }
                 if (match.Players[side].Seals > before.Seals[side])
-                    StartCoroutine(DelayedBanner(layer, "Seal claimed", (side == 0 ? "You hold" : "The enemy holds") + " the " + Lane(Mathf.Max(0, before.Contested)) + " lane",
-                        side == 0 ? AllySage : EnemyCopper, 1.0f, match.Round != before.Round ? 1.2f : 0f));
+                    StartCoroutine(DelayedBanner(layer, "Seal claimed", (side == Me ? "You hold" : "The enemy holds") + " the " + Lane(Mathf.Max(0, before.Contested)) + " lane",
+                        side == Me ? AllySage : EnemyCopper, 1.0f, match.Round != before.Round ? 1.2f : 0f));
             }
         }
 

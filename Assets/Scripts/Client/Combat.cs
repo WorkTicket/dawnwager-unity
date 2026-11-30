@@ -138,7 +138,7 @@ namespace Wolfsun
             group.blocksRaycasts = false;
             ghost.pivot = new Vector2(.5f, .5f);
             ghost.SetAsLastSibling();
-            var caption = OutlinedText(ghost, side == 0 ? "YOU PLAY" : "OPPONENT PLAYS", 0, -46, w, 38, 26, accent, true, TextAnchor.MiddleCenter, 16);
+            var caption = OutlinedText(ghost, side == Me ? "YOU PLAY" : "OPPONENT PLAYS", 0, -46, w, 38, 26, accent, true, TextAnchor.MiddleCenter, 16);
             caption.raycastTarget = false;
             UiSound("card-select");
             const float fly = .3f, hold = .62f, leave = .16f;
@@ -146,9 +146,9 @@ namespace Wolfsun
             {
                 float k = EaseOut(t / fly);
                 ghost.anchoredPosition = Vector2.Lerp(from, mid, k);
-                float turn = side == 1 ? Mathf.Sin(Mathf.Clamp01(t / (fly * .85f)) * Mathf.PI * .5f) : 1f; // the opponent's card turns face-up as it arrives
+                float turn = side != Me ? Mathf.Sin(Mathf.Clamp01(t / (fly * .85f)) * Mathf.PI * .5f) : 1f; // the opponent's card turns face-up as it arrives
                 ghost.localScale = new Vector3(Mathf.Lerp(.55f, 1f, k) * turn, Mathf.Lerp(.55f, 1f, k), 1f);
-                ghost.localRotation = Quaternion.Euler(0, 0, (1f - k) * (side == 0 ? -8f : 8f));
+                ghost.localRotation = Quaternion.Euler(0, 0, (1f - k) * (side == Me ? -8f : 8f));
                 group.alpha = Mathf.Clamp01(t / (fly * .5f));
                 if (halo) halo.color = new Color(accent.r, accent.g, accent.b, .55f * k);
                 yield return null;

@@ -35,7 +35,7 @@ namespace Wolfsun
                 case Page.Home: art = "Foundry/TitleKey"; break;
                 case Page.Story: art = "Foundry/RagnarokMap"; break;
                 case Page.Battle: art = "Board"; break;
-                case Page.Outcome: art = match != null && match.Winner == 0 ? "Foundry/OutcomeVictory" : match != null && match.Winner == 2 ? "Foundry/OutcomeDraw" : "Foundry/OutcomeDefeat"; break;
+                case Page.Outcome: art = match != null && match.Winner == Me ? "Foundry/OutcomeVictory" : match != null && match.Winner == 2 ? "Foundry/OutcomeDraw" : "Foundry/OutcomeDefeat"; break;
                 case Page.Play: art = "Foundry/Emberbridge"; break;
                 case Page.Collection: art = "Foundry/DawnPass"; break;
                 default: art = "Foundry/DawnPass"; break;

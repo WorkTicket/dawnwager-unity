@@ -191,8 +191,14 @@ namespace Wolfsun
             profile.deck=saved!=null&&Campaign.LegalDeck(saved.cards,owned)?saved.cards:Campaign.Recommend(owned,id);
             build=profile.deck.ToList();Save();status="Deck equipped for "+Hero.Info(id).Name+".";Render();
         }
+        // The local player's seat. Offline it is always 0; in an online match the server assigns it.
+        private static int mySeat;
+        private static int Me => mySeat;
+        private static int Foe => 1 - mySeat;
+
         private void Update()
         {
+            PollOnline();
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
             if (keyboard != null) BattleKeys(keyboard);
@@ -217,11 +223,13 @@ namespace Wolfsun
         private void Go(Page destination)
         {
             if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ambientOn=false;ambientRunning=false;fuseRunning=false;fuseSparks.Clear();FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
+            if(destination!=Page.Play&&destination!=Page.Battle)AbortOnlineQueue();
+            if(destination==Page.Battle&&!onlineStarting&&online)LeaveOnline();
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
             var previousPage=page;
             ai=false;presenting=false;quitArmed=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;showAbout=false;page=destination;inspected=null;settings=false;status="";
-            if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;}
+            if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;if(online)LeaveOnline();}
             if(destination!=Page.Battle)ResetPhaseAnnouncements();
             Render();
             if(previousPage!=destination&&!reduceMotion)StartCoroutine(ScreenIn());
