@@ -322,12 +322,12 @@ namespace Wolfsun
         private IEnumerator CalloutRoutine(string text, Color accent)
         {
             var layer = PopupLayer();
-            var holder = Box(layer, "Callout", 560, 100, 800, 52);
+            var holder = Box(layer, "Callout", 770, 98, 380, 52);
             var group = holder.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
-            ChromePanel(holder, "Callout panel", 0, 0, 800, 52, "Panel");
+            ChromePanel(holder, "Callout panel", 0, 0, 380, 52, "Panel");
             ColorBox(holder, "Accent", 0, 8, 4, 36, accent);
-            OutlinedText(holder, text, 20, 0, 760, 52, 26, White, true, TextAnchor.MiddleCenter, 14);
+            OutlinedText(holder, text, 18, 0, 344, 52, 24, White, true, TextAnchor.MiddleCenter, 13);
             for (float t = 0; t < 1.6f && holder; t += Time.unscaledDeltaTime)
             {
                 group.alpha = t < .15f ? t / .15f : t > 1.3f ? 1f - (t - 1.3f) / .3f : 1f;
