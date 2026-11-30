@@ -41,7 +41,6 @@ namespace Wolfsun
                 if (settings || showRules || inspected != null || dragLayer != null) return;
                 ClearCardPreview();
                 previewSource = source;
-                ShowHoverRing(source);
                 // A short dwell first, so sweeping the pointer across the board never flashes big cards at you.
                 previewDelay = StartCoroutine(DelayedPreview(source, id, piece));
             };
@@ -51,7 +50,7 @@ namespace Wolfsun
 
         private System.Collections.IEnumerator DelayedPreview(RectTransform source, string id, Piece piece)
         {
-            yield return new WaitForSecondsRealtime(.42f);
+            yield return new WaitForSecondsRealtime(.8f);
             previewDelay = null;
             if (!source || previewSource != source) yield break;
             ShowCardPreview(source, id, piece);
