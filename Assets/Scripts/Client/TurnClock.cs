@@ -11,6 +11,17 @@ namespace Wolfsun
         private bool turnTimerOn = true, clockActing;
         private float turnClock = TurnSeconds;
         private Text clockText;
+        private Image[] clockEdges;
+        private int lastTickSecond = -1;
+
+        private Image ClockEdge(float x, float y, float w, float h, bool horizontal, bool reverse)
+        {
+            var box = ColorBox(root, "Clock edge", x, y, w, h, new Color(.9f, .1f, .08f, 0f));
+            var image = box.GetComponent<Image>();
+            image.raycastTarget = false;
+            return image;
+        }
+
         private RectTransform clockFill;
         private Image clockFillImage;
 
@@ -19,10 +30,12 @@ namespace Wolfsun
         /// <summary>Draws the bar under the turn button. Called from the battle layout.</summary>
         private void DrawTurnClock()
         {
-            clockText = null; clockFill = null; clockFillImage = null;
+            clockText = null; clockFill = null; clockFillImage = null; clockEdges = null;
             if (!canAct || !TimerApplies) return;
-            ColorBox(root, "Clock track", 40, 646, TimerBarWidth, 7, new Color(1, 1, 1, .16f));
-            clockFill = ColorBox(root, "Clock fill", 40, 646, TimerBarWidth, 7, Gold);
+            ColorBox(root, "Clock track", 40, 644, TimerBarWidth, 12, new Color(1, 1, 1, .16f));
+            clockFill = ColorBox(root, "Clock fill", 40, 644, TimerBarWidth, 12, Gold);
+            // Soft red edges: four thin gradients that only show in the final seconds.
+            clockEdges = new[] { ClockEdge(0, 0, 1920, 120, true, false), ClockEdge(0, 960, 1920, 120, true, true), ClockEdge(0, 0, 120, 1080, false, false), ClockEdge(1800, 0, 120, 1080, false, true) };
             clockFillImage = clockFill.GetComponent<Image>();
             clockText = SafeText(root, "", 250, 664, 90, 34, 22, White, true, TextAnchor.MiddleLeft, 12);
             PaintClock();
@@ -38,6 +51,20 @@ namespace Wolfsun
             Color tone = low ? Color.Lerp(new Color(1f, .35f, .3f), Gold, .5f + .5f * Mathf.Sin(Time.unscaledTime * 8f)) : Gold;
             if (clockFillImage) clockFillImage.color = tone;
             clockText.color = low ? tone : White;
+            // Final ten seconds: a tick per second with rising pitch, a pulsing red edge and a punching numeral.
+            if (turnClock <= 10f && secs != lastTickSecond)
+            {
+                lastTickSecond = secs;
+                SoundVaried("ui-hover", 0f, (10 - secs) * .03f);
+                clockText.transform.localScale = Vector3.one * 1.25f;
+            }
+            else if (clockText.transform.localScale.x > 1f)
+                clockText.transform.localScale = Vector3.one * Mathf.Max(1f, clockText.transform.localScale.x - Time.unscaledDeltaTime * 1.2f);
+            float danger = turnClock <= 10f ? (1f - turnClock / 10f) : 0f;
+            float beat = .5f + .5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f);
+            if (clockEdges != null)
+                foreach (var edge in clockEdges)
+                    if (edge) edge.color = new Color(.9f, .1f, .08f, danger * (.04f + .08f * beat));
         }
 
         private void TickTurnClock()
@@ -52,6 +79,8 @@ namespace Wolfsun
             if (turnClock > 0f) return;
             turnClock = TurnSeconds;
             clockActing = false;
+            lastTickSecond = -1;
+            SoundVaried("pass-turn", 0f, -.12f);
             if (dragLayer) CancelDrag();
             CancelSelection(false);
             status = "Time ran out. Your turn was passed.";

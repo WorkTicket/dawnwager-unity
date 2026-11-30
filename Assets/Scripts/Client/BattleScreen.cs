@@ -125,7 +125,7 @@ namespace Wolfsun
                 }
                 if(cue==lastVariation)continue;
                 lastVariation=cue;
-                Sound(cue);
+                SoundVaried(cue);
                 float gap=cue!=null&&cue.Length==3&&char.IsDigit(cue[1])?.12f:.07f;
                 if(i<cues.Count-1)yield return new WaitForSecondsRealtime(gap);
             }
