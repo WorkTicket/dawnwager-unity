@@ -320,6 +320,8 @@ namespace Wolfsun
         /// A single clean arc of evenly spaced beads ending in a chevron. It snaps its tip to a valid target, which
         /// gets a soft pulsing ring; the colour reads red for an attack, blue for a march and gold otherwise.
         /// </summary>
+        private Move lastAimHit;
+
         private void AimArrow(Vector2 at, Move hit)
         {
             if (!dragArrow || aimHead == null) return;
@@ -327,6 +329,7 @@ namespace Wolfsun
             if (hit != null)
                 foreach (var target in dragTargets)
                     if (target.Move == hit && target.Area) { end = RootCenter(target.Area); break; }
+            if (hit != lastAimHit) { if (hit != null) SoundVaried("target-confirm", .03f); lastAimHit = hit; }
             Vector2 start = arrowFrom;
             float distance = (end - start).magnitude;
             Vector2 control = (start + end) * .5f + new Vector2(0, -Mathf.Min(120f, distance * .22f));
@@ -335,7 +338,8 @@ namespace Wolfsun
             Vector2 last = start;
             for (int i = 0; i < aimDots.Count; i++)
             {
-                float t = (i + 1f) / (aimDots.Count + 1f);
+                // Beads drift toward the target; locking on is felt as a soft click.
+                float t = Mathf.Clamp01((i + Mathf.Repeat(Time.unscaledTime * 1.5f, 1f)) / aimDots.Count);
                 Vector2 p = (1 - t) * (1 - t) * start + 2 * (1 - t) * t * control + t * t * end;
                 var dot = aimDots[i];
                 dot.anchoredPosition = new Vector2(p.x, -p.y);

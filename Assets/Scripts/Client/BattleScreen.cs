@@ -170,6 +170,26 @@ namespace Wolfsun
             yield return new WaitForSecondsRealtime(.85f);
             while(settings||showRules||presenting)yield return null;
             if(page!=Page.Battle)yield break;
+            if(!reduceMotion)
+            {
+                // Lethal moment: the fallen hero erupts, the screen shakes, and the verdict is named before the outcome screen.
+                var layer=CardAnimationLayer();
+                bool victory=match.Winner==0;
+                int loser=match.Winner==0?1:0;
+                Color tone=victory?Gold:EnemyCopper;
+                if(heroBadges[loser])
+                {
+                    Vector2 at=CenterAnchored(heroBadges[loser]);
+                    StartCoroutine(Burst(layer,at,tone,36,460f));
+                    StartCoroutine(RingFx(layer,at,40f,420f,tone,.6f,0f));
+                    StartCoroutine(Flash(layer,at,520f,Color.white,.3f));
+                }
+                shakeEnergy=0f;StartCoroutine(Shake(22f));
+                SoundVaried(victory?"beacon-claim":"shield-break",.02f);
+                ShowPhaseBanner(layer,victory?"Victory":"Defeat",victory?"The line holds":"The line breaks",tone,1.3f);
+                yield return new WaitForSecondsRealtime(1.5f);
+                if(page!=Page.Battle)yield break;
+            }
             var before=new System.Collections.Generic.HashSet<string>(owned);
             int sealsNow=match.Players[0].Seals;
             bool won=match.Winner==0;

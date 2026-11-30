@@ -192,7 +192,7 @@ namespace Wolfsun
             FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 166 * sc, (TileW - 16) * sc, 23 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
             DrawBoardUnit(art, UnitArt(unit.Card.Id), sc, tint);
-            if (!reduceMotion && !unit.Spent) StartCoroutine(Breathe(art));
+            if (!reduceMotion && !unit.Spent) StartCoroutine(Breathe(art, unit.Key.GetHashCode() & 0x7FFFFFFF));
             Medal(tile, "Attack", unit.Attack.ToString(), -2 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Medal(tile, "Health", unit.Hp.ToString(), 120 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Pic(tile, Foundry + "UnitPlate", 44 * sc, 180 * sc, 88 * sc, 30 * sc, new Color(1, 1, 1, .92f));
@@ -245,16 +245,22 @@ namespace Wolfsun
                 SafeText(badge, "Strike the Bastion", 0, 150, 190, 24, 19, EnemyCopper, true, TextAnchor.MiddleCenter, 11);
             }
             else if (side == 1) Click(portrait, null).transition = Selectable.Transition.None;
-            Medal(badge, "Health", pilot.Hp.ToString(), 122, 126, 78, 38);
+            Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
             ChromePanel(badge, "Hero plate", 2, 194, 186, 82, "Panel");
             OutlinedText(badge, name, 0, 198, 190, 34, 26, White, true, TextAnchor.MiddleCenter, 14);
+            // Six seal sockets: a dark carved diamond with a gold rim, filled gold as seals are claimed.
             for (int i = 0; i < 6; i++)
             {
-                var d = ColorBox(badge, "Seal", 52 + i * 17 + (i * 0), 240, 10, 10, i < pilot.Seals ? Gold : new Color(1, 1, 1, .18f));
+                bool claimed = i < pilot.Seals;
+                float cx = 24f + i * 28.5f;
+                var rim = ColorBox(badge, "Seal rim", cx, 245, 26, 26, claimed ? new Color(1f, .86f, .45f, 1f) : new Color(.7f, .62f, .4f, .55f));
+                rim.pivot = new Vector2(.5f, .5f);
+                rim.localRotation = Quaternion.Euler(0, 0, 45);
+                var d = ColorBox(badge, "Seal", cx, 245, 19, 19, claimed ? Gold : new Color(.03f, .04f, .06f, .95f));
                 d.pivot = new Vector2(.5f, .5f);
                 d.localRotation = Quaternion.Euler(0, 0, 45);
             }
-            SafeText(badge, "Deck " + pilot.Pile.Count + " · Hand " + pilot.Hand.Count, 0, 252, 190, 20, 14, Muted, false, TextAnchor.MiddleCenter, 10);
+            SafeText(badge, "Deck " + pilot.Pile.Count + " · Hand " + pilot.Hand.Count, 0, 262, 190, 20, 15, Muted, false, TextAnchor.MiddleCenter, 10);
         }
 
         private void DrawChargeRow()
@@ -506,7 +512,7 @@ namespace Wolfsun
                 // Lift and enlarge so the full rules are comfortably readable.
                 // Lift only as far as keeps the enlarged card covering the resting card's bottom edge, so the pointer
                 // can never fall into a gap and make the card flicker between states.
-                TweenCard(card, rest + new Vector2(0, 70), 1.55f, 0f);
+                TweenCard(card, rest + new Vector2(0, 90), 1.4f, 0f);
             };
             relay.Exit = () =>
             {
