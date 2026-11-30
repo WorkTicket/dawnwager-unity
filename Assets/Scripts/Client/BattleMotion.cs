@@ -142,6 +142,7 @@ namespace Wolfsun
                     if (piece.Card.Kind == Kind.Unit)
                         StartCoroutine(SpawnReveal(tile, arrivalDelay));
                     StartCoroutine(DelayedEntrance(layer, piece.Card, PieceEffectPoint(piece, tile), arrivalDelay));
+                    if (piece.Card.Legendary) StartCoroutine(LegendaryLanding(layer, piece.Card, PieceEffectPoint(piece, tile), arrivalDelay));
                 }
             }
             if (strike && actorFrom.HasValue && actorArt != null && !reduceMotion)
@@ -160,7 +161,7 @@ namespace Wolfsun
             // Hold input, the turn clock and the enemy until this move's beats have played; click or Space skips ahead.
             if (!reduceMotion && match.Winner < 0)
             {
-                float beat = played != null ? (played.Kind == Kind.Order ? ShowcaseTime + .65f : ShowcaseTime + .4f)
+                float beat = played != null ? (played.Kind == Kind.Order ? castLead + .65f : ShowcaseTime + .4f)
                     : strike ? .9f : move.Kind == ActionKind.March ? .3f : 0f;
                 if (beat > 0f) BeginPresenting(beat);
             }
@@ -181,6 +182,24 @@ namespace Wolfsun
             if (!underFx) underFx = Box(stage, "Effects under", 0, 0, 1920, 1080);
             if (root) underFx.SetSiblingIndex(Mathf.Max(0, root.GetSiblingIndex() - (underFx.GetSiblingIndex() < root.GetSiblingIndex() ? 1 : 0)));
             return underFx;
+        }
+
+        /// <summary>The big beat for a legendary arrival: stinger, double shockwave, gold embers and a weighty shake.</summary>
+        private IEnumerator LegendaryLanding(RectTransform layer, Card card, Vector2 at, float delay)
+        {
+            if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
+            if (!layer || page != Page.Battle || reduceMotion) yield break;
+            UiSound("boss-intro");
+            StartCoroutine(Shake(12f));
+            StartCoroutine(RingFx(layer, at, 50f, 360f, Gold, .6f, 0f));
+            StartCoroutine(RingFx(layer, at, 30f, 230f, Color.white, .4f, 0f));
+            var embers = new List<Spark>();
+            StartCoroutine(RunSparks(embers, 1.4f));
+            for (int i = 0; i < 26; i++)
+            {
+                float ang = Random.value * Mathf.PI * 2f, sp = Random.Range(120f, 420f);
+                Emit(embers, layer, at, new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * sp, Random.Range(.7f, 1.3f), Random.Range(10f, 20f), 2f, Gold, new Color(Gold.r, Gold.g, Gold.b, 0f), 80f);
+            }
         }
 
         private RectTransform popLayer;

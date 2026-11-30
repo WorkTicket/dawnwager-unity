@@ -182,7 +182,9 @@ namespace Wolfsun
             if(match.Winner>=0)Schedule();
         }
         private bool fastEnemy;
-        private float Pace=>fastEnemy?.55f:1f;
+        /// <summary>Enemy-turn pacing: 1x, 1.5x or 2x (waits between enemy actions shrink accordingly).</summary>
+        private float enemySpeed=1f;
+        private float Pace=>1f/Mathf.Max(1f,enemySpeed);
 
         private IEnumerator ShowResult()
         {

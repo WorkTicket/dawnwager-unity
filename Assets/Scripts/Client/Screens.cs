@@ -208,7 +208,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-26";
+        private const string BuildStamp = "ea-27";
 
         private bool concedeArmed, refundArmed;
 
@@ -224,7 +224,12 @@ namespace Wolfsun
             ToggleRow("Reduce motion", 340, reduceMotion, () => { reduceMotion = !reduceMotion; PlayerPrefs.SetInt("wolfsun.reduceMotion", reduceMotion ? 1 : 0); Render(); });
             ToggleRow("Screen shake", 390, shakeOn, () => { shakeOn = !shakeOn; PlayerPrefs.SetInt("wolfsun.shake", shakeOn ? 1 : 0); Render(); });
             ToggleRow("Fullscreen", 440, Screen.fullScreen, () => { ToggleFullscreen(); Render(); }, !Application.isEditor);
-            ToggleRow("Fast enemy turns", 490, fastEnemy, () => { fastEnemy = !fastEnemy; PlayerPrefs.SetInt("wolfsun.fastEnemy", fastEnemy ? 1 : 0); Render(); });
+            ToggleRow("Enemy turn speed: " + (enemySpeed < 1.2f ? "1×" : enemySpeed < 1.7f ? "1.5×" : "2×"), 490, enemySpeed > 1.2f, () =>
+            {
+                enemySpeed = enemySpeed < 1.2f ? 1.5f : enemySpeed < 1.7f ? 2f : 1f;
+                PlayerPrefs.SetFloat("wolfsun.enemySpeed", enemySpeed);
+                Render();
+            });
             ToggleRow("Turn timer (75 s)", 540, turnTimerOn, () => { turnTimerOn = !turnTimerOn; PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0); Render(); });
             ToggleRow("Confirm card plays", 590, confirmPlays, () => { confirmPlays = !confirmPlays; PlayerPrefs.SetInt("wolfsun.confirmPlays", confirmPlays ? 1 : 0); Render(); });
             SettingsHeading("OPPONENT SKILL", 648);
