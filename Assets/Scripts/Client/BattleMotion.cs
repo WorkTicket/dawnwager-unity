@@ -73,7 +73,10 @@ namespace Wolfsun
                 if (line != null) Callout(line, EnemyCopper);
             }
             // Sounds belong to the beat that owns them: card foley as it lands, blows at impact, not at resolve time.
-            cueDelay = reduceMotion ? 0f : played != null ? (played.Kind == Kind.Order ? ShowcaseTime + .12f : .3f) : strike ? .32f : 0f;
+            // A targeted spell flies from its card to the target (like a unit attack); untargeted ones are held up at centre.
+            bool flies = played != null && played.Kind == Kind.Order && !reduceMotion && (victim != null || (move.Target == 0 && move.Lane < 0));
+            float castLead = flies ? SpellFlightTime : ShowcaseTime;
+            cueDelay = reduceMotion ? 0f : played != null ? (played.Kind == Kind.Order ? castLead + .12f : .3f) : strike ? .32f : 0f;
             MixLog();
             choosing = false; selected = ActionKind.Pass; cursor = -1;
             if (played != null) RecordPlay(side, played);
@@ -110,9 +113,11 @@ namespace Wolfsun
                         StartCoroutine(ResolveArt(layer, played.Id, spellAt, 290));
                     else
                     {
-                        float castDelay = ShowcaseTime;
-                        StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == Me ? -900f : -40f), accent));
-                        Vector2 caster = heroBadges[side] ? CenterAnchored(heroBadges[side]) : handFrom ?? spellAt;
+                        float castDelay = castLead;
+                        Vector2 cardFrom = handFrom ?? new Vector2(960f, side == Me ? -900f : -40f);
+                        if (flies) StartCoroutine(SpellCardFlight(layer, played, side, cardFrom, spellAt, accent));
+                        else StartCoroutine(CardShowcase(layer, played, side, cardFrom, accent));
+                        Vector2 caster = flies ? cardFrom : heroBadges[side] ? CenterAnchored(heroBadges[side]) : handFrom ?? spellAt;
                         StartCoroutine(DelayedSpell(layer, played, caster, spellAt, castDelay));
                         feedbackDelay = castDelay + ImpactDelay(kind) + .06f;
                     }
