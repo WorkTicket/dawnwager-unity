@@ -169,42 +169,46 @@ namespace Wolfsun
 
         private void VolumeControl(string name, AudioSource source, string key, int y)
         {
-            // Everything sits inside the modal frame (x 660-1260): label, minus, ten clickable notches, plus.
-            Label(root, name, 740, y, 130, 56, 26, White, true);
-            int level = source != null ? Mathf.RoundToInt(Mathf.Clamp01(source.volume) * 10f) : 0;
-            TableButton("−", 872, y, 56, 56, () => AdjustVolume(source, key, -.1f));
+            // Everything sits inside the modal frame (x 660-1260): label, minus, ten clickable notches, plus, percentage.
+            Label(root, name, 700, y, 150, 56, 26, White, true);
+            float stored = PlayerPrefs.GetFloat(key, key == "wolfsun.music" ? .62f : .8f);
+            int level = Mathf.RoundToInt(Mathf.Clamp01(stored) * 10f);
+            TableButton("-", 850, y, 60, 56, () => ChangeVolume(key, (level - 1) / 10f));
             for (int i = 0; i < 10; i++)
             {
                 int target = i + 1;
-                var notch = Box(root, name + " notch " + target, 940 + i * 19, y + 12, 17, 32);
-                ColorBox(notch, "bar", 0, 30 - (10 + i * 2), 17, 10 + i * 2, i < level ? Gold : new Color(1, 1, 1, .16f));
-                Click(notch, () => SetVolume(source, key, target / 10f)).transition = Selectable.Transition.None;
+                var notch = Box(root, name + " notch " + target, 920 + i * 19, y + 6, 18, 44);
+                var img = notch.gameObject.AddComponent<Image>();
+                img.color = new Color(0, 0, 0, 0.001f);
+                ColorBox(notch, "bar", 0, 44 - (12 + i * 2.5f), 18, 12 + i * 2.5f, i < level ? Gold : new Color(1, 1, 1, .16f));
+                Click(notch, () => ChangeVolume(key, target / 10f)).transition = Selectable.Transition.None;
             }
-            TableButton("+", 1140, y, 66, 56, () => AdjustVolume(source, key, .1f));
+            TableButton("+", 1116, y, 60, 56, () => ChangeVolume(key, (level + 1) / 10f));
+            SafeText(root, level * 10 + "%", 1176, y, 70, 56, 20, Muted, false, TextAnchor.MiddleLeft, 14);
         }
 
-        private void SetVolume(AudioSource source, string key, float value)
+        /// <summary>Single place volume changes: the saved value is the truth, applied to every audio source at once.</summary>
+        private void ChangeVolume(string key, float value)
         {
-            if (source == null) return;
-            source.volume = Mathf.Clamp01(value);
-            PlayerPrefs.SetFloat(key, source.volume);
+            value = Mathf.Clamp01(Mathf.Round(value * 10f) / 10f);
+            PlayerPrefs.SetFloat(key, value);
             PlayerPrefs.Save();
-            UiSound("click");
-            Render();
-        }
-
-        private void AdjustVolume(AudioSource source, string key, float delta)
-        {
-            if (source == null) return;
-            source.volume = Mathf.Clamp01(Mathf.Round((source.volume + delta) * 10f) / 10f);
-            PlayerPrefs.SetFloat(key, source.volume);
-            PlayerPrefs.Save();
-            UiSound("click");
+            if (key == "wolfsun.music")
+            {
+                if (score != null) score.volume = value;
+                if (menuAmbience != null) menuAmbience.volume = .22f * Mathf.Clamp01(value * 1.6f);
+            }
+            else
+            {
+                if (sfx != null) sfx.volume = value;
+                if (sfxPool != null) foreach (var pooled in sfxPool) if (pooled != null) pooled.volume = value;
+                SoundVaried("target-confirm", .02f); // audible preview of the new level
+            }
             Render();
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-22";
+        private const string BuildStamp = "ea-23";
 
         private bool concedeArmed, refundArmed;
 

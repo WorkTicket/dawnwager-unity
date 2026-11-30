@@ -89,21 +89,30 @@ namespace Wolfsun
 
         private IEnumerator PhaseBanner(RectTransform layer, string title, string subtitle, Color accent, float hold)
         {
-            var group = Box(layer, "Phase banner", 0, 440, 1920, 200);
+            // A compact carved plaque (not a full-width band) so it never blankets the board.
+            bool sub = !string.IsNullOrEmpty(subtitle);
+            float pw = 620f, ph = sub ? 118f : 84f;
+            var group = Box(layer, "Phase banner", 960f - pw / 2f, 470f - ph / 2f, pw, ph);
             var canvasGroup = group.gameObject.AddComponent<CanvasGroup>();
             canvasGroup.blocksRaycasts = false;
             canvasGroup.interactable = false;
             canvasGroup.alpha = 0;
-            ColorBox(group, "band-fill", 0, 40, 1920, 120, new Color(.02f, .035f, .055f, .8f));
-            ColorBox(group, "rule-top", 0, 40, 1920, 2, accent);
-            ColorBox(group, "rule-bottom", 0, 158, 1920, 2, accent);
-            OutlinedText(group, title, 0, 52, 1920, 64, 52, accent, true, TextAnchor.MiddleCenter, 24);
-            if (!string.IsNullOrEmpty(subtitle))
-                SafeText(group, subtitle, 0, 112, 1920, 36, 22, White, false, TextAnchor.MiddleCenter, 14);
+            ChromePanel(group, "Plaque", 0, 0, pw, ph, "Panel");
+            ColorBox(group, "rule-top", 40, 8, pw - 80, 2, new Color(accent.r, accent.g, accent.b, .85f));
+            ColorBox(group, "rule-bottom", 40, ph - 10, pw - 80, 2, new Color(accent.r, accent.g, accent.b, .85f));
+            foreach (float dx in new[] { 22f, pw - 22f })
+            {
+                var gem = ColorBox(group, "Gem", dx, ph / 2f, 16, 16, accent);
+                gem.pivot = new Vector2(.5f, .5f);
+                gem.localRotation = Quaternion.Euler(0, 0, 45);
+            }
+            OutlinedText(group, title, 40, sub ? 14 : 12, pw - 80, 60, 46, accent, true, TextAnchor.MiddleCenter, 24);
+            if (sub)
+                SafeText(group, subtitle, 40, 74, pw - 80, 30, 21, White, false, TextAnchor.MiddleCenter, 15);
             float fade = reduceMotion ? 0.001f : .18f;
             // The band slides open from the centre (scaleX 0 to 1 over 160 ms) and the title pops past full size and settles.
             group.pivot = new Vector2(.5f, .5f);
-            group.anchoredPosition += new Vector2(960f, -100f);
+            group.anchoredPosition += new Vector2(pw / 2f, -ph / 2f);
             for (float t = 0; t < fade && group; t += Time.unscaledDeltaTime)
             {
                 float k = t / fade;
@@ -147,7 +156,7 @@ namespace Wolfsun
             if (!layer || page != Page.Battle || match == null || match.Winner >= 0 || match.Turn != (mine ? Me : Foe)) yield break;
             UiSound(mine ? "your-turn" : "enemy-turn");
             if (reduceMotion) yield break;
-            ShowPhaseBanner(layer, mine ? "Your turn" : "Enemy turn", mine ? "Play cards, attack, then End Turn" : "", mine ? Gold : EnemyCopper, mine ? .45f : .35f);
+            ShowPhaseBanner(layer, mine ? "Your turn" : "Enemy turn", "", mine ? Gold : EnemyCopper, mine ? .45f : .35f);
         }
 
         private void ResetPhaseAnnouncements()
