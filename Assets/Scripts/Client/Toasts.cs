@@ -17,7 +17,7 @@ namespace Wolfsun
 
         private IEnumerator ToastRoutine(string title, string text, Color accent, int slot)
         {
-            var layer = CardAnimationLayer();
+            var layer = PopupLayer();
             float y = 40 + slot * 104;
             var holder = Box(layer, "Toast", 1470, y, 420, 88);
             ChromePanel(holder, "Toast panel", 0, 0, 420, 88, "Panel");

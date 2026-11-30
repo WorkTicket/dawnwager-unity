@@ -79,11 +79,12 @@ namespace Wolfsun
             TextLink("Menu", 40, 26, 190, 30, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 60, 190, 26, 17, Muted, () => OpenRules(), false);
             OutlinedText(root, "Round " + Mathf.Max(1, match.Round), 40, 350, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            SafeText(root, "Seals  You " + match.Players[Me].Seals + " · Foe " + match.Players[Foe].Seals + "  ·  first to 6 wins", 40, 322, 300, 26, 16, Quiet, false, TextAnchor.MiddleLeft, 13);
+            OutlinedText(root, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 316, 250, 34, 26, White, true, TextAnchor.MiddleLeft, 18);
+            SafeText(root, "First to 6 wins", 40, 304, 250, 18, 14, Quiet, false, TextAnchor.MiddleLeft, 12);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(root, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 402, 270, 80, 16, Muted, false, TextAnchor.UpperLeft, 11);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 402, 250, 90, 18, Muted, false, TextAnchor.UpperLeft, 13);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
@@ -105,17 +106,31 @@ namespace Wolfsun
             bool contested = match.Contested == lane;
             int mine = match.SealPower(Me, lane), theirs = match.SealPower(Foe, lane);
             var lead = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : Muted;
-            OutlinedText(root, Lane(lane).ToUpperInvariant(), lx, 170, LaneWidth, 42, 32, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 20);
+            // The lane is a lit zone: tinted by who is ahead, edged in gold when contested, with the Seal totals as the biggest numbers on screen.
+            var zoneTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(.75f, .8f, .85f, 1f);
+            const float zoneTop = 162f, zoneH = 622f;
+            ColorBox(root, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, contested ? .13f : .07f));
+            ColorBox(root, "Lane header " + lane, lx, zoneTop, LaneWidth, 90, new Color(.02f, .04f, .07f, .62f));
+            var edge = contested ? new Color(1f, .84f, .42f, .9f) : new Color(zoneTint.r, zoneTint.g, zoneTint.b, .45f);
+            float et = contested ? 4f : 2f;
+            ColorBox(root, "Lane edge t", lx, zoneTop, LaneWidth, et, edge);
+            ColorBox(root, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, edge);
+            ColorBox(root, "Lane edge l", lx, zoneTop, et, zoneH, edge);
+            ColorBox(root, "Lane edge r", lx + LaneWidth - et, zoneTop, et, zoneH, edge);
+            OutlinedText(root, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 6, LaneWidth - 260, 34, 24, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 16);
+            OutlinedText(root, mine.ToString(), lx + 18, zoneTop + 8, 120, 80, 64, mine >= theirs && mine > 0 ? AllySage : White, true, TextAnchor.MiddleCenter, 36);
+            OutlinedText(root, theirs.ToString(), lx + LaneWidth - 138, zoneTop + 8, 120, 80, 64, theirs >= mine && theirs > 0 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 36);
+            SafeText(root, "YOU", lx + 18, zoneTop + 72, 120, 20, 15, Muted, true, TextAnchor.MiddleCenter, 12);
+            SafeText(root, "FOE", lx + LaneWidth - 138, zoneTop + 72, 120, 20, 15, Muted, true, TextAnchor.MiddleCenter, 12);
+            if (!contested) SafeText(root, "SEAL POWER", lx + 130, zoneTop + 46, LaneWidth - 260, 24, 16, Quiet, true, TextAnchor.MiddleCenter, 12);
             var site0 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == Me);
             var site1 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side != Me);
-            string extra = (contested ? " · Contested" : "");
-            var power = OutlinedText(root, "Seal power " + mine + " – " + theirs + extra, lx, 212, LaneWidth, 26, 17, lead, false, TextAnchor.MiddleCenter, 12);
             if (contested)
             {
                 int winner = mine == theirs ? -1 : mine > theirs ? 0 : 1;
                 bool holds = winner >= 0 && match.Units(winner, lane).Any();
                 string forecast = holds ? (winner == 0 ? "Round end: you claim a Seal" : "Round end: foe claims a Seal") : "Round end: no Seal yet";
-                OutlinedText(root, forecast, lx, 238, LaneWidth, 22, 15, holds ? (winner == 0 ? AllySage : EnemyCopper) : Muted, false, TextAnchor.MiddleCenter, 11);
+                OutlinedText(root, forecast, lx + 130, zoneTop + 42, LaneWidth - 260, 44, 16, holds ? (winner == 0 ? AllySage : EnemyCopper) : Muted, false, TextAnchor.MiddleCenter, 11);
             }
             var zone = choices.FirstOrDefault(m => m.Target == 0 && m.Lane == lane && m.Kind != ActionKind.Attack);
             if (zone != null)
