@@ -224,6 +224,7 @@ namespace Wolfsun
         }
 
         private bool fadeNextRender;
+        private bool drawingModal;
         private void Go(Page destination)
         {
             if(destination!=page&&!reduceMotion)fadeNextRender=true;
@@ -246,15 +247,21 @@ namespace Wolfsun
             var target=root;
             if(!target)yield break;
             var group=Ensure<CanvasGroup>(target.gameObject);
+            var extras=new System.Collections.Generic.List<CanvasGroup>();
+            if(tableLayer)extras.Add(Ensure<CanvasGroup>(tableLayer.gameObject));
+            if(hudLayer)extras.Add(Ensure<CanvasGroup>(hudLayer.gameObject));
+            foreach(var extra in extras)extra.alpha=0f;
             const float duration=.24f;
             for(float t=0;t<duration&&target;t+=Time.unscaledDeltaTime)
             {
                 float k=t/duration,e=1f-(1f-k)*(1f-k)*(1f-k);
                 group.alpha=e;
+                foreach(var extra in extras)if(extra)extra.alpha=e;
                 target.anchoredPosition=new Vector2(0,-16f*(1f-e));
                 yield return null;
             }
             if(target){group.alpha=1f;target.anchoredPosition=Vector2.zero;}
+            foreach(var extra in extras)if(extra)extra.alpha=1f;
         }
         private Texture2D Texture(string name)
         {
@@ -360,6 +367,8 @@ namespace Wolfsun
             CancelDrag();
             ClearCardPreview();
             viewportShades.Clear();
+            tableLayer=null;
+            hudLayer=null;
             if(stage)stage.anchoredPosition=Vector2.zero;
             if(root)
             {
@@ -369,7 +378,8 @@ namespace Wolfsun
             root=Box(stage,"Screen",0,0,1920,1080);
             if(underFx)underFx.SetSiblingIndex(Mathf.Max(0,root.GetSiblingIndex()-1));
             RaiseTopLayers();
-            if(fadeNextRender){fadeNextRender=false;var screenFade=Ensure<CanvasGroup>(root.gameObject);screenFade.alpha=0f;StartCoroutine(FadeIn(screenFade,.22f));}
+            bool openingFade=fadeNextRender;
+            if(fadeNextRender){fadeNextRender=false;FadeLayer(root);}
             UpdateBackdrop();
             if(page!=Page.Home&&page!=Page.Battle&&page!=Page.Outcome)Nav();
             switch(page)
@@ -386,11 +396,38 @@ namespace Wolfsun
             if(page==Page.Home)TryMenuAmbience();
             Music(page==Page.Battle?(!duel&&!tutorialMatch&&chapter==Campaign.Chapters.Length-1?"Boss":"Battle")
                 :page==Page.Story||page==Page.Skills?"Campaign":"Menu");
-            if(inspected!=null)Inspect();
-            if(showRules)RulesOverlay();
-            if(showFounders)FoundersOverlay();
-            if(showAbout)AboutOverlay();
-            if(settings)Settings();
+            DrawModals();
+            if(openingFade){FadeLayer(tableLayer);FadeLayer(hudLayer);}
+        }
+
+        /// <summary>Menus sit on their own canvas above the battle layers and below toasts.</summary>
+        private void DrawModals()
+        {
+            bool any=inspected!=null||showRules||showFounders||showAbout||settings;
+            if(!any)return;
+            var screen=root;
+            var modal=Box(screen,"Modals",0,0,1920,1080);
+            MountCanvas(modal,SortModal,true);
+            var previous=drawingModal;
+            drawingModal=true;
+            root=modal;
+            try
+            {
+                if(inspected!=null)Inspect();
+                if(showRules)RulesOverlay();
+                if(showFounders)FoundersOverlay();
+                if(showAbout)AboutOverlay();
+                if(settings)Settings();
+            }
+            finally{drawingModal=previous;root=screen;}
+        }
+
+        private void FadeLayer(RectTransform target)
+        {
+            if(!target)return;
+            var group=Ensure<CanvasGroup>(target.gameObject);
+            group.alpha=0f;
+            StartCoroutine(FadeIn(group,.22f));
         }
         private RectTransform Box(Transform parent,string name,float x,float y,float w,float h)
         {

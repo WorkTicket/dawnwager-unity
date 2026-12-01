@@ -67,7 +67,7 @@ namespace Wolfsun
             ClearCardPreview();
             dragPointer = e.pointerId;
             dragTargets.Clear();
-            dragLayer = Box(root, "Drag layer", 0, 0, 1920, 1080);
+            dragLayer = BeginDragLayer();
             dragSource = Ensure<CanvasGroup>(source.gameObject);
             dragSource.alpha = .25f;
             foreach (var move in options)
@@ -217,7 +217,7 @@ namespace Wolfsun
             dragPointer = e.pointerId;
             dragTargets.Clear();
             dropMove = null;
-            dragLayer = Box(root, "Drag layer", 0, 0, 1920, 1080);
+            dragLayer = BeginDragLayer();
             foreach (var move in options)
             {
                 if (move.Target != 0 && battlePieces.TryGetValue(move.Target, out var victim) && victim)

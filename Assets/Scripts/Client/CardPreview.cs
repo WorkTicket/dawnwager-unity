@@ -64,6 +64,7 @@ namespace Wolfsun
             float w = source.rect.width * source.lossyScale.x / Mathf.Max(.0001f, root.lossyScale.x) + 8f;
             float h = source.rect.height * source.lossyScale.y / Mathf.Max(.0001f, root.lossyScale.y) + 8f;
             hoverRing = Box(root, "Hover ring", at.x - w / 2f, at.y - h / 2f, w, h);
+            MountCanvas(hoverRing, SortPreview, false);
             var c = new Color(1f, .86f, .45f, .95f);
             ColorBox(hoverRing, "t", 0, 0, w, 3, c, false);
             ColorBox(hoverRing, "b", 0, h - 3, w, 3, c, false);
@@ -91,6 +92,7 @@ namespace Wolfsun
             px = right ? Mathf.Clamp(px, 16, 1904 - w - 310) : Mathf.Clamp(px, 330, 1904 - w);
             float py = Mathf.Clamp(at.y - h * .5f, 16, 1080 - h - 16);
             var layer = Box(root, "Card preview", px, py, w + 20, h);
+            MountCanvas(layer, SortPreview, true);
             previewCard = layer;
             previewSource = source;
             var fade = Ensure<CanvasGroup>(layer.gameObject);
