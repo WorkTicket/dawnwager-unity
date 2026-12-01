@@ -49,7 +49,10 @@ namespace Wolfsun
             if(match==null)yield break;
             var seen=new System.Collections.Generic.HashSet<string>();
             foreach(var player in match.Players)
-                foreach(var id in player.Hand.Concat(player.Pile))
+            {
+                // Snapshot before any yield. Keep Hand and draws mutate Hand and Pile.
+                var ids=player.Hand.Concat(player.Pile).ToList();
+                foreach(var id in ids)
                 {
                     if(!seen.Add(id))continue;
                     var entry=VfxFor(id);
@@ -57,6 +60,7 @@ namespace Wolfsun
                     if(!string.IsNullOrEmpty(entry.primary)){LoadVfxAtlas(entry.primary);yield return null;}
                     if(!string.IsNullOrEmpty(entry.secondary)){LoadVfxAtlas(entry.secondary);yield return null;}
                 }
+            }
         }
 
         private void ResetMatchState()
