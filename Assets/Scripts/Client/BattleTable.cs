@@ -79,13 +79,14 @@ namespace Wolfsun
         {
             TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
-            OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 360, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 324, 260, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
-            SafeText(Hud, "First to 6 wins", 40, 292, 260, 28, 18, Quiet, true, TextAnchor.MiddleLeft, 18);
+            OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 352, 250, 52, 40, Gold, true, TextAnchor.MiddleLeft, 24);
+            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 312, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
+            // Body face, not small-caps, at 24 so the ink itself clears 18px.
+            SafeText(Hud, "First to 6 wins", 40, 278, 250, 32, 24, Quiet, false, TextAnchor.MiddleLeft, 24);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 414, 300, 96, 18, Muted, true, TextAnchor.UpperLeft, 18);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 408, 250, 100, 22, Muted, false, TextAnchor.UpperLeft, 22);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
@@ -93,10 +94,10 @@ namespace Wolfsun
                 BindPreview(note.rectTransform, id, null);
             }
             if (match.Winner < 0 && !match.Opening)
-                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 516, 280, 32, 22, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 18);
+                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 512, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
             var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 2)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 608 + i * 28, 300, 26, 18, i == lines.Length - 1 ? White : Muted, true, TextAnchor.MiddleLeft, 18);
+                SafeText(Hud, lines[i], 40, 620 + i * 32, 250, 30, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 22);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -668,7 +669,7 @@ namespace Wolfsun
             if (choosing)
             {
                 string hint = selected == ActionKind.Play ? "Choose where to play it" : selected == ActionKind.Power ? "Choose a target for your hero power" : "Click an enemy to attack, or a March button to change lanes";
-                SafeText(Hud, hint + " · right-click to cancel", 40, 530, 270, 66, 18, Gold, true, TextAnchor.UpperLeft, 12);
+                SafeText(Hud, hint + " · right-click to cancel", 40, 530, 248, 72, 18, Gold, false, TextAnchor.UpperLeft, 18);
                 TableButton("Cancel", 40, 728, 200, 44, () => CancelSelection());
                 if (choices.Any(m => m.Target == 0 && m.Lane < 0 && m.Kind != ActionKind.Attack))
                 {
@@ -677,12 +678,13 @@ namespace Wolfsun
                 }
             }
             else if (!string.IsNullOrEmpty(status) && canAct)
-                SafeText(Hud, status, 40, 552, 340, 48, 18, Muted, true, TextAnchor.UpperLeft, 18);
+                SafeText(Hud, status, 40, 556, 248, 60, 18, Muted, false, TextAnchor.UpperLeft, 18);
             bool idle = canAct && !legal.Any(m => m.Kind != ActionKind.Pass);
             string label = !canAct ? (match.Winner >= 0 ? "Finished" : "Enemy Turn") : match.AwaitingSecondPass ? "End Round" : (idle ? "End Turn" : "Pass");
             if (canAct && endTurnArmed && !idle) label = "Confirm End";
-            GoldPill(label, 40, 668, 220, 58, EndTurnPressed, canAct, idle);
-            if (canAct) SafeText(Hud, "Space pass · 1-8 cards · Q power · R rules", 40, 732, 460, 44, 18, Quiet, false, TextAnchor.MiddleLeft, 18);
+            GoldPill(label, 40, 692, 220, 56, EndTurnPressed, canAct, idle);
+            // Stay left of the West lane (x = 300) and wrap instead of running under the plate.
+            if (canAct) SafeText(Hud, "Space pass · 1-8 cards · Q power · R rules", 40, 754, 248, 56, 18, Quiet, false, TextAnchor.UpperLeft, 18);
         }
 
         private void EndTurnWithAutoCombat()

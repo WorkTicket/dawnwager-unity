@@ -23,8 +23,9 @@ namespace Wolfsun
         private void DrawPlayHistory()
         {
             if (match == null || match.Opening || playHistory.Count == 0) return;
-            const float x = 1672, y = 204;
-            OutlinedText(Hud, "RECENT PLAYS", x, y - 32, 230, 28, 18, Muted, true, TextAnchor.MiddleLeft, 14);
+            // Below the opponent pile caption (card at y=60, label ends near y=182).
+            const float x = 1672, y = 236;
+            OutlinedText(Hud, "RECENT PLAYS", x, y - 36, 230, 30, 18, Muted, true, TextAnchor.MiddleLeft, 18);
             for (int i = 0; i < playHistory.Count; i++)
             {
                 var entry = playHistory[i];
