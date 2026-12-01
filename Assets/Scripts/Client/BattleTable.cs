@@ -79,25 +79,30 @@ namespace Wolfsun
         {
             TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
-            OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 352, 250, 52, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 312, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
-            // Body face, not small-caps, at 24 so the ink itself clears 18px.
-            SafeText(Hud, "First to 6 wins", 40, 278, 250, 32, 24, Quiet, false, TextAnchor.MiddleLeft, 24);
+            // One quiet panel holds the match state top to bottom: round, seals, turn (with the clock), prophecy, then the last events.
+            ChromePanel(Hud, "Match panel", 24, 100, 282, 600, "Panel");
+            SafeText(Hud, "ROUND", 40, 112, 250, 24, 18, Quiet, true, TextAnchor.MiddleLeft, 18);
+            OutlinedText(Hud, Mathf.Max(1, match.Round).ToString(), 40, 134, 250, 62, 52, Gold, true, TextAnchor.MiddleLeft, 30);
+            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 202, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
+            SafeText(Hud, "First to 6 wins", 40, 240, 250, 30, 22, Quiet, false, TextAnchor.MiddleLeft, 22);
+            ColorBox(Hud, "Rule 1", 40, 282, 250, 1, new Color(1, 1, 1, .14f));
+            if (match.Winner < 0 && !match.Opening)
+                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 292, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
+            ColorBox(Hud, "Rule 2", 40, 392, 250, 1, new Color(1, 1, 1, .14f));
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 408, 250, 100, 22, Muted, false, TextAnchor.UpperLeft, 22);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 402, 250, 100, 22, Muted, false, TextAnchor.UpperLeft, 22);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
                 Click(note.rectTransform, () => { inspected = id; UiSound("open"); Render(); }, true, note).transition = Selectable.Transition.None;
                 BindPreview(note.rectTransform, id, null);
             }
-            if (match.Winner < 0 && !match.Opening)
-                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 512, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
-            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 2)).Select(b => b.Text).ToArray();
+            ColorBox(Hud, "Rule 3", 40, 512, 250, 1, new Color(1, 1, 1, .14f));
+            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 3)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 668 + i * 32, 250, 30, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 22);
+                SafeText(Hud, lines[i], 40, 522 + i * 56, 250, 52, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.UpperLeft, 22);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
