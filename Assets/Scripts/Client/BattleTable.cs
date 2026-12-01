@@ -77,15 +77,15 @@ namespace Wolfsun
 
         private void DrawLeftHud()
         {
-            TextLink("Menu", 40, 26, 190, 30, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
-            TextLink("Rules", 40, 60, 190, 26, 17, Muted, () => OpenRules(), false);
-            OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 350, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
-            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 316, 250, 34, 26, White, true, TextAnchor.MiddleLeft, 18);
-            SafeText(Hud, "First to 6 wins", 40, 292, 250, 24, 18, Quiet, false, TextAnchor.MiddleLeft, 14);
+            TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
+            TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
+            OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 360, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
+            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 324, 260, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
+            SafeText(Hud, "First to 6 wins", 40, 292, 260, 30, 18, Quiet, false, TextAnchor.MiddleLeft, 18);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 402, 250, 90, 18, Muted, false, TextAnchor.UpperLeft, 13);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 414, 280, 108, 18, Muted, false, TextAnchor.UpperLeft, 18);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
@@ -93,10 +93,10 @@ namespace Wolfsun
                 BindPreview(note.rectTransform, id, null);
             }
             if (match.Winner < 0 && !match.Opening)
-                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 496, 260, 34, 24, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 14);
-            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 4)).Select(b => b.Text).ToArray();
+                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 528, 260, 36, 24, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 18);
+            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 3)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 600 + i * 28, 290, 28, 18, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 14);
+                SafeText(Hud, lines[i], 40, 568 + i * 30, 300, 28, 18, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 18);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -294,7 +294,7 @@ namespace Wolfsun
             else if (side != Me) Click(portrait, null).transition = Selectable.Transition.None;
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
             ChromePanel(badge, "Hero plate", 2, 194, 186, 94, "Panel");
-            OutlinedText(badge, name, 0, 196, 190, 32, 25, White, true, TextAnchor.MiddleCenter, 14);
+            // Name is drawn in canvas pixels (below) so the badge's 0.78 scale cannot shrink it under 18px.
             // Seal track beside the portrait: the same carved plate, tinted for this side, with six sockets on top of it.
             var gold = new Color(1f, .86f, .45f, 1f);
             Color sideTint = side == Me ? AllySage : EnemyCopper;
@@ -319,14 +319,18 @@ namespace Wolfsun
                     spark.pivot = new Vector2(.5f, .5f); spark.localRotation = Quaternion.Euler(0, 0, 45);
                 }
             }
-            SafeText(badge, "SEALS  " + pilot.Seals + " / 6", 0, 270, 190, 28, 22, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 16, true);
-            // Deck and hand counts as two readable chips beneath the plate (no text squeezed into the plate edge).
-            var deckChip = ColorBox(badge, "Deck chip", 2, 300, 90, 32, new Color(.05f, .07f, .1f, .92f));
-            ColorBox(deckChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(deckChip, "Deck " + pilot.Pile.Count, 0, 0, 90, 32, 22, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 16, true);
-            var handChip = ColorBox(badge, "Hand chip", 98, 300, 90, 32, new Color(.05f, .07f, .1f, .92f));
-            ColorBox(handChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(handChip, "Hand " + pilot.Hand.Count, 0, 0, 90, 32, 22, White, true, TextAnchor.MiddleCenter, 16, true);
+            // Labels sit in canvas pixels, not on the 0.78 badge, so 18/22 is the size on screen.
+            const float badgeScale = .78f;
+            float visLeft = 880f, visW = 210f * badgeScale, visBottom = y + 270f * badgeScale;
+            OutlinedText(Table, name, visLeft, visBottom - 124f, visW, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
+            SafeText(Table, "SEALS  " + pilot.Seals + " / 6", visLeft, visBottom - 94f, visW, 28, 22, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 22, true);
+            const float chipH = 30f;
+            var deckChip = ColorBox(Table, "Deck chip", visLeft, visBottom - 64f, visW, chipH, new Color(.05f, .07f, .1f, .92f));
+            ColorBox(deckChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
+            SafeText(deckChip, "Deck " + pilot.Pile.Count, 4, 0, visW - 8f, chipH, 22, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 22, true);
+            var handChip = ColorBox(Table, "Hand chip", visLeft, visBottom - 32f, visW, chipH, new Color(.05f, .07f, .1f, .92f));
+            ColorBox(handChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
+            SafeText(handChip, "Hand " + pilot.Hand.Count, 4, 0, visW - 8f, chipH, 22, White, true, TextAnchor.MiddleCenter, 22, true);
         }
 
         private void DrawChargeRow()
@@ -336,7 +340,7 @@ namespace Wolfsun
             float size = Mathf.Min(34f, (210f - 6f * (cap - 1)) / cap);
             for (int i = 0; i < cap; i++)
                 Pic(Hud, Foundry + (i < pilot.Charge ? "ChargePipOn" : "ChargePipOff"), 1700 + i * (size + 6), 764, size, size);
-            SafeText(Hud, "CHARGE  " + pilot.Charge + " / " + cap, 1700, 764 + size + 6, 220, 28, 22, Frost, true, TextAnchor.MiddleLeft, 16, true);
+            SafeText(Hud, "CHARGE  " + pilot.Charge + " / " + cap, 1688, 764 + size + 8, 230, 36, 22, Frost, true, TextAnchor.MiddleLeft, 22, true);
         }
 
         private void DrawHeroPower()
@@ -360,9 +364,9 @@ namespace Wolfsun
             };
             relay.Exit = () => { var t = Texture(Foundry + baseArt); if (t != null) image.texture = t; };
             if (picked) Pic(Hud, Foundry + "UnitTokenGlow", 1750, 850, 94, 94, Gold);
-            Medal(Hud, "Cost", "2", 1810, 910, 34, 18);
-            SafeText(Hud, info.Power, 1700, 938, 210, 26, 19, usable ? Gold : Quiet, true, TextAnchor.MiddleCenter, 13);
-            SafeText(Hud, info.Description, 1700, 964, 210, 56, 18, Muted, false, TextAnchor.UpperCenter, 14);
+            Medal(Hud, "Cost", "2", 1810, 910, 40, 22);
+            SafeText(Hud, info.Power, 1688, 954, 220, 36, 22, usable ? Gold : Quiet, true, TextAnchor.MiddleCenter, 22, true);
+            SafeText(Hud, info.Description, 1688, 992, 220, 72, 18, Muted, false, TextAnchor.UpperCenter, 18);
         }
 
         // ---------------------------------------------------------------- selection
@@ -674,8 +678,8 @@ namespace Wolfsun
             bool idle = canAct && !legal.Any(m => m.Kind != ActionKind.Pass);
             string label = !canAct ? (match.Winner >= 0 ? "Finished" : "Enemy Turn") : match.AwaitingSecondPass ? "End Round" : (idle ? "End Turn" : "Pass");
             if (canAct && endTurnArmed && !idle) label = "Confirm End";
-            GoldPill(label, 40, 660, 200, 58, EndTurnPressed, canAct, idle);
-            if (canAct) SafeText(Hud, "Space pass · 1-8 cards · Q power · R rules", 40, 712, 340, 28, 18, Quiet, false, TextAnchor.MiddleLeft, 14);
+            GoldPill(label, 40, 668, 220, 58, EndTurnPressed, canAct, idle);
+            if (canAct) SafeText(Hud, "Space pass · 1-8 cards · Q power · R rules", 40, 732, 460, 44, 18, Quiet, false, TextAnchor.MiddleLeft, 18);
         }
 
         private void EndTurnWithAutoCombat()

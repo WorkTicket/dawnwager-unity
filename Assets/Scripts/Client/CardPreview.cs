@@ -109,8 +109,8 @@ namespace Wolfsun
                 ChromePanel(tip, "plate", 0, 0, 290, th, "Panel");
                 for (int i = 0; i < terms.Length; i++)
                 {
-                    SafeText(tip, terms[i].Key, 16, 12 + i * 64, 258, 22, 19, Gold, true, TextAnchor.MiddleLeft, 12);
-                    SafeText(tip, terms[i].Value, 16, 33 + i * 64, 258, 42, 15, White, false, TextAnchor.UpperLeft, 10);
+                    SafeText(tip, terms[i].Key, 16, 8 + i * 72, 258, 28, 18, Gold, true, TextAnchor.MiddleLeft, 18);
+                    SafeText(tip, terms[i].Value, 16, 36 + i * 72, 258, 36, 18, White, false, TextAnchor.UpperLeft, 18);
                 }
             }
         }
