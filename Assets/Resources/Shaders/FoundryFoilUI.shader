@@ -5,8 +5,8 @@ Shader "UI/Foundry Foil"
     {
         [PerRendererData] _MainTex ("Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
-        _FoilStrength ("Strength", Float) = 0.42
-        _FoilSpeed ("Speed", Float) = 0.18
+        _FoilStrength ("Strength", Float) = 0.85
+        _FoilSpeed ("Speed", Float) = 0.22
     }
     SubShader
     {
@@ -52,13 +52,21 @@ Shader "UI/Foundry Foil"
             fixed4 frag(v2f i) : SV_Target
             {
                 fixed4 col = tex2D(_MainTex, i.texcoord) * i.color;
-                // One diagonal phase across this image, then a single soft peak. frac is only so the band can travel off and return.
-                float phase = frac(dot(i.texcoord, float2(0.72, 0.38)) + _Time.y * _FoilSpeed);
-                float dist = abs(phase - 0.5);
-                float sheen = saturate(1.0 - dist * 3.2);
+                float2 uv = i.texcoord;
+                // Sweep a wide band across the card about every 4.5s, so a still frame usually catches it.
+                float diag = saturate(dot(uv, float2(0.62, 0.48)));
+                float phase = frac(_Time.y * _FoilSpeed);
+                float dist = abs(diag - phase);
+                dist = min(dist, 1.0 - dist);
+                float sheen = saturate(1.0 - dist * 1.7);
                 sheen = sheen * sheen * (3.0 - 2.0 * sheen);
-                float3 foil = lerp(float3(1.0, 0.86, 0.55), float3(0.72, 0.88, 1.0), i.texcoord.y);
-                col.rgb += foil * sheen * _FoilStrength * col.a;
+                // Rim and a standing gold lift, so the card still reads as foil between sweeps.
+                float2 edge = min(uv, 1.0 - uv);
+                float rim = saturate(1.0 - min(edge.x, edge.y) * 7.0);
+                rim = rim * rim;
+                float3 foil = lerp(float3(1.0, 0.88, 0.55), float3(0.75, 0.9, 1.0), uv.y);
+                float shine = sheen * 0.95 + rim * 0.55 + 0.16;
+                col.rgb += foil * shine * _FoilStrength * col.a;
                 return col;
             }
             ENDCG
