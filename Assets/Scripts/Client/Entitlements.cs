@@ -21,9 +21,12 @@ namespace Wolfsun
         /// <summary>True when the platform says this player bought the Founders Edition.</summary>
         private static bool OwnsFoundersOnPlatform()
         {
+            // 0 means the Founders DLC is not published yet. Reading the id here keeps the field live
+            // (and silent) when STEAMWORKS_NET is off; the Steamworks call stays behind that define.
+            if (SteamFoundersDlcAppId == 0) return false;
 #if STEAMWORKS_NET
             // Requires the Steamworks.NET package and an initialised SteamManager.
-            if (SteamFoundersDlcAppId != 0 && Steamworks.SteamManager.Initialized)
+            if (Steamworks.SteamManager.Initialized)
                 return Steamworks.SteamApps.BIsSubscribedApp(new Steamworks.AppId_t(SteamFoundersDlcAppId));
 #endif
             return false;
