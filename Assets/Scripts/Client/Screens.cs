@@ -79,21 +79,20 @@ namespace Wolfsun
             Label(root, "RAGNARÖK · EARLY ACCESS", 220, 166, 560, 24, 15, Brass, false);
             bool finished = profile.progress >= Campaign.Chapters.Length;
             TableButton("Play", 110, 290, 360, 86, () => Go(Page.Play), true, true);
-            string[] names = { "Collection", "Campaign", "Career" };
+            // One consistent column of menu plates: the primary action first, the rest at a calm, equal size.
+            string[] names = { "Campaign", "Collection", "Career" };
             for (int i = 0; i < names.Length; i++)
             {
-                float y = 408 + i * 76;
+                float y = 400 + i * 78;
                 string n = names[i];
                 Action act = n == "Collection" ? (Action)(() => Go(Page.Collection))
                     : n == "Campaign" ? () => { chapter = Campaign.ChapterAtProgress(profile.progress); Go(Page.Story); }
-                    : n == "Career" ? () => Go(Page.Career)
-                    : (Action)(() => { });
-                TextLink(n, 120, y, 300, 56, 36, new Color32(232, 219, 182, 255), act);
-                Gradient(root, "Rule", 120, y + 58, 300, 2, new Color(GoldEdge.r, GoldEdge.g, GoldEdge.b, .6f), new Color(GoldEdge.r, GoldEdge.g, GoldEdge.b, 0f), false);
+                    : (Action)(() => Go(Page.Career));
+                TableButton(n, 110, y, 360, 62, act);
                 if (n == "Campaign")
                 {
-                    ColorBox(root, "Chapter tag", 330, y + 14, 110, 30, Gold);
-                    Label(root, finished ? "Cleared" : "Ch. " + (Campaign.ChapterAtProgress(profile.progress) + 1), 330, y + 14, 110, 30, 16, InkOnGold, true, TextAnchor.MiddleCenter);
+                    ColorBox(root, "Chapter tag", 366, y + 16, 90, 30, Gold, false);
+                    Label(root, finished ? "Cleared" : "Ch. " + (Campaign.ChapterAtProgress(profile.progress) + 1), 366, y + 16, 90, 30, 16, InkOnGold, true, TextAnchor.MiddleCenter);
                 }
             }
             HomeFooter();
@@ -208,7 +207,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-29";
+        private const string BuildStamp = "ea-30";
 
         private bool concedeArmed, refundArmed;
 

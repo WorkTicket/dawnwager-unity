@@ -571,13 +571,39 @@ namespace Wolfsun
                 // can never fall into a gap and make the card flicker between states.
                 TweenCard(card, rest + new Vector2(0, 90), 1.32f, 0f);
             };
+            int hoverToken = 0;
             relay.Exit = () =>
             {
                 if (hoverGlow) hoverGlow.color = new Color(1, 1, 1, .55f);
                 if (pinned) return;
-                TweenCard(card, rest, 1f, restTilt, .12f);
+                // Hysteresis: the lifted card moves away from a pointer resting near its old edge, so only drop it once the
+                // pointer has really left the lifted card and the strip it was lifted out of.
+                int token = ++hoverToken;
+                StartCoroutine(DropWhenPointerLeaves(card, rest, restTilt, () => token == hoverToken));
             };
+            var enter = relay.Enter;
+            relay.Enter = () => { hoverToken++; hoveredHand = card; enter(); };
             relay.RightClick = _ => { inspected = id; UiSound("open"); Render(); };
+        }
+
+        private RectTransform hoveredHand;
+
+        private IEnumerator DropWhenPointerLeaves(RectTransform card, Vector2 rest, float restTilt, Func<bool> stillCurrent)
+        {
+            yield return null;
+            while (card && stillCurrent())
+            {
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                if (mouse == null) break;
+                var corners = new Vector3[4];
+                card.GetWorldCorners(corners);
+                float extend = 110f * Mathf.Max(.0001f, root ? root.lossyScale.y : 1f);
+                Vector2 p = mouse.position.ReadValue();
+                bool inside = p.x >= corners[0].x - 6f && p.x <= corners[2].x + 6f && p.y >= corners[0].y - extend && p.y <= corners[2].y + 6f;
+                if (!inside || dragLayer != null || hoveredHand != card) break;
+                yield return null;
+            }
+            if (card && stillCurrent()) TweenCard(card, rest, 1f, restTilt, .12f);
         }
 
         private void BindCardHover(RectTransform card, string id) => BindHandHover(card, id, 0, false);
@@ -588,7 +614,7 @@ namespace Wolfsun
         {
             if (choosing)
             {
-                string hint = selected == ActionKind.Play ? "Choose where to play it" : selected == ActionKind.Power ? "Choose a target for your hero power" : "Click a bracketed enemy to attack, or a March button to change lanes";
+                string hint = selected == ActionKind.Play ? "Choose where to play it" : selected == ActionKind.Power ? "Choose a target for your hero power" : "Click an enemy to attack, or a March button to change lanes";
                 SafeText(root, hint + " · right-click to cancel", 40, 530, 270, 66, 18, Gold, true, TextAnchor.UpperLeft, 12);
                 TableButton("Cancel", 40, 728, 200, 44, () => CancelSelection());
                 if (choices.Any(m => m.Target == 0 && m.Lane < 0 && m.Kind != ActionKind.Attack))
