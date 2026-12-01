@@ -112,31 +112,23 @@ namespace Wolfsun
             // The lane is a lit zone: tinted by who is ahead, edged in gold when contested, with the Seal totals as the biggest numbers on screen.
             var zoneTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(.75f, .8f, .85f, 1f);
             const float zoneTop = 162f, zoneH = 622f;
-            // Body is the same carved plate, tiled at its native 560×128 so the art is not stretched.
-            Color bodyTint = Color.Lerp(new Color(.72f, .68f, .6f, 1f), zoneTint, zone != null ? .55f : contested ? .4f : .22f);
-            var bodyTop = new Color(.07f, .09f, .12f, .78f);
-            var bodyBot = new Color(.04f, .05f, .08f, .88f);
-            Gradient(Table, "Lane body " + lane, lx, zoneTop, LaneWidth, zoneH, bodyTop, bodyBot, true);
-            ColorBox(Table, "Lane tint " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .06f));
-            // Carved lane plate (the header band). Stretched to the lane width and kept inside the old 90px header so it does not cover the enemy site.
-            const float plateH = 90f;
-            Color plateTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(1f, .96f, .88f, 1f);
-            if (zone != null) plateTint = Color.Lerp(plateTint, new Color(.72f, 1f, .78f, 1f), .45f);
-            else if (contested) plateTint = Color.Lerp(plateTint, Gold, .28f);
-            var lanePlate = Pic(Table, Foundry + "LanePlate", lx, zoneTop, LaneWidth, plateH, plateTint);
-            if (lanePlate) lanePlate.raycastTarget = false;
-            var edge = zone != null ? new Color(.62f, 1f, .72f, .95f) : contested ? new Color(1f, .84f, .42f, .9f) : new Color(zoneTint.r, zoneTint.g, zoneTint.b, .45f);
-            float et = zone != null || contested ? 4f : 2f;
-            ColorBox(Table, "Lane edge t", lx, zoneTop, LaneWidth, et, edge);
-            ColorBox(Table, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, edge);
-            ColorBox(Table, "Lane edge l", lx, zoneTop, et, zoneH, edge);
-            ColorBox(Table, "Lane edge r", lx + LaneWidth - et, zoneTop, et, zoneH, edge);
-            OutlinedText(Table, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 4, LaneWidth - 260, 28, 22, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 18);
-            DrawSealSocket(lx + 30, zoneTop + 2, mine, mine >= theirs && mine > 0 ? AllySage : White);
-            DrawSealSocket(lx + LaneWidth - 82, zoneTop + 2, theirs, theirs >= mine && theirs > 0 ? EnemyCopper : White);
-            SafeText(Table, "YOU", lx + 16, zoneTop + 56, 80, 24, 18, Muted, true, TextAnchor.MiddleCenter, 18);
-            SafeText(Table, "FOE", lx + LaneWidth - 96, zoneTop + 56, 80, 24, 18, Muted, true, TextAnchor.MiddleCenter, 18);
-            if (!contested) SafeText(Table, "SEAL POWER", lx + 130, zoneTop + 46, LaneWidth - 260, 24, 16, Quiet, true, TextAnchor.MiddleCenter, 12);
+            // Minimalist lane: a quiet dark surface, hairline edges that light up only when the lane matters, and a divider between the two rows.
+            Gradient(Table, "Lane body " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(.06f, .08f, .11f, .5f), new Color(.04f, .05f, .08f, .62f), true);
+            if (zone != null || contested)
+                ColorBox(Table, "Lane tint " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .12f : .06f));
+            Color rule = zone != null ? new Color(.62f, 1f, .72f, .9f) : contested ? new Color(1f, .84f, .42f, .85f) : new Color(1f, 1f, 1f, .14f);
+            float et = zone != null || contested ? 2f : 1f;
+            ColorBox(Table, "Lane edge t", lx, zoneTop, LaneWidth, et, rule);
+            ColorBox(Table, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, rule);
+            ColorBox(Table, "Lane edge l", lx, zoneTop, et, zoneH, rule);
+            ColorBox(Table, "Lane edge r", lx + LaneWidth - et, zoneTop, et, zoneH, rule);
+            ColorBox(Table, "Lane divider " + lane, lx + 40, zoneTop + zoneH * .5f, LaneWidth - 80, 1, new Color(1f, 1f, 1f, .08f));
+            ColorBox(Table, "Lane header rule " + lane, lx + 16, zoneTop + 84, LaneWidth - 32, 1, new Color(1f, 1f, 1f, .1f));
+            OutlinedText(Table, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 8, LaneWidth - 260, 30, 22, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 18);
+            DrawSealSocket(lx + 24, zoneTop + 8, mine, mine >= theirs && mine > 0 ? AllySage : White);
+            DrawSealSocket(lx + LaneWidth - 76, zoneTop + 8, theirs, theirs >= mine && theirs > 0 ? EnemyCopper : White);
+            SafeText(Table, "YOU", lx + 10, zoneTop + 58, 80, 22, 18, Muted, true, TextAnchor.MiddleCenter, 18);
+            SafeText(Table, "FOE", lx + LaneWidth - 90, zoneTop + 58, 80, 22, 18, Muted, true, TextAnchor.MiddleCenter, 18);
             var site0 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == Me);
             var site1 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side != Me);
             if (contested)

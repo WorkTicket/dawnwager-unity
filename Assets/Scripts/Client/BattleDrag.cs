@@ -81,11 +81,7 @@ namespace Wolfsun
                 }
                 else if (move.Target == 0 && move.Lane >= 0)
                 {
-                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .05f));
-                    // The unit's landing slot: an oval ghost at the centre of the row where it will stand.
-                    // Named apart from the hand-index parameter `slot` (CS0136).
-                    var landingSlot = Box(box, "Slot", LaneWidth / 2f - 95f, 36f, 190f, 150f);
-                    TargetBrackets(landingSlot, 190f, 150f);
+                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .08f));
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Target == 0 && move.Lane < 0)
