@@ -61,8 +61,9 @@ namespace Wolfsun
             cut.sprite = ovalSolid; cut.raycastTarget = false;
             var mask = window.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = false;
-            var back = Cover(window, scene, -w * .06f, -h * .06f, w * 1.12f, h * 1.12f, tint);
+            var back = Cover(window, scene, -w * .06f, -h * .06f, w * 1.12f, h * 1.12f, Color.Lerp(Color.white, tint, .1f));
             back.raycastTarget = false;
+            Gradient(window, "Window light", 0, 0, w, h * .4f, new Color(1, 1, 1, .08f), new Color(1, 1, 1, 0f), true);
             Gradient(window, "Window shade", 0, h * .45f, w, h * .55f, new Color(0, 0, 0, 0f), new Color(0, 0, 0, .5f), true);
 
             // the rim: allegiance colour, bevelled, with a dark keyline outside
