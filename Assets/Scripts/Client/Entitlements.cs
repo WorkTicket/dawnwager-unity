@@ -11,8 +11,8 @@ namespace Wolfsun
     public sealed partial class Game
     {
         /// <summary>Steam App ID (or DLC App ID) of the store page. 0 means "not published yet".</summary>
-        private const uint SteamStoreAppId = 0;
-        private const uint SteamFoundersDlcAppId = 0;
+        private static readonly uint SteamStoreAppId = 0;
+        private static readonly uint SteamFoundersDlcAppId = 0;
         private const string FoundersCardBack = "Foundry/CardBack-Legend";
         private const string FoundersPrefKey = "wolfsun.founders.dev";
 
