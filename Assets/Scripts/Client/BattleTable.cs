@@ -111,7 +111,13 @@ namespace Wolfsun
             var zoneTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(.75f, .8f, .85f, 1f);
             const float zoneTop = 162f, zoneH = 622f;
             ColorBox(root, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .07f));
-            ColorBox(root, "Lane header " + lane, lx, zoneTop, LaneWidth, 90, new Color(.02f, .04f, .07f, .62f));
+            // Carved lane plate (the header band). Stretched to the lane width and kept inside the old 90px header so it does not cover the enemy site.
+            const float plateH = 90f;
+            Color plateTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(1f, .96f, .88f, 1f);
+            if (zone != null) plateTint = Color.Lerp(plateTint, new Color(.72f, 1f, .78f, 1f), .45f);
+            else if (contested) plateTint = Color.Lerp(plateTint, Gold, .28f);
+            var lanePlate = Pic(root, Foundry + "LanePlate", lx, zoneTop, LaneWidth, plateH, plateTint);
+            if (lanePlate) lanePlate.raycastTarget = false;
             var edge = zone != null ? new Color(.62f, 1f, .72f, .95f) : contested ? new Color(1f, .84f, .42f, .9f) : new Color(zoneTint.r, zoneTint.g, zoneTint.b, .45f);
             float et = zone != null || contested ? 4f : 2f;
             ColorBox(root, "Lane edge t", lx, zoneTop, LaneWidth, et, edge);
@@ -264,12 +270,11 @@ namespace Wolfsun
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
             ChromePanel(badge, "Hero plate", 2, 194, 186, 94, "Panel");
             OutlinedText(badge, name, 0, 196, 190, 32, 25, White, true, TextAnchor.MiddleCenter, 14);
-            // Seal track: a recessed carved channel holding six diamond sockets. Claimed seals are cut gold gems that glow;
-            // empty ones are hollow with a thin brass rim.
+            // Seal track beside the portrait: the same carved plate, tinted for this side, with six sockets on top of it.
             var gold = new Color(1f, .86f, .45f, 1f);
-            ColorBox(badge, "Seal channel", 14, 232, 162, 28, new Color(.015f, .025f, .04f, .95f));
-            ColorBox(badge, "Seal channel rim top", 14, 232, 162, 1.5f, new Color(.7f, .62f, .4f, .75f));
-            ColorBox(badge, "Seal channel rim bottom", 14, 258.5f, 162, 1.5f, new Color(.7f, .62f, .4f, .45f));
+            Color sideTint = side == Me ? AllySage : EnemyCopper;
+            var sealPlate = Pic(badge, Foundry + "LanePlate", 8, 226, 194, 44, Color.Lerp(new Color(1f, .96f, .88f, 1f), sideTint, .62f));
+            if (sealPlate) sealPlate.raycastTarget = false;
             for (int i = 0; i < 6; i++)
             {
                 bool claimed = i < pilot.Seals;
@@ -289,7 +294,7 @@ namespace Wolfsun
                     spark.pivot = new Vector2(.5f, .5f); spark.localRotation = Quaternion.Euler(0, 0, 45);
                 }
             }
-            SafeText(badge, "SEALS  " + pilot.Seals + " / 6", 0, 262, 190, 24, 17, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 12);
+            SafeText(badge, "SEALS  " + pilot.Seals + " / 6", 0, 270, 190, 24, 17, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 12);
             // Deck and hand counts as two readable chips beneath the plate (no text squeezed into the plate edge).
             var deckChip = ColorBox(badge, "Deck chip", 2, 294, 90, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(deckChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
