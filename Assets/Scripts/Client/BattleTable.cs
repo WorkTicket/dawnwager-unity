@@ -221,7 +221,8 @@ namespace Wolfsun
                 // Fit the painted figure itself (not the transparent square around it) and stand it on the nameplate:
                 // the lowest opaque pixel lands just behind the plate so feet and robes are grounded, never floating.
                 float bw = pb[2] - pb[0] + 1, bh = pb[3] - pb[1] + 1;
-                float s = Mathf.Min((TileW - 6) * scale / bw, 192 * scale / bh);
+                // Width is capped inside the medallion so wide figures never swallow the oval and every unit shows the same frame.
+                float s = Mathf.Min((TileW - 40) * scale / bw, 186 * scale / bh);
                 float left = TileW * scale / 2f - (pb[0] + pb[2] + 1) / 2f * s;
                 float top = 190 * scale - (pb[3] + 1) * s;
                 var figure = Picture(parent, art, left, top, 320f * s, 320f * s, tint);
