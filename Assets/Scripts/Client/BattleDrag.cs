@@ -81,7 +81,10 @@ namespace Wolfsun
                 }
                 else if (move.Target == 0 && move.Lane >= 0)
                 {
-                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .16f));
+                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .05f));
+                    // The unit's landing slot: an oval ghost at the centre of the row where it will stand.
+                    var slot = Box(box, "Slot", LaneWidth / 2f - 95f, 36f, 190f, 150f);
+                    TargetBrackets(slot, 190f, 150f);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Target == 0 && move.Lane < 0)
@@ -109,18 +112,16 @@ namespace Wolfsun
         }
 
         /// <summary>Four corner brackets around a legal target: tight to the tile, no filled circle in the middle of the art.</summary>
+        /// <summary>Marks a drop target with an oval ring (not corner brackets or a box) sized to the figure it surrounds.</summary>
         private void TargetBrackets(RectTransform box, float w, float h)
         {
-            const float len = 30f, thick = 4f, inset = 6f;
-            var tint = new Color(1f, .86f, .5f, .9f);
-            foreach (var (x, y, bw, bh) in new[]
-            {
-                (inset, inset, len, thick), (inset, inset, thick, len),
-                (w - inset - len, inset, len, thick), (w - inset - thick, inset, thick, len),
-                (inset, h - inset - thick, len, thick), (inset, h - inset - len, thick, len),
-                (w - inset - len, h - inset - thick, len, thick), (w - inset - thick, h - inset - len, thick, len),
-            })
-                ColorBox(box, "Edge", x, y, bw, bh, tint);
+            EnsureOvals();
+            float rw = Mathf.Min(w * .96f, h * 1.05f), rh = Mathf.Min(h * .74f, rw * .86f);
+            if (Mathf.Abs(w - h) < 8f) { rw = w * .92f; rh = h * .92f; }
+            var ring = Box(box, "Edge", (w - rw) / 2f, (h - rh) / 2f + h * .06f, rw, rh).gameObject.AddComponent<Image>();
+            ring.sprite = ovalRim;
+            ring.color = new Color(1f, .86f, .5f, .9f);
+            ring.raycastTarget = false;
         }
 
         private static Color BaseGlow(Move move) =>
@@ -147,13 +148,8 @@ namespace Wolfsun
                 // Targets that are units or the Bastion are marked by their corner brackets only; nothing tints the art.
                 if (piece || target.Area.name == "Bastion") c.a = 0f;
                 target.Glow.color = c;
-                for (int i = 0; i < target.Area.childCount; i++)
-                {
-                    var child = target.Area.GetChild(i);
-                    if (child.name != "Edge") continue;
-                    var img = child.GetComponent<Image>();
-                    if (img) img.color = edge;
-                }
+                foreach (var img in target.Area.GetComponentsInChildren<Image>(true))
+                    if (img.name == "Edge") img.color = edge;
             }
             if (dragArrow != null) AimArrow(at, hit);
         }
