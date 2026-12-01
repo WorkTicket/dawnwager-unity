@@ -210,7 +210,8 @@ namespace Wolfsun
             // Soft ground shadow, warmed when the unit can act.
             Shade(tile, -12 * sc, 176 * sc - 4, 200 * sc, 46 * sc, new Color(0, 0, 0, .75f));
             if (picked || target || ready) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, target || picked ? .85f : .8f));
-            FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 166 * sc, (TileW - 16) * sc, 23 * sc, tint);
+            bool framed = Texture("BoardPortraits/" + unit.Card.Id) != null && UnitMedallion(tile, unit.Card.Id, mine, sc, tint);
+            if (!framed) FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 166 * sc, (TileW - 16) * sc, 23 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
             DrawBoardUnit(art, UnitArt(unit.Card.Id), sc, tint);
             if (!reduceMotion && !unit.Spent) StartCoroutine(Breathe(art, unit.Key.GetHashCode() & 0x7FFFFFFF));
@@ -261,27 +262,41 @@ namespace Wolfsun
             }
             else if (side != Me) Click(portrait, null).transition = Selectable.Transition.None;
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
-            ChromePanel(badge, "Hero plate", 2, 194, 186, 82, "Panel");
-            OutlinedText(badge, name, 0, 198, 190, 34, 26, White, true, TextAnchor.MiddleCenter, 14);
-            // Six seal sockets: a dark carved diamond with a gold rim, filled gold as seals are claimed.
+            ChromePanel(badge, "Hero plate", 2, 194, 186, 94, "Panel");
+            OutlinedText(badge, name, 0, 196, 190, 32, 25, White, true, TextAnchor.MiddleCenter, 14);
+            // Seal track: a recessed carved channel holding six diamond sockets. Claimed seals are cut gold gems that glow;
+            // empty ones are hollow with a thin brass rim.
+            var gold = new Color(1f, .86f, .45f, 1f);
+            ColorBox(badge, "Seal channel", 14, 232, 162, 28, new Color(.015f, .025f, .04f, .95f));
+            ColorBox(badge, "Seal channel rim top", 14, 232, 162, 1.5f, new Color(.7f, .62f, .4f, .75f));
+            ColorBox(badge, "Seal channel rim bottom", 14, 258.5f, 162, 1.5f, new Color(.7f, .62f, .4f, .45f));
             for (int i = 0; i < 6; i++)
             {
                 bool claimed = i < pilot.Seals;
-                float cx = 24f + i * 28.5f;
-                var rim = ColorBox(badge, "Seal rim", cx, 245, 26, 26, claimed ? new Color(1f, .86f, .45f, 1f) : new Color(.7f, .62f, .4f, .55f));
-                rim.pivot = new Vector2(.5f, .5f);
-                rim.localRotation = Quaternion.Euler(0, 0, 45);
-                var d = ColorBox(badge, "Seal", cx, 245, 19, 19, claimed ? Gold : new Color(.03f, .04f, .06f, .95f));
-                d.pivot = new Vector2(.5f, .5f);
-                d.localRotation = Quaternion.Euler(0, 0, 45);
+                float cx = 14f + 13.5f + i * 27f, cy = 246f;
+                if (claimed)
+                {
+                    var halo = ColorBox(badge, "Seal glow", cx, cy, 25, 25, new Color(gold.r, gold.g, gold.b, .28f));
+                    halo.pivot = new Vector2(.5f, .5f); halo.localRotation = Quaternion.Euler(0, 0, 45);
+                }
+                var rim = ColorBox(badge, "Seal rim", cx, cy, 19, 19, claimed ? gold : new Color(.7f, .62f, .4f, .6f));
+                rim.pivot = new Vector2(.5f, .5f); rim.localRotation = Quaternion.Euler(0, 0, 45);
+                var core = ColorBox(badge, "Seal core", cx, cy, claimed ? 13 : 15, claimed ? 13 : 15, claimed ? new Color(1f, .93f, .66f, 1f) : new Color(.02f, .03f, .05f, 1f));
+                core.pivot = new Vector2(.5f, .5f); core.localRotation = Quaternion.Euler(0, 0, 45);
+                if (claimed)
+                {
+                    var spark = ColorBox(badge, "Seal spark", cx - 2.5f, cy - 2.5f, 4, 4, new Color(1, 1, 1, .85f));
+                    spark.pivot = new Vector2(.5f, .5f); spark.localRotation = Quaternion.Euler(0, 0, 45);
+                }
             }
+            SafeText(badge, "SEALS  " + pilot.Seals + " / 6", 0, 262, 190, 24, 17, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 12);
             // Deck and hand counts as two readable chips beneath the plate (no text squeezed into the plate edge).
-            var deckChip = ColorBox(badge, "Deck chip", 2, 282, 90, 30, new Color(.05f, .07f, .1f, .92f));
+            var deckChip = ColorBox(badge, "Deck chip", 2, 294, 90, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(deckChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(deckChip, "Deck " + pilot.Pile.Count, 0, 0, 90, 30, 19, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 14);
-            var handChip = ColorBox(badge, "Hand chip", 98, 282, 90, 30, new Color(.05f, .07f, .1f, .92f));
+            SafeText(deckChip, "Deck " + pilot.Pile.Count, 0, 0, 90, 28, 19, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 14);
+            var handChip = ColorBox(badge, "Hand chip", 98, 294, 90, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(handChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(handChip, "Hand " + pilot.Hand.Count, 0, 0, 90, 30, 19, White, true, TextAnchor.MiddleCenter, 14);
+            SafeText(handChip, "Hand " + pilot.Hand.Count, 0, 0, 90, 28, 19, White, true, TextAnchor.MiddleCenter, 14);
         }
 
         private void DrawChargeRow()
