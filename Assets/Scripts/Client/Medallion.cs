@@ -46,14 +46,12 @@ namespace Wolfsun
         /// <summary>Draws the framed window behind a unit's cut-out. Returns false (and draws nothing) when the card has no painted scene.</summary>
         private bool UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, Color tint)
         {
-            string scene = "Units/" + cardId;
-            if (Texture(scene) == null) return false;
             if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); }
             float x = 10 * sc, y = 44 * sc, w = (TileW - 20) * sc, h = 138 * sc;
 
             // soft drop shadow under the whole medallion
-            var shadow = Box(tile, "Medal shadow", x - 4 * sc, y + 8 * sc, w + 8 * sc, h + 4 * sc).gameObject.AddComponent<Image>();
-            shadow.sprite = ovalSolid; shadow.color = new Color(0, 0, 0, .55f); shadow.raycastTarget = false;
+            var shadow = Box(tile, "Medal shadow", x - 2 * sc, y + 3 * sc, w + 4 * sc, h + 2 * sc).gameObject.AddComponent<Image>();
+            shadow.sprite = ovalSolid; shadow.color = new Color(0, 0, 0, .4f); shadow.raycastTarget = false;
 
             // the window: the scene art clipped to an oval
             var window = Box(tile, "Window", x, y, w, h);
@@ -61,8 +59,11 @@ namespace Wolfsun
             cut.sprite = ovalSolid; cut.raycastTarget = false;
             var mask = window.gameObject.AddComponent<Mask>();
             mask.showMaskGraphic = false;
-            var back = Cover(window, scene, -w * .06f, -h * .06f, w * 1.12f, h * 1.12f, Color.Lerp(Color.white, tint, .1f));
-            back.raycastTarget = false;
+            // Same treatment for every unit: a deep window tinted by the card's faction, so figures read on a consistent ground.
+            var pal = Pal(Catalog.Get(cardId).Faction);
+            Color top = Color.Lerp(new Color(.05f, .06f, .09f, 1f), pal[0], .38f);
+            Color bottom = Color.Lerp(new Color(.02f, .03f, .05f, 1f), pal[1], .14f);
+            Gradient(window, "Window ground", 0, 0, w, h, top, bottom, true);
             Gradient(window, "Window light", 0, 0, w, h * .4f, new Color(1, 1, 1, .08f), new Color(1, 1, 1, 0f), true);
             Gradient(window, "Window shade", 0, h * .45f, w, h * .55f, new Color(0, 0, 0, 0f), new Color(0, 0, 0, .5f), true);
 
