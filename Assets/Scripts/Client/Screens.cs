@@ -238,7 +238,7 @@ namespace Wolfsun
                 int level = i;
                 TableButton(levels[i], 700 + i * 188, 672, 176, 44, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
             }
-            SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 722, 520, 24, 15, Quiet, false, TextAnchor.UpperLeft, 12);
+            SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 722, 520, 28, 18, Quiet, false, TextAnchor.UpperLeft, 14);
             TableButton("How It Works", 700, 758, 520, 42, () => { settings = false; OpenRules(); });
             bool inMatch = page == Page.Battle && match != null && match.Winner < 0;
             if (inMatch)
@@ -256,13 +256,13 @@ namespace Wolfsun
                 TableButton("Main Menu", 700, 808, 520, 42, () => Go(Page.Home));
             TableButton(quitArmed ? "Click again to quit" : "Quit Game", 700, 858, 520, 42, QuitPressed, true, quitArmed);
             TableButton(page == Page.Battle ? "Resume" : "Close", 700, 908, 520, 56, () => { settings = false; concedeArmed = false; quitArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 968, 520, 20, 12, Quiet, false, TextAnchor.MiddleCenter, 10);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 964, 520, 26, 18, Quiet, false, TextAnchor.MiddleCenter, 14);
         }
 
         private void SettingsHeading(string text, float y)
         {
-            SafeText(root, text, 700, y, 360, 22, 15, Brass, true, TextAnchor.MiddleLeft, 13);
-            ColorBox(root, "Rule", 700, y + 22, 520, 1, new Color(1, 1, 1, .14f));
+            SafeText(root, text, 700, y, 360, 24, 18, Brass, true, TextAnchor.MiddleLeft, 14);
+            ColorBox(root, "Rule", 700, y + 24, 520, 1, new Color(1, 1, 1, .14f));
         }
 
         /// <summary>A full-width settings row with a pill switch; the whole row is the click target.</summary>

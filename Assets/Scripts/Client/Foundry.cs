@@ -43,10 +43,15 @@ namespace Wolfsun
         {
             Picture(parent, Foundry + type, x, y, size, size);
             // Dead-center the numeral in the gem — outlined for HS readability.
-            var num = Label(parent, value, x, y + (type == "Health" ? size * .08f : 0f), size, size, fontSize, numeral ?? White, false, TextAnchor.MiddleCenter);
+            // Attack, Health and Cost are gameplay-critical once the medal is large enough to hold 22px.
+            bool micro = size < 36f;
+            bool critical = !micro && (type == "Attack" || type == "Health" || type == "Cost");
+            int face = fontSize;
+            if (!micro) face = Mathf.Max(face, critical ? CriticalTextFloor : BodyTextFloor);
+            var num = Label(parent, value, x, y + (type == "Health" ? size * .08f : 0f), size, size, face, numeral ?? White, false, TextAnchor.MiddleCenter, micro, critical);
             num.resizeTextForBestFit = true;
-            num.resizeTextMinSize = Mathf.Max(8, fontSize - 8);
-            num.resizeTextMaxSize = fontSize;
+            num.resizeTextMinSize = micro ? Mathf.Max(8, fontSize - 8) : face;
+            num.resizeTextMaxSize = face;
             num.horizontalOverflow = HorizontalWrapMode.Overflow;
             num.verticalOverflow = VerticalWrapMode.Truncate;
             num.fontStyle = FontStyle.Bold;
