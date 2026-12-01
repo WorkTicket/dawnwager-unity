@@ -223,8 +223,10 @@ namespace Wolfsun
             else Go(Page.Home);
         }
 
+        private bool fadeNextRender;
         private void Go(Page destination)
         {
+            if(destination!=page&&!reduceMotion)fadeNextRender=true;
             if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ambientOn=false;ambientRunning=false;fuseRunning=false;fuseSparks.Clear();FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
             if(destination!=Page.Play&&destination!=Page.Battle)AbortOnlineQueue();
             if(destination==Page.Battle&&!onlineStarting&&online)LeaveOnline();
@@ -367,6 +369,7 @@ namespace Wolfsun
             root=Box(stage,"Screen",0,0,1920,1080);
             if(underFx)underFx.SetSiblingIndex(Mathf.Max(0,root.GetSiblingIndex()-1));
             RaiseTopLayers();
+            if(fadeNextRender){fadeNextRender=false;var screenFade=Ensure<CanvasGroup>(root.gameObject);screenFade.alpha=0f;StartCoroutine(FadeIn(screenFade,.22f));}
             UpdateBackdrop();
             if(page!=Page.Home&&page!=Page.Battle&&page!=Page.Outcome)Nav();
             switch(page)
