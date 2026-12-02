@@ -123,6 +123,53 @@ namespace Wolfsun
         /// Announces a played card: it rises from its owner's hand to the middle of the table, holds so it can be
         /// read, then fades away before the spell or unit takes over. It never travels to the target.
         /// </summary>
+        private const float SpellFlightTime = .46f;
+
+        /// <summary>The played spell card lifts out of the hand and flies to its target like an attack, trailing embers, then bursts on arrival.</summary>
+        private IEnumerator SpellCardFlight(RectTransform layer, Card card, int side, Vector2 from, Vector2 to, Color accent)
+        {
+            if (!layer || reduceMotion) yield break;
+            const int w = 190, h = 270;
+            var ghost = PaperCard(card, 0, 0, w, h, card.Cost, false, layer, false);
+            var group = ghost.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            ghost.pivot = new Vector2(.5f, .5f);
+            ghost.SetAsLastSibling();
+            UiSound("card-select");
+            var trail = new List<Spark>();
+            StartCoroutine(RunSparks(trail, 1f));
+            Vector2 prev = from;
+            float lift = .12f, fly = SpellFlightTime - lift;
+            // Brief anticipation: the card rises and tilts toward the target.
+            Vector2 aim = (to - from).normalized;
+            for (float t = 0; t < lift && ghost; t += Time.unscaledDeltaTime)
+            {
+                float k = EaseOut(t / lift);
+                ghost.anchoredPosition = from + new Vector2(0f, 40f * k) - aim * 14f * k;
+                ghost.localScale = Vector3.one * Mathf.Lerp(.7f, .95f, k);
+                group.alpha = Mathf.Clamp01(t / (lift * .5f));
+                yield return null;
+            }
+            Vector2 start = ghost ? ghost.anchoredPosition : from;
+            for (float t = 0; t < fly && ghost; t += Time.unscaledDeltaTime)
+            {
+                float k = t / fly;
+                float e = k * k * (3f - 2f * k) * .35f + k * k * k * .65f; // accelerates into the hit
+                Vector2 pos = Vector2.LerpUnclamped(start, to, e) + new Vector2(0f, Mathf.Sin(k * Mathf.PI) * 70f);
+                ghost.anchoredPosition = pos;
+                ghost.localScale = Vector3.one * Mathf.Lerp(.95f, .62f, k);
+                ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(to.y - pos.y, to.x - pos.x) * Mathf.Rad2Deg * .12f + (side == Me ? -8f : 8f) * (1f - k));
+                if (Vector2.Distance(prev, pos) > 14f)
+                {
+                    prev = pos;
+                    Emit(trail, layer, pos, Random.insideUnitCircle * 40f, .45f, 18f, 3f, Color.Lerp(accent, Color.white, .4f), new Color(accent.r, accent.g, accent.b, 0f));
+                }
+                yield return null;
+            }
+            if (ghost) Destroy(ghost.gameObject);
+            StartCoroutine(RingFx(layer, to, 40f, 170f, accent, .35f, 0f));
+        }
+
         private IEnumerator CardShowcase(RectTransform layer, Card card, int side, Vector2 from, Color accent)
         {
             if (!layer || reduceMotion) yield break;

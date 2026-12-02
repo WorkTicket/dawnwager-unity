@@ -120,8 +120,10 @@ namespace Wolfsun
             var zone = choices.FirstOrDefault(m => m.Target == 0 && m.Lane == lane && m.Kind != ActionKind.Attack);
             if (zone != null)
             {
-                string verb = zone.Kind == ActionKind.March ? "March to " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";
-                TableButton("▶ " + verb + Lane(lane), lx + (LaneWidth - 340) / 2f, 118, 340, 46, () => CommitMove(zone), true, true);
+                string verb = zone.Kind == ActionKind.March ? "March " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";
+                string arrow = zone.Kind == ActionKind.March ? (lane == 0 ? "◀ " : "") : "▶ ";
+                string arrowEnd = zone.Kind == ActionKind.March && lane != 0 ? " ▶" : "";
+                TableButton(arrow + verb + Lane(lane) + arrowEnd, lx + (LaneWidth - 340) / 2f, 118, 340, 46, () => CommitMove(zone), true, true);
                 // The whole lane is a click target (behind the units), so the card can be placed from where the player is looking.
                 var field = ColorBox(root, "Lane target " + lane, lx, 262, LaneWidth, 520, new Color(1f, .9f, .62f, .06f), true);
                 Click(field, () => CommitMove(zone)).transition = Selectable.Transition.None;
@@ -220,6 +222,12 @@ namespace Wolfsun
                                                        (6f, th - 10f, 26f, 4f), (6f, th - 32f, 4f, 26f), (tw - 32f, th - 10f, 26f, 4f), (tw - 10f, th - 32f, 4f, 26f) })
                     ColorBox(tile, "Target bracket", x, y, bw, bh, new Color(1f, .86f, .5f, .95f));
             }
+            if (target && choosing && selected == ActionKind.Attack)
+                OutlinedText(tile, "ATTACK", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(18 * sc), EnemyCopper, true, TextAnchor.MiddleCenter, 12);
+            else if (picked)
+                OutlinedText(tile, "SELECTED", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(18 * sc), Gold, true, TextAnchor.MiddleCenter, 12);
+            else if (ready && !choosing)
+                OutlinedText(tile, "READY", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(16 * sc), AllySage, true, TextAnchor.MiddleCenter, 12);
             Action act = null;
             if (target) act = () => CommitMove(choices.First(m => m.Target == unit.Key));
             else if (mine) act = () => SelectPiece(unit);
@@ -500,17 +508,34 @@ namespace Wolfsun
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
             if (!card) yield break;
             SoundVaried("card-draw-" + (1 + Random.Range(0, 3)), .04f);
-            const float duration = .35f;
+            // A card back rides in an arc from the deck, flips face-up mid-flight, and settles with a soft pulse.
+            var back = Pic(card, CardBackArt, 0, 0, card.sizeDelta.x, card.sizeDelta.y);
+            back.raycastTarget = false;
+            back.transform.SetAsLastSibling();
+            Vector2 deck = new Vector2(1800f, -690f);
+            const float duration = .5f;
+            bool flipped = false;
             for (float t = 0; t < duration && card; t += Time.unscaledDeltaTime)
             {
-                float k = EaseOut(t / duration);
-                // Hover tweening may have taken over the card; only drive it while it is still near its path.
-                card.anchoredPosition = Vector2.LerpUnclamped(rest + new Vector2(640f, -70f), rest, k);
-                card.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-14f, restTilt, k));
-                group.alpha = Mathf.Clamp01(t / .1f);
+                float u = t / duration, k = EaseOut(u);
+                Vector2 pos = Vector2.LerpUnclamped(deck, rest, k) + new Vector2(0f, Mathf.Sin(u * Mathf.PI) * 120f);
+                card.anchoredPosition = pos;
+                // Flip: width collapses to nothing at 45%, then opens on the face.
+                float sx = u < .45f ? Mathf.Lerp(1f, 0.02f, u / .45f) : Mathf.Lerp(0.02f, 1f, (u - .45f) / .55f);
+                if (!flipped && u >= .45f) { flipped = true; if (back) Destroy(back.gameObject); }
+                float scale = Mathf.Lerp(.7f, 1f, k);
+                card.localScale = new Vector3(sx * scale, scale, 1f);
+                card.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-18f, restTilt, k));
+                group.alpha = Mathf.Clamp01(t / .08f);
                 yield return null;
             }
-            if (card) { card.anchoredPosition = rest; card.localRotation = Quaternion.Euler(0, 0, restTilt); group.alpha = 1f; }
+            if (back) Destroy(back.gameObject);
+            if (card)
+            {
+                card.anchoredPosition = rest; card.localScale = Vector3.one; card.localRotation = Quaternion.Euler(0, 0, restTilt); group.alpha = 1f;
+                var layer = CardAnimationLayer();
+                if (layer) StartCoroutine(RingFx(layer, new Vector2(rest.x, rest.y + 20f), 60f, 150f, new Color(1f, .9f, .6f, 1f), .3f, 0f));
+            }
         }
 
         private readonly Dictionary<RectTransform, Coroutine> handTweens = new Dictionary<RectTransform, Coroutine>();
@@ -579,8 +604,8 @@ namespace Wolfsun
         {
             if (choosing)
             {
-                string hint = selected == ActionKind.Play ? "Choose where to play it" : selected == ActionKind.Power ? "Choose a target for your hero power" : "Choose a target, or a lane to march to";
-                SafeText(root, hint + " · right-click to cancel", 40, 534, 270, 56, 18, Gold, true, TextAnchor.UpperLeft, 12);
+                string hint = selected == ActionKind.Play ? "Choose where to play it" : selected == ActionKind.Power ? "Choose a target for your hero power" : "Click a bracketed enemy to attack, or a March button to change lanes";
+                SafeText(root, hint + " · right-click to cancel", 40, 530, 270, 66, 18, Gold, true, TextAnchor.UpperLeft, 12);
                 TableButton("Cancel", 40, 728, 200, 44, () => CancelSelection());
                 if (choices.Any(m => m.Target == 0 && m.Lane < 0 && m.Kind != ActionKind.Attack))
                 {
