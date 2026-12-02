@@ -24,7 +24,7 @@ namespace Wolfsun
         {
             if (match == null || match.Opening || playHistory.Count == 0) return;
             const float x = 1672, y = 204;
-            OutlinedText(root, "RECENT PLAYS", x, y - 32, 230, 28, 18, Muted, true, TextAnchor.MiddleLeft, 14);
+            OutlinedText(Hud, "RECENT PLAYS", x, y - 32, 230, 28, 18, Muted, true, TextAnchor.MiddleLeft, 14);
             for (int i = 0; i < playHistory.Count; i++)
             {
                 var entry = playHistory[i];
@@ -32,7 +32,7 @@ namespace Wolfsun
                 try { card = Catalog.Get(entry.id); } catch (System.InvalidOperationException) { continue; }
                 Color side = entry.side == Me ? AllySage : EnemyCopper;
                 float fade = Mathf.Lerp(1f, .55f, i / (float)HistoryRows);
-                var row = ColorBox(root, "Play " + i, x, y + i * 40, 230, 36, new Color(.05f, .07f, .1f, .72f * fade), true);
+                var row = ColorBox(Hud, "Play " + i, x, y + i * 40, 230, 36, new Color(.05f, .07f, .1f, .72f * fade), true);
                 ColorBox(row, "Side", 0, 0, 5, 36, side);
                 SafeText(row, card.Name, 14, 0, 160, 36, 18, new Color(1f, 1f, 1f, fade), i == 0, TextAnchor.MiddleLeft, 14);
                 SafeText(row, "R" + entry.round, 174, 0, 52, 36, 18, Muted, false, TextAnchor.MiddleRight, 14);

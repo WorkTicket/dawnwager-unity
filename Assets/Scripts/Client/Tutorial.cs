@@ -58,9 +58,9 @@ namespace Wolfsun
                     body = "Nothing left to do. Press Pass. When both sides pass, the round ends and the contested lane awards a Seal.";
                 }
             }
-            ChromePanel(root, "Coach", 300, 14, 340, 136, "PanelGold");
-            SafeText(root, title, 320, 20, 300, 30, 24, Gold, true, TextAnchor.MiddleLeft, 14);
-            SafeText(root, body, 320, 52, 300, 92, 16, White, false, TextAnchor.UpperLeft, 13);
+            ChromePanel(Hud, "Coach", 300, 14, 340, 136, "PanelGold");
+            SafeText(Hud, title, 320, 20, 300, 30, 24, Gold, true, TextAnchor.MiddleLeft, 14);
+            SafeText(Hud, body, 320, 52, 300, 92, 18, White, false, TextAnchor.UpperLeft, 14);
         }
     }
 }

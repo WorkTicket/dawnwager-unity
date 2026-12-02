@@ -170,6 +170,40 @@ namespace Wolfsun
         private const float ShowcaseTime = .32f;
 
         private RectTransform underFx;
+        private RectTransform tableLayer, hudLayer;
+        private const int SortUnder = 5, SortTable = 10, SortHud = 20, SortDrag = 25, SortFx = 30, SortPreview = 23, SortPop = 50, SortModal = 40;
+
+        /// <summary>A nested canvas so this layer batches and sorts on its own. No second scaler: it inherits the root canvas scale.</summary>
+        private void MountCanvas(RectTransform layer, int sortOrder, bool raycast)
+        {
+            if (!layer) return;
+            var canvas = layer.GetComponent<Canvas>();
+            if (!canvas) canvas = layer.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = sortOrder;
+            var ray = layer.GetComponent<GraphicRaycaster>();
+            if (raycast) { if (!ray) layer.gameObject.AddComponent<GraphicRaycaster>(); }
+            else if (ray) Destroy(ray);
+        }
+
+        private RectTransform Table => tableLayer ? tableLayer : root;
+        private RectTransform Hud => hudLayer ? hudLayer : root;
+
+        /// <summary>Battle splits the rebuilt screen into a static HUD canvas and an animated table canvas.</summary>
+        private void MountBattleLayers()
+        {
+            tableLayer = Box(root, "Table", 0, 0, 1920, 1080);
+            hudLayer = Box(root, "HUD", 0, 0, 1920, 1080);
+            MountCanvas(tableLayer, SortTable, true);
+            MountCanvas(hudLayer, SortHud, true);
+        }
+
+        private RectTransform BeginDragLayer()
+        {
+            var layer = Box(root, "Drag layer", 0, 0, 1920, 1080);
+            MountCanvas(layer, SortDrag, false);
+            return layer;
+        }
 
         /// <summary>
         /// Effects layer that sits beneath the screen contents: rings, flashes and spell visuals draw behind every card and
@@ -177,7 +211,11 @@ namespace Wolfsun
         /// </summary>
         private RectTransform UnderEffectsLayer()
         {
-            if (!underFx) underFx = Box(stage, "Effects under", 0, 0, 1920, 1080);
+            if (!underFx)
+            {
+                underFx = Box(stage, "Effects under", 0, 0, 1920, 1080);
+                MountCanvas(underFx, SortUnder, false);
+            }
             if (root) underFx.SetSiblingIndex(Mathf.Max(0, root.GetSiblingIndex() - (underFx.GetSiblingIndex() < root.GetSiblingIndex() ? 1 : 0)));
             return underFx;
         }
@@ -211,6 +249,7 @@ namespace Wolfsun
             if (!popLayer)
             {
                 popLayer = Box(stage, "Pop-ups", 0, 0, 1920, 1080);
+                MountCanvas(popLayer, SortPop, false);
                 Ensure<CanvasGroup>(popLayer.gameObject).blocksRaycasts = false;
             }
             popLayer.SetAsLastSibling();
@@ -225,7 +264,11 @@ namespace Wolfsun
 
         private RectTransform CardAnimationLayer()
         {
-            if (fxLayer == null) fxLayer = Box(stage, "Effects", 0, 0, 1920, 1080);
+            if (fxLayer == null)
+            {
+                fxLayer = Box(stage, "Effects", 0, 0, 1920, 1080);
+                MountCanvas(fxLayer, SortFx, false);
+            }
             fxLayer.SetAsLastSibling();
             return fxLayer;
         }

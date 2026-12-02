@@ -247,7 +247,9 @@ namespace Wolfsun
             bool enabled = true, bool primary = false, Transform parent = null, bool pulse = false)
         {
             string family = primary ? "Primary" : "Secondary";
-            var rect = Box(parent != null ? parent : root, text, x, y, w, h);
+            // Battle buttons belong on the HUD canvas. While a menu is being built, root is that menu's canvas.
+            Transform host = parent != null ? parent : (drawingModal || !hudLayer ? root : hudLayer);
+            var rect = Box(host, text, x, y, w, h);
             var image = rect.gameObject.AddComponent<Image>();
             image.raycastTarget = true;
             var button = rect.gameObject.AddComponent<Button>();

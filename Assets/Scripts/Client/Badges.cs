@@ -275,7 +275,7 @@ namespace Wolfsun
 
         private void TextLink(string text, float x, float y, float w, float h, int size, Color color, Action click, bool formal = true)
         {
-            var label = OutlinedText(root, text, x, y, w, h, size, color, formal, TextAnchor.MiddleLeft, Mathf.Max(8, size - 4));
+            var label = OutlinedText(Hud, text, x, y, w, h, size, color, formal, TextAnchor.MiddleLeft, Mathf.Max(8, size - 4));
             var button = Click(label.rectTransform, click, true, label);
             button.transition = Selectable.Transition.None;
             HoverCue(label.rectTransform);
@@ -285,11 +285,11 @@ namespace Wolfsun
         {
             if (enabled)
             {
-                var glow = Shade(root, x - 36, y - 30, w + 72, h + 60, new Color(1f, .85f, .38f, .55f));
+                var glow = Shade(Hud, x - 36, y - 30, w + 72, h + 60, new Color(1f, .85f, .38f, .55f));
                 glow.gameObject.name = "glow";
                 if (pulse) PulseEndTurn(glow.rectTransform, true);
             }
-            var rect = Box(root, "End turn", x, y, w, h);
+            var rect = Box(Hud, "End turn", x, y, w, h);
             var image = rect.gameObject.AddComponent<RawImage>();
             image.texture = Texture(enabled ? "Gen/Pill" : "Gen/PillOff");
             var button = Click(rect, () => { UiSound("click"); click?.Invoke(); }, enabled, image);

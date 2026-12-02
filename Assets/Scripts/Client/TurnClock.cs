@@ -27,7 +27,7 @@ namespace Wolfsun
 
         private Image ClockEdge(float x, float y, float w, float h, bool horizontal, bool reverse)
         {
-            var box = ColorBox(root, "Clock edge", x, y, w, h, new Color(.9f, .1f, .08f, 0f));
+            var box = ColorBox(Hud, "Clock edge", x, y, w, h, new Color(.9f, .1f, .08f, 0f));
             var image = box.GetComponent<Image>();
             image.raycastTarget = false;
             return image;
@@ -43,12 +43,12 @@ namespace Wolfsun
         {
             clockText = null; clockFill = null; clockFillImage = null; clockEdges = null;
             if (!canAct || !TimerApplies) return;
-            ColorBox(root, "Clock track", 40, 644, TimerBarWidth, 12, new Color(1, 1, 1, .16f));
-            clockFill = ColorBox(root, "Clock fill", 40, 644, TimerBarWidth, 12, Gold);
+            ColorBox(Hud, "Clock track", 40, 644, TimerBarWidth, 12, new Color(1, 1, 1, .16f));
+            clockFill = ColorBox(Hud, "Clock fill", 40, 644, TimerBarWidth, 12, Gold);
             // Soft red edges: four thin gradients that only show in the final seconds.
             clockEdges = new[] { ClockEdge(0, 0, 1920, 120, true, false), ClockEdge(0, 960, 1920, 120, true, true), ClockEdge(0, 0, 120, 1080, false, false), ClockEdge(1800, 0, 120, 1080, false, true) };
             clockFillImage = clockFill.GetComponent<Image>();
-            clockText = SafeText(root, "", 250, 664, 90, 34, 22, White, true, TextAnchor.MiddleLeft, 12);
+            clockText = SafeText(Hud, "", 250, 664, 90, 34, 22, White, true, TextAnchor.MiddleLeft, 16, true);
             PaintClock();
         }
 
