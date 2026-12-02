@@ -209,7 +209,13 @@ namespace Wolfsun
                 ColorBox(tile, "Mark chip", mx, 160 * sc, 18 * sc, 18 * sc, new Color(.04f, .06f, .09f, .85f));
                 OutlinedText(tile, marks[i].glyph, mx - 2 * sc, 158 * sc, 22 * sc, 22 * sc, Mathf.RoundToInt(15 * sc), marks[i].color, true, TextAnchor.MiddleCenter, 8);
             }
-            if (target) Pic(tile, Foundry + "TargetNode", TileW * sc / 2f - 36, TileH * sc / 2f - 56, 72, 72);
+            if (target)
+            {
+                float tw = TileW * sc, th = TileH * sc;
+                foreach (var (x, y, bw, bh) in new[] { (6f, 6f, 26f, 4f), (6f, 6f, 4f, 26f), (tw - 32f, 6f, 26f, 4f), (tw - 10f, 6f, 4f, 26f),
+                                                       (6f, th - 10f, 26f, 4f), (6f, th - 32f, 4f, 26f), (tw - 32f, th - 10f, 26f, 4f), (tw - 10f, th - 32f, 4f, 26f) })
+                    ColorBox(tile, "Target bracket", x, y, bw, bh, new Color(1f, .86f, .5f, .95f));
+            }
             Action act = null;
             if (target) act = () => CommitMove(choices.First(m => m.Target == unit.Key));
             else if (mine) act = () => SelectPiece(unit);
