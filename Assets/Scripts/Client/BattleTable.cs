@@ -176,21 +176,6 @@ namespace Wolfsun
             num.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
-        /// <summary>
-        /// Repeats LanePlate at its own pixel size via UVs. A UI Image set to Tiled was not drawing this sprite at runtime.
-        /// </summary>
-        private bool TiledLanePlate(Transform parent, string name, float x, float y, float w, float h, Color tint)
-        {
-            var view = Pic(parent, Foundry + "LanePlate", x, y, w, h, tint);
-            if (!view || view.texture == null) return false;
-            var tex = view.texture;
-            tex.wrapMode = TextureWrapMode.Repeat;
-            float tw = Mathf.Max(1f, tex.width), th = Mathf.Max(1f, tex.height);
-            view.uvRect = new Rect(0f, 0f, w / tw, h / th);
-            view.raycastTarget = false;
-            return true;
-        }
-
         private void DrawSite(Piece site, float x, float y, Move[] choices)
         {
             if (site == null) return;

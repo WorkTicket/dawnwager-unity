@@ -60,13 +60,9 @@ Shader "UI/Foundry Foil"
                 dist = min(dist, 1.0 - dist);
                 float sheen = saturate(1.0 - dist * 1.7);
                 sheen = sheen * sheen * (3.0 - 2.0 * sheen);
-                // Rim and a standing gold lift, so the card still reads as foil between sweeps.
-                float2 edge = min(uv, 1.0 - uv);
-                float rim = saturate(1.0 - min(edge.x, edge.y) * 7.0);
-                rim = rim * rim;
+                // Sheen only: no standing tint or edge glow, so the painted art stays clean between sweeps.
                 float3 foil = lerp(float3(1.0, 0.88, 0.55), float3(0.75, 0.9, 1.0), uv.y);
-                float shine = sheen * 0.95 + rim * 0.55 + 0.16;
-                col.rgb += foil * shine * _FoilStrength * col.a;
+                col.rgb += foil * sheen * 0.6 * _FoilStrength * col.a;
                 return col;
             }
             ENDCG
