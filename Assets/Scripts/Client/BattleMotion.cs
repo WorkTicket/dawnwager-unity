@@ -37,6 +37,12 @@ namespace Wolfsun
                 else if (move.Lane >= 0) impactAt = LanePoint(side, move.Lane);
             }
             var snap = TakeSnap();
+            snap.Kind = move.Kind;
+            snap.ActorKey = actor != null ? actor.Key : 0;
+            snap.TargetKey = move.Target;
+            snap.ActorName = actor != null ? actor.Card.Name : null;
+            snap.TargetName = victim != null ? victim.Card.Name : null;
+            snap.PlayedName = played != null ? played.Name : null;
             var previousPieces = new HashSet<int>(match.Board.Select(piece => piece.Key));
             Vector2? actorFrom = null;
             string actorArt = null;
@@ -203,7 +209,32 @@ namespace Wolfsun
             public readonly Dictionary<int, string> Art = new Dictionary<int, string>();
             public readonly int[] HeroHp = new int[2];
             public readonly int[] Seals = new int[2];
+            public readonly Dictionary<int, string> Name = new Dictionary<int, string>();
+            public readonly Dictionary<int, int> Side = new Dictionary<int, int>();
             public int Contested, Round;
+            // What the player just did, so a unit that disappears can be explained.
+            public ActionKind Kind;
+            public int ActorKey, TargetKey;
+            public string ActorName, TargetName, PlayedName;
+        }
+
+        /// <summary>One plain-language sentence for why a unit left the board.</summary>
+        private static string CauseFor(BoardSnap snap, int key)
+        {
+            string who = (snap.Side.TryGetValue(key, out int s) && s == 0 ? "Your " : "Enemy ") + (snap.Name.TryGetValue(key, out var n) ? n : "unit");
+            switch (snap.Kind)
+            {
+                case ActionKind.Attack:
+                    if (key == snap.TargetKey && snap.ActorName != null) return who + " was slain by " + snap.ActorName;
+                    if (key == snap.ActorKey && snap.TargetName != null) return who + " fell to " + snap.TargetName + "'s counterattack";
+                    return who + " fell in the clash";
+                case ActionKind.Play:
+                    return snap.PlayedName != null ? who + " was destroyed by " + snap.PlayedName : who + " was lost to an effect";
+                case ActionKind.Pass:
+                    return who + " fell as the round ended";
+                default:
+                    return who + " was lost to an effect";
+            }
         }
 
         private BoardSnap TakeSnap()
@@ -213,6 +244,8 @@ namespace Wolfsun
             {
                 snap.Hp[unit.Key] = unit.Hp;
                 snap.Art[unit.Key] = UnitArt(unit.Card.Id);
+                snap.Name[unit.Key] = unit.Card.Name;
+                snap.Side[unit.Key] = unit.Side;
                 if (battlePieces.TryGetValue(unit.Key, out var rect) && rect) snap.At[unit.Key] = CenterAnchored(rect);
             }
             snap.Contested = match.Contested;
@@ -232,11 +265,13 @@ namespace Wolfsun
                 StartCoroutine(FloatText(layer, (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, CenterAnchored(rect)));
             }
             var alive = new HashSet<int>(match.Units().Select(u => u.Key));
+            int fallen = 0;
             foreach (var pair in before.At)
             {
                 if (alive.Contains(pair.Key) || !before.Art.TryGetValue(pair.Key, out var art)) continue;
                 StartCoroutine(Shake(7f));
                 StartCoroutine(FallenGhost(layer, art, pair.Value));
+                StartCoroutine(CauseTag(layer, CauseFor(before, pair.Key), pair.Value, fallen++));
             }
             for (int side = 0; side < 2; side++)
             {
@@ -297,6 +332,28 @@ namespace Wolfsun
                     holder.localScale = Vector3.one * (k < .12f ? .6f + k / .12f * .55f : 1.15f - Mathf.Min(.15f, (k - .12f)));
                 }
                 group.alpha = k < .6f ? 1 : 1 - (k - .6f) / .4f;
+                yield return null;
+            }
+            if (holder) Destroy(holder.gameObject);
+        }
+
+        /// <summary>A caption under a unit that just left the board, saying what removed it.</summary>
+        private IEnumerator CauseTag(RectTransform layer, string text, Vector2 at, int index)
+        {
+            if (!layer) yield break;
+            yield return new WaitForSecondsRealtime(.12f);
+            if (!layer) yield break;
+            float y = Mathf.Clamp(-at.y + 104f + index * 44f, 20f, 1030f);
+            var holder = Box(layer, "Cause", Mathf.Clamp(at.x - 230f, 10f, 1920f - 470f), y, 460, 40);
+            var group = holder.gameObject.AddComponent<CanvasGroup>();
+            group.blocksRaycasts = false;
+            ColorBox(holder, "Plate", 0, 0, 460, 40, new Color(.04f, .06f, .09f, .9f));
+            ColorBox(holder, "Accent", 0, 0, 5, 40, EnemyCopper);
+            SafeText(holder, text, 16, 0, 436, 40, 20, White, true, TextAnchor.MiddleLeft, 12);
+            const float hold = 2.3f, fade = .4f;
+            for (float t = 0; t < hold + fade && holder; t += Time.unscaledDeltaTime)
+            {
+                group.alpha = Mathf.Clamp01(Mathf.Min(t / .15f, (hold + fade - t) / fade));
                 yield return null;
             }
             if (holder) Destroy(holder.gameObject);
