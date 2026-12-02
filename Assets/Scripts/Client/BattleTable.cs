@@ -111,7 +111,10 @@ namespace Wolfsun
             // The lane is a lit zone: tinted by who is ahead, edged in gold when contested, with the Seal totals as the biggest numbers on screen.
             var zoneTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(.75f, .8f, .85f, 1f);
             const float zoneTop = 162f, zoneH = 622f;
-            ColorBox(Table, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .07f));
+            // Body is the same carved plate, tiled at its native 560×128 so the art is not stretched.
+            Color bodyTint = Color.Lerp(new Color(.72f, .68f, .6f, 1f), zoneTint, zone != null ? .55f : contested ? .4f : .22f);
+            if (!TiledLanePlate(Table, "Lane body " + lane, lx, zoneTop, LaneWidth, zoneH, bodyTint))
+                ColorBox(Table, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .07f));
             // Carved lane plate (the header band). Stretched to the lane width and kept inside the old 90px header so it does not cover the enemy site.
             const float plateH = 90f;
             Color plateTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(1f, .96f, .88f, 1f);
@@ -158,6 +161,27 @@ namespace Wolfsun
                     UnitTile(Table, units[i], SlotCx(lane, i), foot, sc, choices);
                 DrawSite(side == Me ? site0 : site1, lx + (LaneWidth - 360) / 2f, side != Me ? EnemySiteY : AllySiteY, choices);
             }
+        }
+
+        private Sprite lanePlateSprite;
+
+        /// <summary>Tiles LanePlate at its own pixel size. Returns false when the art is missing so the flat fill can stand in.</summary>
+        private bool TiledLanePlate(Transform parent, string name, float x, float y, float w, float h, Color tint)
+        {
+            if (lanePlateSprite == null)
+            {
+                var tex = Texture(Foundry + "LanePlate") as Texture2D;
+                if (tex == null) return false;
+                lanePlateSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 1f, 0, SpriteMeshType.FullRect);
+            }
+            var rect = Box(parent, name, x, y, w, h);
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = lanePlateSprite;
+            image.type = Image.Type.Tiled;
+            image.color = tint;
+            image.raycastTarget = false;
+            image.pixelsPerUnitMultiplier = 1f;
+            return true;
         }
 
         private void DrawSite(Piece site, float x, float y, Move[] choices)
