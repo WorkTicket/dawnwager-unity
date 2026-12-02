@@ -146,6 +146,8 @@ namespace Wolfsun
                 StartCoroutine(StrikeLunge(layer, actorArt, actorFrom.Value, impactAt, realTile, Pal(actor.Card.Faction)[0], actor.Card, victimTile));
                 feedbackDelay = .21f;
             }
+            else if (move.Kind == ActionKind.March && actor != null && actorFrom.HasValue && !reduceMotion && battlePieces.TryGetValue(actor.Key, out var marchTile) && marchTile)
+                StartCoroutine(MarchHop(marchTile, actorFrom.Value));
             else if (impactCard != null && played == null) StartCoroutine(CardImpact(layer, impactCard, impactAt, strike));
             if (feedbackDelay > 0f) StartCoroutine(DelayedFeedback(layer, snap, feedbackDelay));
             else PlayFeedback(layer, snap);
@@ -201,6 +203,28 @@ namespace Wolfsun
         {
             var c = RootCenter(rect);
             return new Vector2(c.x, -c.y);
+        }
+
+        /// <summary>A marching unit lifts off its old lane, arcs across and lands with a puff of dust.</summary>
+        private IEnumerator MarchHop(RectTransform tile, Vector2 from)
+        {
+            if (!tile) yield break;
+            CenterPivot(tile);
+            Vector2 to = tile.anchoredPosition;
+            const float duration = .35f;
+            for (float t = 0; t < duration && tile; t += Time.unscaledDeltaTime)
+            {
+                float k = t / duration;
+                float ease = k < .5f ? 4f * k * k * k : 1f - Mathf.Pow(-2f * k + 2f, 3f) / 2f;
+                tile.anchoredPosition = Vector2.Lerp(from, to, ease) + new Vector2(0, 12f + 46f * Mathf.Sin(k * Mathf.PI));
+                tile.localScale = Vector3.one * (1f + .06f * Mathf.Sin(k * Mathf.PI));
+                yield return null;
+            }
+            if (!tile) yield break;
+            tile.anchoredPosition = to;
+            tile.localScale = Vector3.one;
+            StartCoroutine(RingFx(CardAnimationLayer(), to + new Vector2(0, -TileH * .4f), 24f, 110f, new Color(.8f, .74f, .62f, .5f), .35f, 0f));
+            SoundVaried("card-play-site", .08f, -.15f);
         }
 
         private int presentSerial;
@@ -403,16 +427,44 @@ namespace Wolfsun
             var group = holder.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             DrawBoardUnit(holder, art, 1f, Color.white);
-            float duration = reduceMotion ? .4f : .65f;
-            for (float t = 0; t < duration && holder; t += Time.unscaledDeltaTime)
+            if (reduceMotion)
             {
-                float k = t / duration;
-                group.alpha = 1 - k;
-                if (!reduceMotion)
+                for (float t = 0; t < .4f && holder; t += Time.unscaledDeltaTime) { group.alpha = 1f - t / .4f; yield return null; }
+                if (holder) Destroy(holder.gameObject);
+                yield break;
+            }
+            SoundVaried("unit-death", .04f);
+            // A white-hot silhouette flash on the figure itself (an additive copy of the art), held for a beat.
+            var flashes = new List<RawImage>();
+            var material = AdditiveVfxMaterial();
+            if (material != null)
+                foreach (var source in holder.GetComponentsInChildren<RawImage>())
                 {
-                    holder.localScale = Vector3.one * (1f + .12f * k);
-                    group.alpha = 1 - k * k;
+                    var copy = Instantiate(source.gameObject, source.transform.parent).GetComponent<RawImage>();
+                    copy.material = material;
+                    copy.color = new Color(1f, 1f, 1f, 0f);
+                    copy.raycastTarget = false;
+                    flashes.Add(copy);
                 }
+            for (float t = 0; t < .1f && holder; t += Time.unscaledDeltaTime) yield return null;
+            for (float t = 0; t < .08f && holder; t += Time.unscaledDeltaTime)
+            {
+                foreach (var f in flashes) if (f) f.color = new Color(1f, 1f, 1f, Mathf.Clamp01(t / .04f));
+                yield return null;
+            }
+            // Ash and embers lift off the figure as it dissolves away.
+            var ash = new List<Spark>();
+            StartCoroutine(RunSparks(ash, 1.2f));
+            for (int i = 0; i < 26; i++)
+                Emit(ash, layer, at + new Vector2(Random.Range(-TileW * .35f, TileW * .35f), Random.Range(-TileH * .3f, TileH * .25f)), new Vector2(Random.Range(-40f, 40f), Random.Range(50f, 170f)),
+                    Random.Range(.6f, 1.1f), Random.Range(8f, 16f), 2f, i % 3 == 0 ? new Color(1f, .62f, .25f, .9f) : new Color(.55f, .5f, .46f, .8f), new Color(.2f, .18f, .16f, 0f));
+            const float dissolve = .45f;
+            for (float t = 0; t < dissolve && holder; t += Time.unscaledDeltaTime)
+            {
+                float k = t / dissolve;
+                group.alpha = 1f - k * k;
+                holder.localScale = new Vector3(1f - .06f * k, 1f - .1f * k, 1f);
+                foreach (var f in flashes) if (f) f.color = new Color(1f, .7f, .4f, .6f * (1f - k) * (1f - k));
                 yield return null;
             }
             if (holder) Destroy(holder.gameObject);

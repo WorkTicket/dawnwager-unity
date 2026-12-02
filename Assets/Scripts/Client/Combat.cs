@@ -73,33 +73,38 @@ namespace Wolfsun
             Vector2 dir = to - from;
             float dist = dir.magnitude;
             dir = dist > 1f ? dir / dist : Vector2.up;
-            Vector2 hit = from + dir * Mathf.Max(0f, dist - 120f);
-            Vector2 wind = from - dir * 22f;
+            Vector2 hit = from + dir * Mathf.Max(0f, dist - 70f); // end overlapped with the target, not short of it
+            Vector2 wind = from - dir * 30f;
             holder.SetAsLastSibling();
 
-            for (float t = 0; t < .1f && holder; t += Time.unscaledDeltaTime)
+            // Anticipation: back, bigger, tilting away from the target.
+            for (float t = 0; t < .14f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = EaseOut(t / .1f);
+                float k = EaseOut(t / .14f);
                 holder.anchoredPosition = Vector2.Lerp(from, wind, k);
-                holder.localScale = Vector3.one * (1f + .06f * k);
+                holder.localScale = Vector3.one * (1f + .08f * k);
+                holder.localRotation = Quaternion.Euler(0, 0, dir.x * 4f * k);
                 yield return null;
             }
-            for (float t = 0; t < .11f && holder; t += Time.unscaledDeltaTime)
+            // Strike: very fast, easeInQuint.
+            for (float t = 0; t < .09f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = EaseIn(t / .11f);
+                float k = Mathf.Pow(t / .09f, 5f);
                 holder.anchoredPosition = Vector2.Lerp(wind, hit, k);
-                holder.localScale = Vector3.one * Mathf.Lerp(1.06f, 1.16f, k);
-                holder.localRotation = Quaternion.Euler(0, 0, -dir.x * 9f * k);
+                holder.localScale = Vector3.one * Mathf.Lerp(1.08f, 1.18f, k);
+                holder.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(dir.x * 4f, -dir.x * 9f, k));
                 yield return null;
             }
             StartCoroutine(StrikeImpact(layer, to, accent, striker, dir, victimTile));
-            UiSound("unit-hit");
-            yield return new WaitForSecondsRealtime(.06f); // hit-stop
-            for (float t = 0; t < .26f && holder; t += Time.unscaledDeltaTime)
+            SoundVaried("unit-hit");
+            yield return new WaitForSecondsRealtime(.08f); // hit-stop
+            // Return with a small overshoot.
+            for (float t = 0; t < .22f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = EaseOut(t / .26f);
-                holder.anchoredPosition = Vector2.Lerp(hit, from, k);
-                holder.localScale = Vector3.one * Mathf.Lerp(1.16f, 1f, k);
+                float k = t / .22f;
+                float back = 1f + 1.1f * Mathf.Pow(k - 1f, 3f) + 2.1f * Mathf.Pow(k - 1f, 2f); // easeOutBack
+                holder.anchoredPosition = Vector2.LerpUnclamped(hit, from, back);
+                holder.localScale = Vector3.one * Mathf.Lerp(1.18f, 1f, EaseOut(k));
                 holder.localRotation = Quaternion.Euler(0, 0, -dir.x * 9f * (1f - k));
                 yield return null;
             }
@@ -233,11 +238,26 @@ namespace Wolfsun
             if (!tile) yield break;
             if (reduceMotion) { group.alpha = 1f; yield break; }
             CenterPivot(tile);
+            Vector2 rest = tile.anchoredPosition;
+            // Drop in from above, then squash on landing and settle back with a little bounce.
+            for (float t = 0; t < .14f && tile && !reduceMotion; t += Time.unscaledDeltaTime)
+            {
+                float k = EaseIn(t / .14f);
+                group.alpha = Mathf.Clamp01(t / .07f);
+                tile.anchoredPosition = rest + new Vector2(0, 40f * (1f - k));
+                tile.localScale = Vector3.one * Mathf.Lerp(1.15f, 1f, k);
+                yield return null;
+            }
+            if (tile)
+            {
+                tile.anchoredPosition = rest;
+                StartCoroutine(RingFx(CardAnimationLayer(), rest + new Vector2(0, -TileH * .4f), 30f, 120f, new Color(.8f, .74f, .62f, .5f), .35f, 0f));
+            }
             for (float t = 0; t < .22f && tile && !reduceMotion; t += Time.unscaledDeltaTime)
             {
-                float k = EaseOut(t / .22f);
-                group.alpha = Mathf.Clamp01(k * 2f);
-                tile.localScale = Vector3.one * Mathf.Lerp(1.35f, 1f, k);
+                float k = t / .22f;
+                float squash = k < .27f ? Mathf.Lerp(0f, 1f, k / .27f) : 1f - EaseOut((k - .27f) / .73f); // 60 ms down, rest back
+                tile.localScale = new Vector3(1f + .08f * squash, 1f - .12f * squash, 1f);
                 yield return null;
             }
             if (tile) { group.alpha = 1f; tile.localScale = Vector3.one; }
@@ -310,25 +330,51 @@ namespace Wolfsun
             }
         }
 
+        private Material AdditiveVfxMaterial()
+        {
+            if (additiveVfxMaterial == null)
+            {
+                var shader = Resources.Load<Shader>("Shaders/FoundryVfxAdditiveUI");
+                if (shader == null) shader = Shader.Find("UI/Foundry VFX Additive");
+                if (shader != null) additiveVfxMaterial = new Material(shader) { name = "Foundry VFX Additive (runtime)" };
+            }
+            return additiveVfxMaterial;
+        }
+
         /// <summary>The struck tile is knocked back along the blow, flashes red, and settles.</summary>
         private IEnumerator Recoil(RectTransform tile, Vector2 dir, float weight)
         {
             if (!tile) yield break;
             Vector2 home = tile.anchoredPosition;
-            var flash = ColorBox(tile, "Hit flash", 0, 0, tile.rect.width, tile.rect.height, new Color(1f, .93f, .86f, .5f));
-            var image = flash.GetComponent<Image>();
-            if (image) image.raycastTarget = false;
+            // The flash is drawn on the figure itself: a copy of the painted art with an additive material, so only the
+            // character brightens and no rectangle appears around it.
+            var flashes = new List<RawImage>();
+            var material = AdditiveVfxMaterial();
+            if (material != null)
+                foreach (var source in tile.GetComponentsInChildren<RawImage>())
+                {
+                    if (!source.texture || !(source.name.StartsWith("BoardPortraits/", System.StringComparison.Ordinal) || source.name.StartsWith("Units/", System.StringComparison.Ordinal) || source.name.StartsWith("Heroes/", System.StringComparison.Ordinal))) continue;
+                    var copy = Instantiate(source.gameObject, source.transform.parent).GetComponent<RawImage>();
+                    copy.name = "Hit flash";
+                    copy.material = material;
+                    copy.raycastTarget = false;
+                    copy.color = new Color(1, 1, 1, 0);
+                    foreach (var child in copy.GetComponentsInChildren<Transform>()) if (child != copy.transform) Destroy(child.gameObject);
+                    flashes.Add(copy);
+                }
             const float duration = .3f;
             for (float t = 0; t < duration && tile; t += Time.unscaledDeltaTime)
             {
                 float k = t / duration;
                 float kick = Mathf.Sin(k * Mathf.PI) * (1f - k);
                 tile.anchoredPosition = home + new Vector2(dir.x, dir.y) * weight * 2.4f * kick + new Vector2(Mathf.Sin(t * 70f), 0f) * weight * .35f * (1f - k);
-                if (image) image.color = new Color(1f, .93f, .86f, .5f * (1f - k) * (1f - k));
+                // White-hot for the first 90 ms, then a warm red that fades.
+                Color flashColor = t < .09f ? new Color(1f, 1f, 1f, .85f) : new Color(1f, .35f, .22f, .55f * (1f - (t - .09f) / (duration - .09f)));
+                foreach (var f in flashes) if (f) f.color = flashColor;
                 yield return null;
             }
+            foreach (var f in flashes) if (f) Destroy(f.gameObject);
             if (tile) tile.anchoredPosition = home;
-            if (flash) Destroy(flash.gameObject);
         }
     }
 }
