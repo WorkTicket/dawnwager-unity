@@ -234,6 +234,7 @@ namespace Wolfsun
             if (target) act = () => CommitMove(choices.First(m => m.Target == unit.Key));
             else if (mine) act = () => SelectPiece(unit);
             CardTarget(tile, unit.Card.Id, act, false, unit);
+            ShapeUnitHit(tile, sc);
             if (mine && ready) BindUnitDrag(tile, unit);
         }
 
