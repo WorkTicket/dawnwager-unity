@@ -64,7 +64,7 @@ namespace Wolfsun
             DrawLeftHud();
             DrawPlayHistory();
             if (!match.Opening) DrawHand(legal);
-            DrawControls(legal, choices);
+            if (!match.Opening) DrawControls(legal, choices);
             DrawTurnClock();
             DrawPlayConfirm();
             if (match.Opening) OpeningPanel();
@@ -503,7 +503,9 @@ namespace Wolfsun
                 if (hoverGlow) hoverGlow.enabled = true;
                 card.SetAsLastSibling();
                 // Lift and enlarge so the full rules are comfortably readable.
-                TweenCard(card, rest + new Vector2(0, 150), 1.55f, 0f);
+                // Lift only as far as keeps the enlarged card covering the resting card's bottom edge, so the pointer
+                // can never fall into a gap and make the card flicker between states.
+                TweenCard(card, rest + new Vector2(0, 70), 1.55f, 0f);
             };
             relay.Exit = () =>
             {
