@@ -54,9 +54,9 @@ namespace Wolfsun
         }
 
         /// <summary>Slow idle breathing for hero portraits.</summary>
-        private IEnumerator Breathe(RectTransform rect)
+        private IEnumerator Breathe(RectTransform rect, int seed = -1)
         {
-            float phase = Random.value * 6f;
+            float phase = seed >= 0 ? (seed & 0xFFFF) / 65535f * 6f : Random.value * 6f; // seeded per piece so a redraw never makes the board twitch
             // Scale around the centre: move the pivot without moving the rect.
             var half = rect.sizeDelta * .5f;
             rect.pivot = new Vector2(.5f, .5f);
@@ -101,12 +101,19 @@ namespace Wolfsun
             if (!string.IsNullOrEmpty(subtitle))
                 SafeText(group, subtitle, 0, 112, 1920, 36, 22, White, false, TextAnchor.MiddleCenter, 14);
             float fade = reduceMotion ? 0.001f : .18f;
+            // The band slides open from the centre (scaleX 0 to 1 over 160 ms) and the title pops past full size and settles.
+            group.pivot = new Vector2(.5f, .5f);
+            group.anchoredPosition += new Vector2(960f, -100f);
             for (float t = 0; t < fade && group; t += Time.unscaledDeltaTime)
             {
-                canvasGroup.alpha = t / fade;
+                float k = t / fade;
+                canvasGroup.alpha = k;
+                if (!reduceMotion)
+                    group.localScale = new Vector3(EaseOut(Mathf.Clamp01(t / .16f)), 1f + .3f * (1f - k) * (1f - k), 1f);
                 yield return null;
             }
             if (!group) yield break;
+            group.localScale = Vector3.one;
             canvasGroup.alpha = 1;
             yield return new WaitForSecondsRealtime(hold);
             for (float t = 0; t < fade && group; t += Time.unscaledDeltaTime)

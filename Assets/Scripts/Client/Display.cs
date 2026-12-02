@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,6 +46,38 @@ namespace Wolfsun
             sceneArtwork.color = tex != null ? (page == Page.Battle ? new Color(.82f, .82f, .82f, 1f) : Color.white) : Ink;
             viewportSize = Vector2.zero;
             if (viewport) ResizeArtwork();
+            if (page == Page.Battle && !ambientOn) { ambientOn = true; StartCoroutine(AmbientRoutine()); }
+        }
+
+        private bool ambientOn, ambientRunning;
+
+        /// <summary>Slow, faint embers and snow motes drift across the table so it never sits perfectly still.</summary>
+        private IEnumerator AmbientRoutine()
+        {
+            var motes = new List<Spark>();
+            while (page == Page.Battle)
+            {
+                var layer = root ? UnderEffectsLayer() : null;
+                if (!reduceMotion && layer && stage)
+                {
+                    bool ember = Random.value < .6f;
+                    Vector2 at = new Vector2(Random.Range(40f, 1880f), -Random.Range(700f, 1060f));
+                    Emit(motes, layer, at, new Vector2(Random.Range(-14f, 14f), ember ? Random.Range(16f, 34f) : Random.Range(-18f, -8f)), Random.Range(6f, 10f),
+                        ember ? Random.Range(5f, 9f) : Random.Range(4f, 7f), 2f,
+                        ember ? new Color(1f, .68f, .32f, .2f) : new Color(.86f, .93f, 1f, .16f), new Color(1f, .5f, .2f, 0f));
+                    if (!ambientRunning) StartCoroutine(RunAmbient(motes));
+                }
+                yield return new WaitForSecondsRealtime(.4f);
+            }
+            ambientOn = false;
+        }
+
+        private IEnumerator RunAmbient(List<Spark> motes)
+        {
+            ambientRunning = true;
+            yield return RunSparks(motes, 0f);
+            motes.Clear();
+            ambientRunning = false;
         }
 
         private void LateUpdate()
