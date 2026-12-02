@@ -288,8 +288,10 @@ namespace Wolfsun
             float visLeft = 880f;
             float visW = 210f * badgeScale;
             float row = y + 190f * badgeScale + 6f;
-            OutlinedText(Table, name, visLeft, row, visW, 26, 18, White, true, TextAnchor.MiddleCenter, 18);
-            row += 28f;
+            var nameChip = ColorBox(Table, "Hero name chip " + side, visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
+            ColorBox(nameChip, "Accent", 0, 0, 4, 28, side == Me ? AllySage : EnemyCopper);
+            OutlinedText(nameChip, name, 6, 0, visW - 10f, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
+            row += 32f;
             var gold = new Color(1f, .86f, .45f, 1f);
             Color sideTint = side == Me ? AllySage : EnemyCopper;
             float barH = 30f;
