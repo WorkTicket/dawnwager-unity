@@ -264,7 +264,13 @@ namespace Wolfsun
                 d.pivot = new Vector2(.5f, .5f);
                 d.localRotation = Quaternion.Euler(0, 0, 45);
             }
-            SafeText(badge, "Deck " + pilot.Pile.Count + " · Hand " + pilot.Hand.Count, 0, 262, 190, 20, 15, Muted, false, TextAnchor.MiddleCenter, 10);
+            // Deck and hand counts as two readable chips beneath the plate (no text squeezed into the plate edge).
+            var deckChip = ColorBox(badge, "Deck chip", 2, 282, 90, 30, new Color(.05f, .07f, .1f, .92f));
+            ColorBox(deckChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
+            SafeText(deckChip, "Deck " + pilot.Pile.Count, 0, 0, 90, 30, 19, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 14);
+            var handChip = ColorBox(badge, "Hand chip", 98, 282, 90, 30, new Color(.05f, .07f, .1f, .92f));
+            ColorBox(handChip, "Rim", 0, 0, 90, 2, new Color(.7f, .62f, .4f, .7f));
+            SafeText(handChip, "Hand " + pilot.Hand.Count, 0, 0, 90, 30, 19, White, true, TextAnchor.MiddleCenter, 14);
         }
 
         private void DrawChargeRow()
@@ -458,6 +464,16 @@ namespace Wolfsun
                     if (hoverGlow.texture == null) { Destroy(hoverGlow.gameObject); hoverGlow = null; }
                     else hoverGlow.color = new Color(1, 1, 1, .55f); // standing glow: affordable cards are always readable
                 }
+                if (playable && !picked)
+                {
+                    // Code-drawn frame so a playable card is unmistakable even without the glow art.
+                    var frameColor = new Color(.62f, 1f, .72f, .9f);
+                    float fw = rect.sizeDelta.x, fh = rect.sizeDelta.y;
+                    ColorBox(rect, "Playable frame t", 0, 0, fw, 4, frameColor);
+                    ColorBox(rect, "Playable frame b", 0, fh - 4, fw, 4, frameColor);
+                    ColorBox(rect, "Playable frame l", 0, 0, 4, fh, frameColor);
+                    ColorBox(rect, "Playable frame r", fw - 4, 0, 4, fh, frameColor);
+                }
                 if (!playable && canAct) Pic(rect, Foundry + "CardShadow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y, new Color(0, 0, 0, .6f));
                 var size = rect.sizeDelta;
                 rect.pivot = new Vector2(.5f, .5f);
@@ -544,7 +560,7 @@ namespace Wolfsun
                 // Lift and enlarge so the full rules are comfortably readable.
                 // Lift only as far as keeps the enlarged card covering the resting card's bottom edge, so the pointer
                 // can never fall into a gap and make the card flicker between states.
-                TweenCard(card, rest + new Vector2(0, 90), 1.4f, 0f);
+                TweenCard(card, rest + new Vector2(0, 90), 1.32f, 0f);
             };
             relay.Exit = () =>
             {
