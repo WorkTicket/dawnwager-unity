@@ -54,8 +54,7 @@ namespace Wolfsun
                 }
                 else if (move.Target == 0 && move.Lane >= 0)
                 {
-                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(.7f, .9f, .75f, .16f));
-                    Pic(box, Foundry + "DropRing", LaneWidth / 2f - 60, 90, 120, 120);
+                    var box = ColorBox(dragLayer, "Lane", LaneX[move.Lane], AllyRowY - 8, LaneWidth, AllySiteY + 48 - AllyRowY, new Color(1f, .9f, .62f, .05f));
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
                 else if (move.Target == 0 && move.Lane < 0)
@@ -85,7 +84,7 @@ namespace Wolfsun
         private static Color BaseGlow(Move move) =>
             move.Kind == ActionKind.Attack ? new Color(1f, .4f, .32f, .26f)
             : move.Kind == ActionKind.March ? new Color(.6f, .8f, 1f, .16f)
-            : move.Target != 0 ? new Color(1f, .8f, .4f, .24f) : new Color(.7f, .9f, .75f, .16f);
+            : move.Target != 0 ? new Color(1f, .8f, .4f, .24f) : new Color(1f, .9f, .62f, .05f);
 
         /// <summary>Runs every frame while dragging: moves the carried card or aim chain and pulses every legal target.</summary>
         private void RefreshDrag()
@@ -100,7 +99,7 @@ namespace Wolfsun
                 if (!target.Glow) continue;
                 var c = BaseGlow(target.Move);
                 bool hovered = hit != null && target.Move == hit;
-                c.a = hovered ? .5f : c.a * (.75f + .5f * pulse);
+                c.a = hovered ? (target.Move.Target == 0 ? .14f : .5f) : c.a * (.75f + .5f * pulse);
                 target.Glow.color = c;
             }
             if (dragArrow != null) AimArrow(at, hit);

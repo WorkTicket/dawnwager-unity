@@ -99,22 +99,21 @@ namespace Wolfsun
                         StartCoroutine(ResolveArt(layer, played.Id, spellAt, 290));
                     else
                     {
-                        float castDelay = handFrom.HasValue ? .46f : 0f;
-                        if (handFrom.HasValue)
-                            StartCoroutine(CardSlam(layer, played, handFrom.Value, spellAt, accent));
+                        float castDelay = ShowcaseTime;
+                        StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == 0 ? -900f : -40f), accent));
                         Vector2 caster = heroBadges[side] ? CenterAnchored(heroBadges[side]) : handFrom ?? spellAt;
                         StartCoroutine(DelayedSpell(layer, played, caster, spellAt, castDelay));
                         feedbackDelay = castDelay + ImpactDelay(kind) + .06f;
                     }
                 }
-                else if (!reduceMotion && handFrom.HasValue)
+                else if (!reduceMotion)
                 {
                     var arrival = match.Board.FirstOrDefault(piece => piece.Side == side && piece.Card.Id == played.Id &&
                         !previousPieces.Contains(piece.Key));
                     if (arrival != null && battlePieces.TryGetValue(arrival.Key, out var arrivalTile) && arrivalTile)
                         impactAt = PieceEffectPoint(arrival, arrivalTile);
-                    StartCoroutine(CardSlam(layer, played, handFrom.Value, impactAt, accent));
-                    feedbackDelay = .66f;
+                    StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == 0 ? -900f : -40f), accent));
+                    feedbackDelay = ShowcaseTime;
                 }
             }
             if (!reduceMotion)
@@ -144,6 +143,8 @@ namespace Wolfsun
         }
 
         /// <summary>A layer above the screen that survives Render(), so banners and impacts are not wiped by redraws.</summary>
+        private const float ShowcaseTime = 1.08f;
+
         private RectTransform CardAnimationLayer()
         {
             if (fxLayer == null) fxLayer = Box(stage, "Effects", 0, 0, 1920, 1080);

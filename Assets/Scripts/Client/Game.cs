@@ -101,6 +101,7 @@ namespace Wolfsun
             sfx=gameObject.AddComponent<AudioSource>();sfx.spatialBlend=0;
             reduceMotion=PlayerPrefs.GetInt("wolfsun.reduceMotion",0)!=0;
             fastEnemy=PlayerPrefs.GetInt("wolfsun.fastEnemy",0)!=0;
+            turnTimerOn=PlayerPrefs.GetInt("wolfsun.turnTimer",1)!=0;
             score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
             sfx.volume=PlayerPrefs.GetFloat("wolfsun.effects",.8f);
             try{profile=JsonUtility.FromJson<Profile>(PlayerPrefs.GetString("wolfsun.profile",""))??new Profile();}
@@ -177,6 +178,7 @@ namespace Wolfsun
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
             if (keyboard != null) BattleKeys(keyboard);
             if (dragLayer != null) RefreshDrag();
+            TickTurnClock();
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || presenting) return;
             if(dragLayer){CancelDrag();return;}
             if(showRules){showRules=false;Render();return;}
