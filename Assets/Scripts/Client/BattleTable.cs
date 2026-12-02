@@ -63,9 +63,10 @@ namespace Wolfsun
             DrawHeroPower();
             DrawLeftHud();
             DrawPlayHistory();
-            DrawHand(legal);
+            if (!match.Opening) DrawHand(legal);
             DrawControls(legal, choices);
             DrawTurnClock();
+            DrawPlayConfirm();
             if (match.Opening) OpeningPanel();
             if (tutorialMatch) DrawTutorialCoach();
         }
@@ -307,8 +308,41 @@ namespace Wolfsun
             Render();
         }
 
+        private bool confirmPlays;
+        private Move pendingPlay;
+
         private void CommitMove(Move move)
         {
+            if (confirmPlays && move.Kind == ActionKind.Play && !tutorialMatch && pendingPlay == null)
+            {
+                pendingPlay = move;
+                UiSound("card-select");
+                Render();
+                return;
+            }
+            CommitMoveNow(move);
+        }
+
+        /// <summary>Optional "are you sure" for card plays, so a slip of the mouse cannot spend a card.</summary>
+        private void DrawPlayConfirm()
+        {
+            if (pendingPlay == null) return;
+            var hand = match.Players[0].Hand;
+            if (!canAct || pendingPlay.Slot < 0 || pendingPlay.Slot >= hand.Count) { pendingPlay = null; return; }
+            var card = Catalog.Get(hand[pendingPlay.Slot]);
+            ViewportShade("Confirm shade", new Color(0, 0, 0, .5f));
+            ChromePanel(root, "Confirm plate", 660, 400, 600, 250, "Panel");
+            string where = pendingPlay.Lane >= 0 ? " in the " + Lane(pendingPlay.Lane) + " lane" : "";
+            OutlinedText(root, "Play " + card.Name + where + "?", 680, 420, 560, 80, 34, Gold, true, TextAnchor.MiddleCenter, 18);
+            SafeText(root, "Costs " + match.Cost(0, card) + " — this cannot be undone.", 680, 500, 560, 34, 20, Muted, false, TextAnchor.MiddleCenter, 12);
+            var go = pendingPlay;
+            TableButton("Play", 700, 560, 240, 64, () => { pendingPlay = null; CommitMoveNow(go); }, true, true);
+            TableButton("Cancel", 980, 560, 240, 64, () => { pendingPlay = null; UiSound("close"); Render(); });
+        }
+
+        private void CommitMoveNow(Move move)
+        {
+            pendingPlay = null;
             choosing = false; selected = ActionKind.Pass; cursor = -1; status = "";
             Command(move);
         }

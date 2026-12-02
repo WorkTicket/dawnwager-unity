@@ -40,10 +40,12 @@ namespace Wolfsun
             ClearCardPreview();
             Card card;
             try { card = Catalog.Get(id); } catch (System.InvalidOperationException) { return; }
-            const int w = 340, h = 482;
+            const int w = 416, h = 590;
             var at = RootCenter(source);
-            float px = at.x < 960 ? at.x + source.rect.width * .5f + 24 : at.x - source.rect.width * .5f - 24 - w;
-            if (px < 16 || px + w > 1904) px = Mathf.Clamp(px, 16, 1904 - w);
+            bool right = at.x < 960;
+            float px = right ? at.x + source.rect.width * .5f + 24 : at.x - source.rect.width * .5f - 24 - w;
+            // Keep room for the keyword panel on the open side of the card.
+            px = right ? Mathf.Clamp(px, 16, 1904 - w - 310) : Mathf.Clamp(px, 330, 1904 - w);
             float py = Mathf.Clamp(at.y - h * .5f, 16, 1080 - h - 16);
             var layer = Box(root, "Card preview", px, py, w + 20, h);
             previewCard = layer;

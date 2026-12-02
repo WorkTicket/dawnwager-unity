@@ -49,7 +49,7 @@ namespace Wolfsun
             pendingRelicChoices=Array.Empty<string>();pendingRelicEncounter="";
             PlayerPrefs.SetInt("dawnwager.rated",0);
             ResetPhaseAnnouncements();
-            playHistory.Clear();
+            playHistory.Clear(); pendingPlay = null;
             System.Array.Clear(matchPlays, 0, 2); System.Array.Clear(matchAttacks, 0, 2);
         }
 
