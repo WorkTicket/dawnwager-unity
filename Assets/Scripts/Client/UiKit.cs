@@ -101,7 +101,7 @@ namespace Wolfsun
             ChromePanel(parent, art, x, y, w, h, art, hit);
 
         private Text SafeText(Transform parent, string words, float x, float y, float w, float h, int size, Color color,
-            bool formal = false, TextAnchor anchor = TextAnchor.MiddleLeft, int minSize = 11)
+            bool formal = false, TextAnchor anchor = TextAnchor.MiddleLeft, int minSize = 13)
         {
             var text = Label(parent, words, x, y, w, h, size, color, formal, anchor);
             text.resizeTextForBestFit = true;
@@ -114,7 +114,7 @@ namespace Wolfsun
 
         /// <summary>Text with a dark outline so numerals and names stay readable on busy art.</summary>
         private Text OutlinedText(Transform parent, string words, float x, float y, float w, float h, int size, Color color,
-            bool formal = true, TextAnchor anchor = TextAnchor.MiddleCenter, int minSize = 9)
+            bool formal = true, TextAnchor anchor = TextAnchor.MiddleCenter, int minSize = 12)
         {
             var text = SafeText(parent, words, x, y, w, h, size, color, formal, anchor, minSize);
             var outline = text.gameObject.AddComponent<Outline>();
@@ -263,7 +263,7 @@ namespace Wolfsun
             HoverCue(rect, () => enabled, !pulse);
             int size = Mathf.Clamp(Mathf.RoundToInt(h * .36f), 15, 30);
             Color ink = enabled ? (primary ? InkOnGold : new Color32(241, 223, 174, 255)) : Quiet;
-            SafeText(rect, text, 16, 0, w - 32, h, size, ink, true, TextAnchor.MiddleCenter, 11);
+            SafeText(rect, text, 16, 0, w - 32, h, size, ink, true, TextAnchor.MiddleCenter, 13);
             if (pulse && enabled) PulseEndTurn(rect, true);
         }
 

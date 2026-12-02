@@ -60,7 +60,7 @@ namespace Wolfsun
             }
             ChromePanel(root, "Coach", 300, 14, 340, 136, "PanelGold");
             SafeText(root, title, 320, 20, 300, 30, 24, Gold, true, TextAnchor.MiddleLeft, 14);
-            SafeText(root, body, 320, 52, 300, 92, 16, White, false, TextAnchor.UpperLeft, 11);
+            SafeText(root, body, 320, 52, 300, 92, 16, White, false, TextAnchor.UpperLeft, 13);
         }
     }
 }

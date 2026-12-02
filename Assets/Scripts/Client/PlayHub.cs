@@ -87,7 +87,7 @@ namespace Wolfsun
             }
             TableButton(ranked ? "Play Ranked" : "Play Casual", 1450, 722, 330, 86, () => BeginQueue(pendingQueue), legal && !queueSearching, true);
             TableButton("Practice skirmish", 1450, 828, 330, 44, () => StartMatch(true), legal);
-            if (!string.IsNullOrEmpty(status)) SafeText(root, status, 860, 868, 560, 22, 16, Gold, false, TextAnchor.MiddleLeft, 11);
+            if (!string.IsNullOrEmpty(status)) SafeText(root, status, 860, 868, 560, 22, 16, Gold, false, TextAnchor.MiddleLeft, 13);
 
             // --- daily quests + card backs
             RefreshDailies();
@@ -97,7 +97,7 @@ namespace Wolfsun
             {
                 var quest = profile.dailies[i];
                 float qx = 136 + i * 280;
-                SafeText(root, quest.label, qx, 956, 262, 26, 17, quest.progress >= quest.target ? AllySage : White, false, TextAnchor.MiddleLeft, 11);
+                SafeText(root, quest.label, qx, 956, 262, 26, 17, quest.progress >= quest.target ? AllySage : White, false, TextAnchor.MiddleLeft, 13);
                 ColorBox(root, "bar", qx, 992, 200, 10, new Color(1, 1, 1, .12f));
                 ColorBox(root, "bar fill", qx, 992, 200 * Mathf.Clamp01((float)quest.progress / Mathf.Max(1, quest.target)), 10, quest.claimed ? AllySage : Brass);
                 Label(root, quest.progress + "/" + quest.target + "  +" + quest.rewardEmbers, qx, 1006, 262, 24, 15, Muted, false);
@@ -336,7 +336,7 @@ namespace Wolfsun
                 float x = 606 + (i % 4) * 312, y = 806 + (i / 4) * 112;
                 Pic(root, Foundry + (got ? "SealLit" : "SealDim"), x, y + 10, 64, 64);
                 SafeText(root, a.name, x + 72, y + 6, 230, 30, 22, got ? Gold : Muted, true, TextAnchor.MiddleLeft, 13);
-                SafeText(root, a.text, x + 72, y + 38, 230, 50, 16, got ? White : Quiet, false, TextAnchor.UpperLeft, 11);
+                SafeText(root, a.text, x + 72, y + 38, 230, 50, 16, got ? White : Quiet, false, TextAnchor.UpperLeft, 13);
             }
         }
     }

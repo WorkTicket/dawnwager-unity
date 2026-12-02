@@ -104,7 +104,7 @@ namespace Wolfsun
             Pic(root, Foundry + "Attack", 1516, 30, 40, 40);
             Label(root, profile.embers + " Embers", 1564, 22, 300, 56, 24, Gold, true, TextAnchor.MiddleLeft);
             LevelOf(profile.xp, out int homeLevel, out int homeInto, out int homeNeed);
-            SafeText(root, "Level " + homeLevel + " · " + homeInto + "/" + homeNeed + " XP", 1564, 72, 300, 22, 16, Muted, false, TextAnchor.MiddleLeft, 11);
+            SafeText(root, "Level " + homeLevel + " · " + homeInto + "/" + homeNeed + " XP", 1564, 72, 300, 22, 16, Muted, false, TextAnchor.MiddleLeft, 13);
             CirclePortrait(root, HeroArt(profile.hero), 1418, 18, 64, HeroFrameArt(profile.hero));
             Label(root, hero.Name, 1170, 24, 232, 28, 21, White, true, TextAnchor.MiddleRight);
             Label(root, Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), 1170, 52, 232, 24, 15, Muted, false, TextAnchor.MiddleRight);
@@ -204,7 +204,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-20";
+        private const string BuildStamp = "ea-21";
 
         private bool concedeArmed, refundArmed;
 
@@ -253,7 +253,7 @@ namespace Wolfsun
 
         private void SettingsHeading(string text, float y)
         {
-            SafeText(root, text, 700, y, 360, 22, 15, Brass, true, TextAnchor.MiddleLeft, 11);
+            SafeText(root, text, 700, y, 360, 22, 15, Brass, true, TextAnchor.MiddleLeft, 13);
             ColorBox(root, "Rule", 700, y + 22, 520, 1, new Color(1, 1, 1, .14f));
         }
 
@@ -291,7 +291,7 @@ namespace Wolfsun
             foreach (var term in RulesText.Terms(card).Take(5))
             {
                 SafeText(root, term.Key, 930, 470 + row * 70, 580, 26, 21, Gold, true, TextAnchor.MiddleLeft, 13);
-                SafeText(root, term.Value, 930, 496 + row * 70, 580, 42, 17, Muted, false, TextAnchor.UpperLeft, 11);
+                SafeText(root, term.Value, 930, 496 + row * 70, 580, 42, 17, Muted, false, TextAnchor.UpperLeft, 13);
                 row++;
             }
             TableButton("Close", 930, 800, 580, 56, () => { inspected = null; UiSound("close"); Render(); }, true, true);
@@ -411,7 +411,7 @@ namespace Wolfsun
                     int index = Array.FindIndex(CampaignMeta.Relics, r => r.Id == id);
                     FitSafe(root, "Campaign/Relic" + (index + 1), rx, y + 54, 80, 80);
                     Label(root, relic.Name, rx + 86, y + 52, 196, 30, 21, Gold, true);
-                    SafeText(root, relic.Summary, rx + 86, y + 82, 196, 56, 16, White, false, TextAnchor.UpperLeft, 11);
+                    SafeText(root, relic.Summary, rx + 86, y + 82, 196, 56, 16, White, false, TextAnchor.UpperLeft, 13);
                     TableButton("Take", rx + 86, y + 154, 130, 44, () => ChoosePendingRelic(id), true, true);
                 }
                 TableButton("Skip relic", 1650, y + 8, 150, 40, () => SkipPendingRelic());
