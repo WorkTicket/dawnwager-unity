@@ -36,9 +36,9 @@ namespace Wolfsun
             {
                 ("Campaign", "Campaign", "Seven chapters of Ragnarök. Earn relics and grow your hero.", finished ? "All chapters cleared" : "Next: " + foe.Name, false,
                     () => { chapter = Campaign.ChapterAtProgress(profile.progress); Go(Page.Story); }),
-                ("Ranked", "Ranked", "Climb ten ranks in six leagues. Stars are earned, not given.", Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), ranked,
+                ("Ranked", "Ranked", "Climb ten ranks in six leagues against computer rivals. Stars are earned.", Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), ranked,
                     () => { pendingQueue = QueueMode.Ranked; UiSound("tab"); Render(); }),
-                ("Casual", "Casual", "Unranked duels against players near your skill.", "No rank at stake", !ranked,
+                ("Casual", "Casual", "Unranked duels against computer rivals matched to your skill.", "No rank at stake", !ranked,
                     () => { pendingQueue = QueueMode.Casual; UiSound("tab"); Render(); }),
                 ("Collection", "Collection", "Build decks and review every card you own.", owned.Count + " cards owned", false, () => Go(Page.Collection))
             };
@@ -155,7 +155,7 @@ namespace Wolfsun
             ring.raycastTarget = false;
             queueRing.pivot = new Vector2(.5f, .5f);
             queueRing.anchoredPosition = new Vector2(960, -428);
-            OutlinedText(root, pendingQueue == QueueMode.Ranked ? "Searching for a ranked rival" : "Searching for a rival", 360, 600, 1200, 60, 44, Gold, true, TextAnchor.MiddleCenter, 24);
+            OutlinedText(root, pendingQueue == QueueMode.Ranked ? "Summoning a ranked rival" : "Summoning a rival", 360, 600, 1200, 60, 44, Gold, true, TextAnchor.MiddleCenter, 24);
             queueLabel = Label(root, "0:00", 360, 664, 1200, 44, 30, White, false, TextAnchor.MiddleCenter);
             TableButton("Cancel", 760, 740, 400, 70, () => { CancelQueue(); UiSound("close"); Render(); });
         }
@@ -233,7 +233,7 @@ namespace Wolfsun
             Shade(heroHolder, 40, 360, 340, 50, new Color(0, 0, 0, .8f));
             CutFit(heroHolder, "Heroes/" + profile.hero, 420, 400, Color.white);
             OutlinedText(banner, "VS", 1060, 120, 200, 150, 110, new Color32(244, 227, 180, 255), true, TextAnchor.MiddleCenter, 60);
-            OutlinedText(banner, "MATCH FOUND", 0, 20, 1920, 90, 72, Gold, true, TextAnchor.MiddleCenter, 40);
+            OutlinedText(banner, "RIVAL READY", 0, 20, 1920, 90, 72, Gold, true, TextAnchor.MiddleCenter, 40);
             SafeText(banner, "Rival rating " + Mathf.RoundToInt((float)pair.B.Mmr), 1000, 280, 920, 44, 28, White, false, TextAnchor.MiddleCenter, 16);
             yield return new WaitForSecondsRealtime(1.5f);
             if (banner) Destroy(banner.gameObject);
