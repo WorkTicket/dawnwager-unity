@@ -106,13 +106,14 @@ namespace Wolfsun
             bool contested = match.Contested == lane;
             int mine = match.SealPower(Me, lane), theirs = match.SealPower(Foe, lane);
             var lead = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : Muted;
+            var zone = choices.FirstOrDefault(m => m.Target == 0 && m.Lane == lane && m.Kind != ActionKind.Attack);
             // The lane is a lit zone: tinted by who is ahead, edged in gold when contested, with the Seal totals as the biggest numbers on screen.
             var zoneTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(.75f, .8f, .85f, 1f);
             const float zoneTop = 162f, zoneH = 622f;
-            ColorBox(root, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, contested ? .13f : .07f));
+            ColorBox(root, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .07f));
             ColorBox(root, "Lane header " + lane, lx, zoneTop, LaneWidth, 90, new Color(.02f, .04f, .07f, .62f));
-            var edge = contested ? new Color(1f, .84f, .42f, .9f) : new Color(zoneTint.r, zoneTint.g, zoneTint.b, .45f);
-            float et = contested ? 4f : 2f;
+            var edge = zone != null ? new Color(.62f, 1f, .72f, .95f) : contested ? new Color(1f, .84f, .42f, .9f) : new Color(zoneTint.r, zoneTint.g, zoneTint.b, .45f);
+            float et = zone != null || contested ? 4f : 2f;
             ColorBox(root, "Lane edge t", lx, zoneTop, LaneWidth, et, edge);
             ColorBox(root, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, edge);
             ColorBox(root, "Lane edge l", lx, zoneTop, et, zoneH, edge);
@@ -132,7 +133,6 @@ namespace Wolfsun
                 string forecast = holds ? (winner == 0 ? "Round end: you claim a Seal" : "Round end: foe claims a Seal") : "Round end: no Seal yet";
                 OutlinedText(root, forecast, lx + 130, zoneTop + 42, LaneWidth - 260, 44, 16, holds ? (winner == 0 ? AllySage : EnemyCopper) : Muted, false, TextAnchor.MiddleCenter, 11);
             }
-            var zone = choices.FirstOrDefault(m => m.Target == 0 && m.Lane == lane && m.Kind != ActionKind.Attack);
             if (zone != null)
             {
                 string verb = zone.Kind == ActionKind.March ? "March " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";
@@ -140,7 +140,7 @@ namespace Wolfsun
                 string arrowEnd = zone.Kind == ActionKind.March && lane != 0 ? " ▶" : "";
                 TableButton(arrow + verb + Lane(lane) + arrowEnd, lx + (LaneWidth - 340) / 2f, 118, 340, 46, () => CommitMove(zone), true, true);
                 // The whole lane is a click target (behind the units), so the card can be placed from where the player is looking.
-                var field = ColorBox(root, "Lane target " + lane, lx, 262, LaneWidth, 520, new Color(1f, .9f, .62f, .06f), true);
+                var field = ColorBox(root, "Lane target " + lane, lx, 254, LaneWidth, 530, new Color(1f, .9f, .62f, .004f), true);
                 Click(field, () => CommitMove(zone)).transition = Selectable.Transition.None;
             }
             for (int side = 1; side >= 0; side--)
