@@ -100,6 +100,7 @@ namespace Wolfsun
             bool learn = !profile.tutorialDone;
             TextLink(learn ? "Learn to Play" : "Practice Basics", 120, 810, 240, 36, 20, learn ? Gold : Muted, () => StartTutorial(), false);
             TextLink("How It Works", 370, 810, 200, 36, 20, Muted, () => OpenRules(), false);
+            TextLink(IsFounder ? "Founder ✦" : "Founders Edition", 580, 810, 240, 36, 20, Gold, () => { showFounders = true; UiSound("open"); Render(); }, false);
 
             // player plate and wallet (top right)
             var hero = Hero.Info(profile.hero);
@@ -170,7 +171,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "rewards-6";
+        private const string BuildStamp = "founders-7";
 
         private bool concedeArmed, refundArmed;
 
