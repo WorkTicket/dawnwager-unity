@@ -83,26 +83,27 @@ namespace Wolfsun
             ChromePanel(Hud, "Match panel", 24, 100, 282, 600, "Panel");
             SafeText(Hud, "ROUND", 40, 112, 250, 24, 18, Quiet, true, TextAnchor.MiddleLeft, 18);
             OutlinedText(Hud, Mathf.Max(1, match.Round).ToString(), 40, 134, 250, 62, 52, Gold, true, TextAnchor.MiddleLeft, 30);
-            OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 202, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
-            SafeText(Hud, "First to 6 wins", 40, 240, 250, 30, 22, Quiet, false, TextAnchor.MiddleLeft, 22);
-            ColorBox(Hud, "Rule 1", 40, 282, 250, 1, new Color(1, 1, 1, .14f));
+            OutlinedText(Hud, "Seals   " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals + "   of 6", 40, 202, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
+            OutlinedText(Hud, "Bastion  " + match.Players[Me].Hp + " – " + match.Players[Foe].Hp, 40, 238, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
+            SafeText(Hud, "Win: 6 Seals, or break the Bastion", 40, 272, 250, 26, 18, Quiet, false, TextAnchor.MiddleLeft, 14);
+            ColorBox(Hud, "Rule 1", 40, 306, 250, 1, new Color(1, 1, 1, .14f));
             if (match.Winner < 0 && !match.Opening)
-                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 292, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
-            ColorBox(Hud, "Rule 2", 40, 392, 250, 1, new Color(1, 1, 1, .14f));
+                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 314, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
+            ColorBox(Hud, "Rule 2", 40, 416, 250, 1, new Color(1, 1, 1, .14f));
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 402, 250, 100, 22, Muted, false, TextAnchor.UpperLeft, 22);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 424, 250, 96, 22, Muted, false, TextAnchor.UpperLeft, 22);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
                 Click(note.rectTransform, () => { inspected = id; UiSound("open"); Render(); }, true, note).transition = Selectable.Transition.None;
                 BindPreview(note.rectTransform, id, null);
             }
-            ColorBox(Hud, "Rule 3", 40, 512, 250, 1, new Color(1, 1, 1, .14f));
+            ColorBox(Hud, "Rule 3", 40, 526, 250, 1, new Color(1, 1, 1, .14f));
             var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 3)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 522 + i * 56, 250, 52, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.UpperLeft, 22);
+                SafeText(Hud, lines[i], 40, 534 + i * 54, 250, 50, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.UpperLeft, 22);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -143,6 +144,13 @@ namespace Wolfsun
                 string forecast = holds ? (winner == 0 ? "Round end: you claim a Seal" : "Round end: foe claims a Seal") : "Round end: no Seal yet";
                 OutlinedText(Table, forecast, lx + 130, zoneTop + 42, LaneWidth - 260, 44, 22, holds ? (winner == 0 ? AllySage : EnemyCopper) : Muted, false, TextAnchor.MiddleCenter, 16, true);
             }
+            // Open-lane cues: a lane with no defenders is where the Bastion can be struck, so say so in plain words on the empty row.
+            bool myUnits = match.Units(Me, lane).Any(), foeUnits = match.Units(1 - Me, lane).Any();
+            float rowH = (zoneH * .5f - 90f);
+            if (myUnits && !foeUnits)
+                OutlinedText(Table, "OPEN LANE\nYour units can strike the Bastion", lx + 40, zoneTop + 90 + rowH * .5f - 34, LaneWidth - 80, 68, 22, AllySage, false, TextAnchor.MiddleCenter, 18, true);
+            else if (foeUnits && !myUnits)
+                OutlinedText(Table, "NO DEFENDERS\nThe foe can strike your Bastion", lx + 40, zoneTop + zoneH * .5f + 8 + rowH * .5f - 34, LaneWidth - 80, 68, 22, EnemyCopper, false, TextAnchor.MiddleCenter, 18, true);
             if (zone != null)
             {
                 string verb = zone.Kind == ActionKind.March ? "March " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";

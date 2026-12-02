@@ -43,12 +43,12 @@ namespace Wolfsun
         {
             clockText = null; clockFill = null; clockFillImage = null; clockEdges = null;
             if (!canAct || !TimerApplies) return;
-            ColorBox(Hud, "Clock track", 40, 348, TimerBarWidth, 12, new Color(1, 1, 1, .16f));
-            clockFill = ColorBox(Hud, "Clock fill", 40, 348, TimerBarWidth, 12, Gold);
+            ColorBox(Hud, "Clock track", 40, 372, TimerBarWidth, 12, new Color(1, 1, 1, .16f));
+            clockFill = ColorBox(Hud, "Clock fill", 40, 372, TimerBarWidth, 12, Gold);
             // Soft red edges: four thin gradients that only show in the final seconds.
             clockEdges = new[] { ClockEdge(0, 0, 1920, 120, true, false), ClockEdge(0, 960, 1920, 120, true, true), ClockEdge(0, 0, 120, 1080, false, false), ClockEdge(1800, 0, 120, 1080, false, true) };
             clockFillImage = clockFill.GetComponent<Image>();
-            clockText = SafeText(Hud, "", 246, 336, 56, 34, 22, White, true, TextAnchor.MiddleLeft, 16, true);
+            clockText = SafeText(Hud, "", 246, 360, 56, 34, 22, White, true, TextAnchor.MiddleLeft, 16, true);
             PaintClock();
         }
 
@@ -68,7 +68,7 @@ namespace Wolfsun
                 nextFuseSpark = Time.unscaledTime + .06f;
                 float frac = Mathf.Clamp01(turnClock / TurnSeconds);
                 var layer = CardAnimationLayer();
-                Emit(fuseSparks, layer, new Vector2(40f + TimerBarWidth * frac, -354f), new Vector2(Random.Range(-30f, 30f), Random.Range(30f, 90f)),
+                Emit(fuseSparks, layer, new Vector2(40f + TimerBarWidth * frac, -378f), new Vector2(Random.Range(-30f, 30f), Random.Range(30f, 90f)),
                     Random.Range(.3f, .6f), Random.Range(5f, 9f), 1f, new Color(1f, .75f, .35f, .95f), new Color(1f, .3f, .1f, 0f), -60f);
                 if (!fuseRunning) StartCoroutine(RunFuse());
             }
