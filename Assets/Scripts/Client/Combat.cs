@@ -320,7 +320,7 @@ namespace Wolfsun
 
         private IEnumerator CalloutRoutine(string text, Color accent)
         {
-            var layer = CardAnimationLayer();
+            var layer = PopupLayer();
             var holder = Box(layer, "Callout", 560, 100, 800, 52);
             var group = holder.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;

@@ -83,6 +83,7 @@ namespace Wolfsun
 
         private void ShowPhaseBanner(RectTransform layer, string title, string subtitle, Color accent, float hold = .78f)
         {
+            layer = PopupLayer();
             if (layer == null) return;
             StartCoroutine(PhaseBanner(layer, title, subtitle, accent, hold));
         }

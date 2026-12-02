@@ -365,6 +365,7 @@ namespace Wolfsun
             }
             root=Box(stage,"Screen",0,0,1920,1080);
             if(underFx)underFx.SetSiblingIndex(Mathf.Max(0,root.GetSiblingIndex()-1));
+            RaiseTopLayers();
             UpdateBackdrop();
             if(page!=Page.Home&&page!=Page.Battle&&page!=Page.Outcome)Nav();
             switch(page)

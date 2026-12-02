@@ -183,6 +183,29 @@ namespace Wolfsun
             return underFx;
         }
 
+        private RectTransform popLayer;
+
+        /// <summary>
+        /// The topmost layer: floating numbers, callouts, banners and toasts. It never blocks clicks and is re-raised after every
+        /// Render, so nothing (cards, units, effects, previews) can ever draw over a pop-up.
+        /// </summary>
+        private RectTransform PopupLayer()
+        {
+            if (!popLayer)
+            {
+                popLayer = Box(stage, "Pop-ups", 0, 0, 1920, 1080);
+                Ensure<CanvasGroup>(popLayer.gameObject).blocksRaycasts = false;
+            }
+            popLayer.SetAsLastSibling();
+            return popLayer;
+        }
+
+        private void RaiseTopLayers()
+        {
+            if (fxLayer) fxLayer.SetAsLastSibling();
+            if (popLayer) popLayer.SetAsLastSibling();
+        }
+
         private RectTransform CardAnimationLayer()
         {
             if (fxLayer == null) fxLayer = Box(stage, "Effects", 0, 0, 1920, 1080);
@@ -322,7 +345,7 @@ namespace Wolfsun
                 if (!before.Hp.TryGetValue(unit.Key, out int old) || unit.Hp == old) continue;
                 if (!battlePieces.TryGetValue(unit.Key, out var rect) || !rect) continue;
                 int delta = unit.Hp - old;
-                StartCoroutine(FloatText(layer, (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, CenterAnchored(rect)));
+                StartCoroutine(FloatText(PopupLayer(), (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, CenterAnchored(rect)));
             }
             var alive = new HashSet<int>(match.Units().Select(u => u.Key));
             int fallen = 0;
@@ -331,7 +354,7 @@ namespace Wolfsun
                 if (alive.Contains(pair.Key) || !before.Art.TryGetValue(pair.Key, out var art)) continue;
                 StartCoroutine(Shake(7f));
                 StartCoroutine(FallenGhost(layer, art, pair.Value));
-                StartCoroutine(CauseTag(layer, CauseFor(before, pair.Key), pair.Value, fallen++));
+                StartCoroutine(CauseTag(PopupLayer(), CauseFor(before, pair.Key), pair.Value, fallen++));
             }
             for (int side = 0; side < 2; side++)
             {
@@ -339,7 +362,7 @@ namespace Wolfsun
                 if (delta != 0 && heroBadges[side])
                 {
                     var at = CenterAnchored(heroBadges[side]) + new Vector2(70, side == Me ? 20 : 40);
-                    StartCoroutine(FloatText(layer, (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, at));
+                    StartCoroutine(FloatText(PopupLayer(), (delta > 0 ? "+" : "−") + Mathf.Abs(delta), delta > 0 ? AllySage : EnemyCopper, at));
                     if (delta < 0) { UiSound("hero-hit"); StartCoroutine(Shake(Mathf.Min(16f, 5f + -delta * 1.5f))); }
                 }
                 if (match.Players[side].Seals > before.Seals[side])
@@ -509,6 +532,8 @@ namespace Wolfsun
         {
             if (underFx)
                 for (int i = underFx.childCount - 1; i >= 0; i--) Destroy(underFx.GetChild(i).gameObject);
+            if (popLayer)
+                for (int i = popLayer.childCount - 1; i >= 0; i--) Destroy(popLayer.GetChild(i).gameObject);
             if (!fxLayer) return;
             for (int i = fxLayer.childCount - 1; i >= 0; i--) Destroy(fxLayer.GetChild(i).gameObject);
         }
