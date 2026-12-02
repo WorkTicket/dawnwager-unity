@@ -78,18 +78,18 @@ namespace Wolfsun
             holder.SetAsLastSibling();
 
             // Anticipation: back, bigger, tilting away from the target.
-            for (float t = 0; t < .14f && holder; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < .26f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = EaseOut(t / .14f);
+                float k = EaseOut(t / .26f);
                 holder.anchoredPosition = Vector2.Lerp(from, wind, k);
                 holder.localScale = Vector3.one * (1f + .08f * k);
                 holder.localRotation = Quaternion.Euler(0, 0, dir.x * 4f * k);
                 yield return null;
             }
             // Strike: very fast, easeInQuint.
-            for (float t = 0; t < .09f && holder; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < .14f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = Mathf.Pow(t / .09f, 5f);
+                float k = Mathf.Pow(t / .14f, 5f);
                 holder.anchoredPosition = Vector2.Lerp(wind, hit, k);
                 holder.localScale = Vector3.one * Mathf.Lerp(1.08f, 1.18f, k);
                 holder.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(dir.x * 4f, -dir.x * 9f, k));
@@ -97,11 +97,11 @@ namespace Wolfsun
             }
             StartCoroutine(StrikeImpact(layer, to, accent, striker, dir, victimTile));
             SoundVaried("unit-hit");
-            yield return new WaitForSecondsRealtime(.08f); // hit-stop
+            yield return new WaitForSecondsRealtime(.14f); // hit-stop
             // Return with a small overshoot.
-            for (float t = 0; t < .22f && holder; t += Time.unscaledDeltaTime)
+            for (float t = 0; t < .36f && holder; t += Time.unscaledDeltaTime)
             {
-                float k = t / .22f;
+                float k = t / .36f;
                 float back = 1f + 1.1f * Mathf.Pow(k - 1f, 3f) + 2.1f * Mathf.Pow(k - 1f, 2f); // easeOutBack
                 holder.anchoredPosition = Vector2.LerpUnclamped(hit, from, back);
                 holder.localScale = Vector3.one * Mathf.Lerp(1.18f, 1f, EaseOut(k));
@@ -123,7 +123,7 @@ namespace Wolfsun
         /// Announces a played card: it rises from its owner's hand to the middle of the table, holds so it can be
         /// read, then fades away before the spell or unit takes over. It never travels to the target.
         /// </summary>
-        private const float SpellFlightTime = .4f;
+        private const float SpellFlightTime = .7f;
 
         /// <summary>The played spell card lifts out of the hand and flies to its target like an attack, trailing embers, then bursts on arrival.</summary>
         private IEnumerator SpellCardFlight(RectTransform layer, Card card, int side, Vector2 from, Vector2 to, Color accent)
@@ -304,7 +304,7 @@ namespace Wolfsun
             }
             for (float t = 0; t < .22f && tile && !reduceMotion; t += Time.unscaledDeltaTime)
             {
-                float k = t / .22f;
+                float k = t / .36f;
                 float squash = k < .27f ? Mathf.Lerp(0f, 1f, k / .27f) : 1f - EaseOut((k - .27f) / .73f); // 60 ms down, rest back
                 tile.localScale = new Vector3(1f + .08f * squash, 1f - .12f * squash, 1f);
                 yield return null;

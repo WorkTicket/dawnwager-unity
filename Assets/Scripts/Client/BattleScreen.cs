@@ -167,11 +167,11 @@ namespace Wolfsun
             ai=true;
             while(page==Page.Battle&&match.Turn==Foe&&match.Winner<0)
             {
-                yield return new WaitForSecondsRealtime(.64f*Pace);
+                yield return new WaitForSecondsRealtime(1.0f*Pace);
                 while((settings||showRules||presenting)&&page==Page.Battle)yield return null;
                 var move=match.ChooseAI(Foe, tutorialMatch ? 0 : Mathf.Clamp(profile.aiDifficulty, 0, 2));
                 bool resolved=move!=null&&ResolveWithMotion(Foe,move);
-                if(resolved)yield return new WaitForSecondsRealtime((move.Kind==ActionKind.Play?2.3f:move.Kind==ActionKind.Attack?.7f:.45f)*Pace);
+                if(resolved)yield return new WaitForSecondsRealtime((move.Kind==ActionKind.Play?3.0f:move.Kind==ActionKind.Attack?1.6f:.9f)*Pace);
                 if(!resolved)
                 {
                     // Never leave the match stuck on the enemy's turn: fall back to passing.
@@ -185,10 +185,8 @@ namespace Wolfsun
             if(page==Page.Battle&&match!=null)Render();
             if(match.Winner>=0)Schedule();
         }
-        private bool fastEnemy;
-        /// <summary>Enemy-turn pacing: 1x, 1.5x or 2x (waits between enemy actions shrink accordingly).</summary>
-        private float enemySpeed=1f;
-        private float Pace=>1f/Mathf.Max(1f,enemySpeed);
+        /// <summary>Enemy turns run at one deliberate pace so every action can be read; there is no speed-up setting.</summary>
+        private const float Pace = 1f;
 
         private IEnumerator ShowResult()
         {

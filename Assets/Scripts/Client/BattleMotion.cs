@@ -167,7 +167,7 @@ namespace Wolfsun
         }
 
         /// <summary>A layer above the screen that survives Render(), so banners and impacts are not wiped by redraws.</summary>
-        private const float ShowcaseTime = .32f;
+        private const float ShowcaseTime = .6f;
 
         private RectTransform underFx;
         private RectTransform tableLayer, hudLayer;

@@ -207,7 +207,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-47";
+        private const string BuildStamp = "ea-48";
 
         private bool concedeArmed, refundArmed;
 
@@ -223,26 +223,20 @@ namespace Wolfsun
             ToggleRow("Reduce motion", 340, reduceMotion, () => { reduceMotion = !reduceMotion; PlayerPrefs.SetInt("wolfsun.reduceMotion", reduceMotion ? 1 : 0); Render(); });
             ToggleRow("Screen shake", 390, shakeOn, () => { shakeOn = !shakeOn; PlayerPrefs.SetInt("wolfsun.shake", shakeOn ? 1 : 0); Render(); });
             ToggleRow("Fullscreen", 440, Screen.fullScreen, () => { ToggleFullscreen(); Render(); }, !Application.isEditor);
-            ToggleRow("Enemy turn speed: " + (enemySpeed < 1.2f ? "1×" : enemySpeed < 1.7f ? "1.5×" : "2×"), 490, enemySpeed > 1.2f, () =>
-            {
-                enemySpeed = enemySpeed < 1.2f ? 1.5f : enemySpeed < 1.7f ? 2f : 1f;
-                PlayerPrefs.SetFloat("wolfsun.enemySpeed", enemySpeed);
-                Render();
-            });
-            ToggleRow("Turn timer (75 s)", 540, turnTimerOn, () => { turnTimerOn = !turnTimerOn; PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0); Render(); });
-            ToggleRow("Confirm card plays", 590, confirmPlays, () => { confirmPlays = !confirmPlays; PlayerPrefs.SetInt("wolfsun.confirmPlays", confirmPlays ? 1 : 0); Render(); });
-            SettingsHeading("OPPONENT SKILL", 648);
+            ToggleRow("Turn timer (75 s)", 490, turnTimerOn, () => { turnTimerOn = !turnTimerOn; PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0); Render(); });
+            ToggleRow("Confirm card plays", 540, confirmPlays, () => { confirmPlays = !confirmPlays; PlayerPrefs.SetInt("wolfsun.confirmPlays", confirmPlays ? 1 : 0); Render(); });
+            SettingsHeading("OPPONENT SKILL", 598);
             string[] levels = { "Easy", "Normal", "Hard" };
             for (int i = 0; i < 3; i++)
             {
                 int level = i;
-                TableButton(levels[i], 700 + i * 188, 672, 176, 44, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
+                TableButton(levels[i], 700 + i * 188, 622, 176, 44, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
             }
-            SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 722, 520, 28, 18, Quiet, false, TextAnchor.UpperLeft, 14);
-            TableButton("How It Works", 700, 758, 520, 42, () => { settings = false; OpenRules(); });
+            SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 672, 520, 28, 18, Quiet, false, TextAnchor.UpperLeft, 14);
+            TableButton("How It Works", 700, 708, 520, 42, () => { settings = false; OpenRules(); });
             bool inMatch = page == Page.Battle && match != null && match.Winner < 0;
             if (inMatch)
-                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 700, 808, 520, 42, () =>
+                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 700, 758, 520, 42, () =>
                 {
                     if (!concedeArmed) { concedeArmed = true; UiSound("deny"); Render(); return; }
                     concedeArmed = false;
@@ -253,10 +247,10 @@ namespace Wolfsun
                     Render();
                 });
             else if (page != Page.Home)
-                TableButton("Main Menu", 700, 808, 520, 42, () => Go(Page.Home));
-            TableButton(quitArmed ? "Click again to quit" : "Quit Game", 700, 858, 520, 42, QuitPressed, true, quitArmed);
-            TableButton(page == Page.Battle ? "Resume" : "Close", 700, 908, 520, 56, () => { settings = false; concedeArmed = false; quitArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 964, 520, 26, 18, Quiet, false, TextAnchor.MiddleCenter, 14);
+                TableButton("Main Menu", 700, 758, 520, 42, () => Go(Page.Home));
+            TableButton(quitArmed ? "Click again to quit" : "Quit Game", 700, 808, 520, 42, QuitPressed, true, quitArmed);
+            TableButton(page == Page.Battle ? "Resume" : "Close", 700, 858, 520, 56, () => { settings = false; concedeArmed = false; quitArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 922, 520, 26, 18, Quiet, false, TextAnchor.MiddleCenter, 14);
         }
 
         private void SettingsHeading(string text, float y)
