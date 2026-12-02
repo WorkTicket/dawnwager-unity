@@ -11,9 +11,11 @@ namespace Wolfsun
     {
         private readonly List<(int side, string id, int round)> playHistory = new List<(int, string, int)>();
         private const int HistoryRows = 6;
+        private readonly int[] matchPlays = new int[2], matchAttacks = new int[2];
 
         private void RecordPlay(int side, Card card)
         {
+            matchPlays[side]++;
             playHistory.Insert(0, (side, card.Id, match != null ? match.Round : 0));
             if (playHistory.Count > HistoryRows) playHistory.RemoveRange(HistoryRows, playHistory.Count - HistoryRows);
         }

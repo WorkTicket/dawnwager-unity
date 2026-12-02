@@ -316,7 +316,10 @@ namespace Wolfsun
             OutlinedText(root, result.ToUpperInvariant(), 900, 70, 920, 150, 120, won ? Gold : result == "Draw" ? White : EnemyCopper, true, TextAnchor.MiddleLeft, 60);
             if (match != null)
                 SafeText(root, "Seals " + match.Players[0].Seals + " – " + match.Players[1].Seals + " · Round " + match.Round, 906, 224, 900, 36, 26, White, false, TextAnchor.MiddleLeft, 16);
-            float y = 280;
+            if (match != null)
+                SafeText(root, "You: " + matchPlays[0] + " cards, " + matchAttacks[0] + " attacks   ·   Foe: " + matchPlays[1] + " cards, " + matchAttacks[1] + " attacks",
+                    906, 258, 900, 26, 19, Muted, false, TextAnchor.MiddleLeft, 12);
+            float y = 290;
             if (!string.IsNullOrEmpty(status))
             {
                 SafeText(root, status, 906, y, 900, 36, 22, Gold, false, TextAnchor.MiddleLeft, 14);
