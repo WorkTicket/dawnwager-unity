@@ -7,6 +7,7 @@ namespace DawnwagerServer
     {
         public static int Main(string[] args)
         {
+            if (args.Length > 0 && args[0] == "--clienttest") return ClientTest.Run();
             if (args.Length > 0 && args[0] == "--selftest") return SelfTest.Run(args.Length > 1 ? int.Parse(args[1]) : 40);
             int port = args.Length > 0 ? int.Parse(args[0]) : 7777;
             var server = new GameServer();
