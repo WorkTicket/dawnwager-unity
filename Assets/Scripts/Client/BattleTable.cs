@@ -97,7 +97,7 @@ namespace Wolfsun
                 OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 512, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
             var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 2)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 620 + i * 32, 250, 30, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 22);
+                SafeText(Hud, lines[i], 40, 668 + i * 32, 250, 30, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 22);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -114,8 +114,10 @@ namespace Wolfsun
             const float zoneTop = 162f, zoneH = 622f;
             // Body is the same carved plate, tiled at its native 560×128 so the art is not stretched.
             Color bodyTint = Color.Lerp(new Color(.72f, .68f, .6f, 1f), zoneTint, zone != null ? .55f : contested ? .4f : .22f);
-            if (!TiledLanePlate(Table, "Lane body " + lane, lx, zoneTop, LaneWidth, zoneH, bodyTint))
-                ColorBox(Table, "Lane zone " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .07f));
+            var bodyTop = new Color(.07f, .09f, .12f, .78f);
+            var bodyBot = new Color(.04f, .05f, .08f, .88f);
+            Gradient(Table, "Lane body " + lane, lx, zoneTop, LaneWidth, zoneH, bodyTop, bodyBot, true);
+            ColorBox(Table, "Lane tint " + lane, lx, zoneTop, LaneWidth, zoneH, new Color(zoneTint.r, zoneTint.g, zoneTint.b, zone != null ? .2f : contested ? .13f : .06f));
             // Carved lane plate (the header band). Stretched to the lane width and kept inside the old 90px header so it does not cover the enemy site.
             const float plateH = 90f;
             Color plateTint = mine > theirs ? AllySage : mine < theirs ? EnemyCopper : new Color(1f, .96f, .88f, 1f);
@@ -307,34 +309,37 @@ namespace Wolfsun
             row += 28f;
             var gold = new Color(1f, .86f, .45f, 1f);
             Color sideTint = side == Me ? AllySage : EnemyCopper;
-            float plateH = visW * (128f / 560f);
-            var sealPlate = Pic(Table, Foundry + "LanePlate", visLeft, row, visW, plateH, Color.Lerp(new Color(1f, .96f, .88f, 1f), sideTint, .62f));
-            if (sealPlate) sealPlate.raycastTarget = false;
+            float barH = 30f;
+            var bar = ChromePanel(Table, "Seal track " + side, visLeft, row, visW, barH, "Panel");
+            ColorBox(Table, "Seal track tint", visLeft + 3, row + 3, visW - 6, barH - 6, new Color(sideTint.r, sideTint.g, sideTint.b, .16f));
             for (int i = 0; i < 6; i++)
             {
                 bool claimed = i < pilot.Seals;
-                float cx = visLeft + 14f + i * ((visW - 28f) / 5f);
-                float cy = row + plateH * .5f;
-                if (claimed)
-                {
-                    var halo = ColorBox(Table, "Seal glow", cx - 11f, cy - 11f, 22, 22, new Color(gold.r, gold.g, gold.b, .28f));
-                    halo.pivot = new Vector2(.5f, .5f); halo.localRotation = Quaternion.Euler(0, 0, 45);
-                }
-                var rim = ColorBox(Table, "Seal rim", cx - 8f, cy - 8f, 16, 16, claimed ? gold : new Color(.7f, .62f, .4f, .6f));
-                rim.pivot = new Vector2(.5f, .5f); rim.localRotation = Quaternion.Euler(0, 0, 45);
-                var core = ColorBox(Table, "Seal core", cx - 5f, cy - 5f, claimed ? 10 : 12, claimed ? 10 : 12, claimed ? new Color(1f, .93f, .66f, 1f) : new Color(.02f, .03f, .05f, 1f));
-                core.pivot = new Vector2(.5f, .5f); core.localRotation = Quaternion.Euler(0, 0, 45);
+                float cx = visLeft + 18f + i * ((visW - 36f) / 5f);
+                float cy = row + barH * .5f;
+                if (claimed) SealGem(cx, cy, 24f, new Color(gold.r, gold.g, gold.b, .3f));
+                SealGem(cx, cy, claimed ? 16f : 15f, claimed ? gold : new Color(.55f, .5f, .38f, .75f));
+                SealGem(cx, cy, claimed ? 9f : 11f, claimed ? new Color(1f, .94f, .7f, 1f) : new Color(.03f, .04f, .06f, 1f));
             }
-            row += plateH + 4f;
-            SafeText(Table, "SEALS  " + pilot.Seals + " / 6", visLeft, row, visW, 24, 18, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 18);
-            row += 26f;
-            var deckChip = ColorBox(Table, "Deck chip", visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
-            ColorBox(deckChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(deckChip, "Deck " + pilot.Pile.Count, 4, 0, visW - 8f, 28, 18, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 18);
-            row += 30f;
-            var handChip = ColorBox(Table, "Hand chip", visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
-            ColorBox(handChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(handChip, "Hand " + pilot.Hand.Count, 4, 0, visW - 8f, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
+            row += barH + 4f;
+            float chipW = (visW - 4f) * .5f;
+            for (int c = 0; c < 2; c++)
+            {
+                float chipX = visLeft + c * (chipW + 4f);
+                int count = c == 0 ? pilot.Pile.Count : pilot.Hand.Count;
+                var chip = ColorBox(Table, c == 0 ? "Deck chip" : "Hand chip", chipX, row, chipW, 28, new Color(.05f, .07f, .1f, .92f));
+                ColorBox(chip, "Rim", 0, 0, chipW, 2, new Color(.7f, .62f, .4f, .7f));
+                SafeText(chip, (c == 0 ? "Deck " : "Hand ") + count, 2, 0, chipW - 4f, 28, 18, c == 0 && count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 18);
+            }
+        }
+
+        /// <summary>A diamond centred on (cx, cy): pivot is set before positioning so it never drifts off its slot.</summary>
+        private RectTransform SealGem(float cx, float cy, float size, Color fill)
+        {
+            var g = ColorBox(Table, "Seal gem", cx, cy, size, size, fill);
+            g.pivot = new Vector2(.5f, .5f);
+            g.localRotation = Quaternion.Euler(0, 0, 45);
+            return g;
         }
 
         private void DrawChargeRow()
