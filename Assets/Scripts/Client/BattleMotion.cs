@@ -147,6 +147,19 @@ namespace Wolfsun
         /// <summary>A layer above the screen that survives Render(), so banners and impacts are not wiped by redraws.</summary>
         private const float ShowcaseTime = 1.08f;
 
+        private RectTransform underFx;
+
+        /// <summary>
+        /// Effects layer that sits beneath the screen contents: rings, flashes and spell visuals draw behind every card and
+        /// unit and only show around their edges. It survives Render() because it is not a child of the rebuilt root.
+        /// </summary>
+        private RectTransform UnderEffectsLayer()
+        {
+            if (!underFx) underFx = Box(stage, "Effects under", 0, 0, 1920, 1080);
+            if (root) underFx.SetSiblingIndex(Mathf.Max(0, root.GetSiblingIndex() - (underFx.GetSiblingIndex() < root.GetSiblingIndex() ? 1 : 0)));
+            return underFx;
+        }
+
         private RectTransform CardAnimationLayer()
         {
             if (fxLayer == null) fxLayer = Box(stage, "Effects", 0, 0, 1920, 1080);
@@ -342,6 +355,8 @@ namespace Wolfsun
         /// <summary>Removes any floating text, ghosts or banners left on the effects layer (their coroutines were stopped).</summary>
         private void ClearEffects()
         {
+            if (underFx)
+                for (int i = underFx.childCount - 1; i >= 0; i--) Destroy(underFx.GetChild(i).gameObject);
             if (!fxLayer) return;
             for (int i = fxLayer.childCount - 1; i >= 0; i--) Destroy(fxLayer.GetChild(i).gameObject);
         }

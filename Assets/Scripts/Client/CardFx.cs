@@ -164,7 +164,7 @@ namespace Wolfsun
         private IEnumerator Flash(RectTransform layer, Vector2 at, float size, Color color, float duration)
         {
             if (!layer) yield break;
-            var flash = Shade(layer, 0, 0, size, size, color);
+            var flash = Shade(UnderEffectsLayer(), 0, 0, size, size, color);
             flash.rectTransform.pivot = new Vector2(.5f, .5f);
             flash.rectTransform.anchoredPosition = at;
             for (float t = 0; t < duration && flash; t += Time.unscaledDeltaTime)
@@ -180,7 +180,7 @@ namespace Wolfsun
         private IEnumerator RingFx(RectTransform layer, Vector2 at, float from, float to, Color color, float duration, float spin, string texture = null)
         {
             if (!layer) yield break;
-            var ring = Picture(layer, texture ?? Foundry + "DropRing", 0, 0, from, from, color);
+            var ring = Picture(UnderEffectsLayer(), texture ?? Foundry + "DropRing", 0, 0, from, from, color);
             ring.raycastTarget = false;
             ring.rectTransform.pivot = new Vector2(.5f, .5f);
             ring.rectTransform.anchoredPosition = at;

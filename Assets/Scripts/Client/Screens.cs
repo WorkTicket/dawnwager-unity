@@ -168,7 +168,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "hover-3";
+        private const string BuildStamp = "fx-under-4";
 
         private bool concedeArmed, refundArmed;
 
