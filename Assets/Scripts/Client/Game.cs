@@ -103,6 +103,7 @@ namespace Wolfsun
             sfx=gameObject.AddComponent<AudioSource>();sfx.spatialBlend=0;
             reduceMotion=PlayerPrefs.GetInt("wolfsun.reduceMotion",0)!=0;
             fastEnemy=PlayerPrefs.GetInt("wolfsun.fastEnemy",0)!=0;
+            enemySpeed=PlayerPrefs.GetFloat("wolfsun.enemySpeed",fastEnemy?1.8f:1f);
             turnTimerOn=PlayerPrefs.GetInt("wolfsun.turnTimer",1)!=0;
             confirmPlays=PlayerPrefs.GetInt("wolfsun.confirmPlays",0)!=0;
             shakeOn=PlayerPrefs.GetInt("wolfsun.shake",1)!=0;
@@ -203,7 +204,7 @@ namespace Wolfsun
             PollOnline();
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
-            if (keyboard != null) BattleKeys(keyboard);
+            if (keyboard != null) { BattleKeys(keyboard); FeedbackKeys(keyboard); }
             if (presenting && page == Page.Battle && match != null && !ai)
             {
                 var pointer = Mouse.current;
