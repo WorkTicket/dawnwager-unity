@@ -40,10 +40,28 @@ namespace Wolfsun
             }
             Go(Page.Battle);
             DealOpeningHand();
+            StartCoroutine(PreloadVfx());
+        }
+
+        /// <summary>Loads both decks' effect atlases one per frame during the opening, so no spell hitches on its impact frame.</summary>
+        private IEnumerator PreloadVfx()
+        {
+            if(match==null)yield break;
+            var seen=new System.Collections.Generic.HashSet<string>();
+            foreach(var player in match.Players)
+                foreach(var id in player.Hand.Concat(player.Pile))
+                {
+                    if(!seen.Add(id))continue;
+                    var entry=VfxFor(id);
+                    if(entry==null)continue;
+                    if(!string.IsNullOrEmpty(entry.primary)){LoadVfxAtlas(entry.primary);yield return null;}
+                    if(!string.IsNullOrEmpty(entry.secondary)){LoadVfxAtlas(entry.secondary);yield return null;}
+                }
         }
 
         private void ResetMatchState()
         {
+            lastHandCount=0;
             ai=false;showRules=false;rewardCards=Array.Empty<string>();newCards=0;presented=false;listened=0;
             mulligan.Clear();choosing=false;presenting=false;selected=ActionKind.Pass;cursor=-1;inspected=null;status="";
             pendingRelicChoices=Array.Empty<string>();pendingRelicEncounter="";
