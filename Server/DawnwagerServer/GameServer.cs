@@ -57,6 +57,10 @@ namespace DawnwagerServer
         }
 
         private readonly Matchmaker matchmaker = new Matchmaker();
+        public int MaxConnectionsPerIp = 12;
+        private static readonly TimeSpan IdleTimeout = TimeSpan.FromMinutes(5);
+        public int MaxMessagesPerSecond = 40;
+        private readonly ConcurrentDictionary<string, int> perIp = new ConcurrentDictionary<string, int>();
         private readonly ConcurrentDictionary<string, Session> queued = new ConcurrentDictionary<string, Session>();
         private readonly List<Room> rooms = new List<Room>();
         private readonly object roomsGate = new object();
@@ -92,7 +96,11 @@ namespace DawnwagerServer
                 try { tcp = await listener.AcceptTcpClientAsync(); }
                 catch (Exception) { return; }
                 tcp.NoDelay = true;
-                _ = Task.Run(() => Serve(tcp, token));
+                // Cap simultaneous connections per address so one machine cannot exhaust the server.
+                string ip = (tcp.Client.RemoteEndPoint as IPEndPoint)?.Address.ToString() ?? "?";
+                int open = perIp.AddOrUpdate(ip, 1, (_, n) => n + 1);
+                if (open > MaxConnectionsPerIp) { perIp.AddOrUpdate(ip, 0, (_, n) => n - 1); try { tcp.Close(); } catch (Exception) { } continue; }
+                _ = Task.Run(async () => { try { await Serve(tcp, token); } finally { perIp.AddOrUpdate(ip, 0, (_, n) => Math.Max(0, n - 1)); } });
             }
         }
 
@@ -105,10 +113,14 @@ namespace DawnwagerServer
                 s.Out = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true, NewLine = "\n" };
                 using var reader = new StreamReader(stream, Encoding.UTF8);
                 var buffer = new char[1];
+                long windowStart = Environment.TickCount64; int inWindow = 0;
                 while (!token.IsCancellationRequested)
                 {
                     string line = await ReadLine(reader);
                     if (line == null) break;
+                    long now = Environment.TickCount64;
+                    if (now - windowStart > 1000) { windowStart = now; inWindow = 0; }
+                    if (++inWindow > MaxMessagesPerSecond) { await Send(s, Error("too many messages")); break; }
                     NetMsg msg;
                     try { msg = JsonSerializer.Deserialize<NetMsg>(line, Json); }
                     catch (JsonException) { await Send(s, Error("bad message")); break; }
@@ -116,7 +128,7 @@ namespace DawnwagerServer
                     if (!await Handle(s, msg)) break;
                 }
             }
-            catch (Exception e) when (e is IOException || e is ObjectDisposedException || e is SocketException) { }
+            catch (Exception e) when (e is IOException || e is ObjectDisposedException || e is SocketException || e is OperationCanceledException) { }
             finally { await Drop(s); }
         }
 
@@ -124,9 +136,11 @@ namespace DawnwagerServer
         {
             var sb = new StringBuilder();
             var one = new char[1];
+            // A connection that sends nothing for five minutes is dropped, so idle sockets cannot pile up.
+            using var idle = new CancellationTokenSource(IdleTimeout);
             while (true)
             {
-                int n = await reader.ReadAsync(one, 0, 1);
+                int n = await reader.ReadAsync(one.AsMemory(0, 1), idle.Token);
                 if (n == 0) return sb.Length == 0 ? null : sb.ToString();
                 if (one[0] == '\n') return sb.ToString();
                 sb.Append(one[0]);

@@ -63,6 +63,23 @@ namespace DawnwagerServer
             return 0;
         }
 
+        public static bool Smart;
+
+        /// <summary>Greedy tempo bot: spend the most mana on cards, attack when it can, use powers, march rarely, pass last.</summary>
+        private static double Score(Match m, int seat, Move x)
+        {
+            switch (x.Kind)
+            {
+                case ActionKind.Play:
+                    var card = Catalog.Get(m.Players[seat].Hand[x.Slot]);
+                    return 100 + m.Cost(seat, card) * 6 + (card.Guard ? 4 : 0);
+                case ActionKind.Attack: return 85 + (x.Target != 0 ? 8 : 0);
+                case ActionKind.Power: return 70;
+                case ActionKind.March: return 8;
+                default: return 0;
+            }
+        }
+
         private static string[] BuildDeck(Dictionary<char, List<Card>> by, char faction, Random rng)
         {
             var pool = new List<string>();
@@ -84,8 +101,13 @@ namespace DawnwagerServer
                 int seat = m.Turn;
                 var legal = m.Legal(seat);
                 if (legal.Count == 0) return -1;
-                var nonPass = legal.Where(x => x.Kind != ActionKind.Pass).ToList();
-                var pick = nonPass.Count > 0 && rng.Next(10) < 8 ? nonPass[rng.Next(nonPass.Count)] : legal[rng.Next(legal.Count)];
+                Move pick;
+                if (Smart) pick = legal.OrderByDescending(x => Score(m, seat, x) + rng.NextDouble() * 6).First();
+                else
+                {
+                    var nonPass = legal.Where(x => x.Kind != ActionKind.Pass).ToList();
+                    pick = nonPass.Count > 0 && rng.Next(10) < 8 ? nonPass[rng.Next(nonPass.Count)] : legal[rng.Next(legal.Count)];
+                }
                 if (!m.Apply(seat, pick)) return -1;
             }
             return m.Winner < 0 ? -1 : (m.Winner == 2 ? 2 : m.Winner);

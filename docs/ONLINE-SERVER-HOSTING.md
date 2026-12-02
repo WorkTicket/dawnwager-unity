@@ -32,3 +32,11 @@ Set `OnlineServerDefault` in `Assets/Scripts/Client/Online.cs` to `"your.host:77
 
 ## Limits
 Plain TCP, no TLS or accounts yet: put it behind a firewall rule or add auth before a public launch. The turn clock is 90 s (30 s for the opening). A dropped player concedes.
+
+## Built-in protections and offline checks
+
+- **Connection limits:** 12 simultaneous connections per IP address, 40 messages per second per connection, and a connection that sends nothing for 5 minutes is dropped. These are `MaxConnectionsPerIp`, `MaxMessagesPerSecond` and `IdleTimeout` in `GameServer.cs`. If many players share one address (a school or office network), raise the per-IP limit.
+- **Checks you can run on any machine with .NET 8:**
+  - `dotnet bin/Release/net8.0/DawnwagerServer.dll --selftest 60` plays 60 full games through a real server and fails if any game desyncs.
+  - `--clienttest` checks the game client's connection code against a local server.
+  - `--balance 100` (add `smart` for the tempo bot) simulates 2000 games and prints faction and card win rates. The bots are simple, so use it to spot outliers, not as a final balance verdict.

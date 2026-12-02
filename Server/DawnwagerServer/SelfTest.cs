@@ -23,7 +23,7 @@ namespace DawnwagerServer
 
         public static int Run(int games)
         {
-            var server = new GameServer();
+            var server = new GameServer { MaxConnectionsPerIp = 10000, MaxMessagesPerSecond = 100000 }; // every bot connects from localhost
             server.Start(0);
             int port = server.Port;
             var tasks = Enumerable.Range(0, games * 2).Select(i => Task.Run(() => Bot(port, i))).ToArray();
