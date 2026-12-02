@@ -295,9 +295,9 @@ namespace Wolfsun
             var button = Click(rect, () => { UiSound("click"); click?.Invoke(); }, enabled, image);
             button.transition = Selectable.Transition.None;
             HoverCue(rect, () => enabled, !pulse);
-            var label = Label(rect, text, 0, 0, w, h, Mathf.Clamp(Mathf.RoundToInt(h * .46f), 16, 34), enabled ? new Color32(42, 30, 8, 255) : Quiet, true, TextAnchor.MiddleCenter);
+            var label = Label(rect, text, 0, 0, w, h, Mathf.Clamp(Mathf.RoundToInt(h * .46f), CriticalTextFloor, 34), enabled ? new Color32(42, 30, 8, 255) : Quiet, true, TextAnchor.MiddleCenter, false, true);
             label.resizeTextForBestFit = true;
-            label.resizeTextMinSize = 12;
+            label.resizeTextMinSize = CriticalTextFloor;
             label.resizeTextMaxSize = label.fontSize;
         }
     }

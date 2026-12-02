@@ -425,8 +425,19 @@ namespace Wolfsun
         }
         private RectTransform ColorBox(Transform parent,string name,float x,float y,float w,float h,Color fill,bool hit=false)
         {var box=Box(parent,name,x,y,w,h);Fill(box,fill,hit);return box;}
-        private Text Label(Transform parent,string words,float x,float y,float w,float h,int size,Color color,bool formal=false,TextAnchor anchor=TextAnchor.MiddleLeft)
+        /// <summary>Body copy never draws under 18px. Health, attack, cost and other in-match numbers never draw under 22px.</summary>
+        private const int BodyTextFloor = 18;
+        private const int CriticalTextFloor = 22;
+
+        private Text Label(Transform parent,string words,float x,float y,float w,float h,int size,Color color,bool formal=false,TextAnchor anchor=TextAnchor.MiddleLeft, bool micro=false, bool critical=false)
         {
+            if(!micro)
+            {
+                int floor=critical?CriticalTextFloor:BodyTextFloor;
+                if(size<floor)size=floor;
+                // A line shorter than the face clips descenders. Grow only that box.
+                if(h>0f&&h<size+4f)h=size+4f;
+            }
             var o=Box(parent,words,x,y,w,h);
             var t=o.gameObject.AddComponent<Text>();t.font=formal?titleFont:bodyFont;
             t.text=words;t.fontSize=size;t.color=color;t.alignment=anchor;t.raycastTarget=false;

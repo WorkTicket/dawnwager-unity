@@ -101,9 +101,19 @@ namespace Wolfsun
             ChromePanel(parent, art, x, y, w, h, art, hit);
 
         private Text SafeText(Transform parent, string words, float x, float y, float w, float h, int size, Color color,
-            bool formal = false, TextAnchor anchor = TextAnchor.MiddleLeft, int minSize = 13)
+            bool formal = false, TextAnchor anchor = TextAnchor.MiddleLeft, int minSize = 13, bool critical = false)
         {
-            var text = Label(parent, words, x, y, w, h, size, color, formal, anchor);
+            // minSize under 10 marks a scaled card face or a status glyph. Those boxes cannot hold an 18px face.
+            bool micro = minSize < 10;
+            if (!micro)
+            {
+                int floor = critical ? CriticalTextFloor : BodyTextFloor;
+                if (size < floor) size = floor;
+                if (minSize < floor) minSize = floor;
+                if (minSize > size) minSize = size;
+                if (h > 0f && h < size + 6f) h = size + 6f;
+            }
+            var text = Label(parent, words, x, y, w, h, size, color, formal, anchor, true);
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = Mathf.Min(minSize, size);
             text.resizeTextMaxSize = size;
@@ -114,9 +124,9 @@ namespace Wolfsun
 
         /// <summary>Text with a dark outline so numerals and names stay readable on busy art.</summary>
         private Text OutlinedText(Transform parent, string words, float x, float y, float w, float h, int size, Color color,
-            bool formal = true, TextAnchor anchor = TextAnchor.MiddleCenter, int minSize = 12)
+            bool formal = true, TextAnchor anchor = TextAnchor.MiddleCenter, int minSize = 12, bool critical = false)
         {
-            var text = SafeText(parent, words, x, y, w, h, size, color, formal, anchor, minSize);
+            var text = SafeText(parent, words, x, y, w, h, size, color, formal, anchor, minSize, critical);
             var outline = text.gameObject.AddComponent<Outline>();
             outline.effectColor = new Color32(8, 6, 4, 230);
             float d = Mathf.Max(1f, size * .06f);
@@ -261,9 +271,11 @@ namespace Wolfsun
             if (click != null)
                 button.onClick.AddListener(() => { UiSound("click"); click(); });
             HoverCue(rect, () => enabled, !pulse);
-            int size = Mathf.Clamp(Mathf.RoundToInt(h * .36f), 15, 30);
+            int size = Mathf.Clamp(Mathf.RoundToInt(h * .36f), BodyTextFloor, 30);
+            bool critical = h >= 64f;
+            if (critical) size = Mathf.Max(size, CriticalTextFloor);
             Color ink = enabled ? (primary ? InkOnGold : new Color32(241, 223, 174, 255)) : Quiet;
-            SafeText(rect, text, 16, 0, w - 32, h, size, ink, true, TextAnchor.MiddleCenter, 13);
+            SafeText(rect, text, 16, 0, w - 32, h, size, ink, true, TextAnchor.MiddleCenter, 13, critical);
             if (pulse && enabled) PulseEndTurn(rect, true);
         }
 
@@ -307,8 +319,8 @@ namespace Wolfsun
             }
             // Label box measured on the source art (512x160): x 108-436, y 53-134.
             float lx = w * (108f / 512f), ly = h * (53f / 160f), lw = w * (328f / 512f), lh = h * (81f / 160f);
-            SafeText(rect, text, lx, ly, lw, lh, Mathf.Clamp(Mathf.RoundToInt(h * .3f), 14, 26),
-                enabled ? Gold : Quiet, true, TextAnchor.MiddleCenter, 11);
+            SafeText(rect, text, lx, ly, lw, lh, Mathf.Clamp(Mathf.RoundToInt(h * .3f), CriticalTextFloor, 26),
+                enabled ? Gold : Quiet, true, TextAnchor.MiddleCenter, 12, true);
         }
 
         /// <summary>A clipped, wheel- and drag-scrollable area. Returns the content rect to add children to.</summary>
