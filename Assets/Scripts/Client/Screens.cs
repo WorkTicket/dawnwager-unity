@@ -79,7 +79,7 @@ namespace Wolfsun
             Label(root, "RAGNARÖK · EARLY ACCESS", 220, 166, 560, 24, 15, Brass, false);
             bool finished = profile.progress >= Campaign.Chapters.Length;
             TableButton("Play", 110, 290, 360, 86, () => Go(Page.Play), true, true);
-            string[] names = { "Collection", "Campaign", "Career", "Options", "Quit" };
+            string[] names = { "Collection", "Campaign", "Career" };
             for (int i = 0; i < names.Length; i++)
             {
                 float y = 408 + i * 76;
@@ -87,8 +87,7 @@ namespace Wolfsun
                 Action act = n == "Collection" ? (Action)(() => Go(Page.Collection))
                     : n == "Campaign" ? () => { chapter = Campaign.ChapterAtProgress(profile.progress); Go(Page.Story); }
                     : n == "Career" ? () => Go(Page.Career)
-                    : n == "Options" ? () => { settings = true; UiSound("open"); Render(); }
-                    : (Action)(() => Application.Quit());
+                    : (Action)(() => { });
                 TextLink(n, 120, y, 300, 56, 36, new Color32(232, 219, 182, 255), act);
                 Gradient(root, "Rule", 120, y + 58, 300, 2, new Color(GoldEdge.r, GoldEdge.g, GoldEdge.b, .6f), new Color(GoldEdge.r, GoldEdge.g, GoldEdge.b, 0f), false);
                 if (n == "Campaign")
@@ -97,11 +96,7 @@ namespace Wolfsun
                     Label(root, finished ? "Cleared" : "Ch. " + (Campaign.ChapterAtProgress(profile.progress) + 1), 330, y + 14, 110, 30, 16, InkOnGold, true, TextAnchor.MiddleCenter);
                 }
             }
-            bool learn = !profile.tutorialDone;
-            TextLink(learn ? "Learn to Play" : "Practice Basics", 120, 810, 240, 36, 20, learn ? Gold : Muted, () => StartTutorial(), false);
-            TextLink("How It Works", 370, 810, 200, 36, 20, Muted, () => OpenRules(), false);
-            TextLink(IsFounder ? "Founder ✦" : "Founders Edition", 580, 810, 240, 36, 20, Gold, () => { showFounders = true; UiSound("open"); Render(); }, false);
-            TextLink("About", 840, 810, 120, 36, 20, Muted, () => { showAbout = true; UiSound("open"); Render(); }, false);
+            HomeFooter();
 
             // player plate and wallet (top right)
             var hero = Hero.Info(profile.hero);
@@ -128,9 +123,46 @@ namespace Wolfsun
                 Label(root, quest.progress + "/" + quest.target, 1722, y + 28, 60, 26, 16, Muted, false, TextAnchor.MiddleLeft);
                 Label(root, "+" + quest.rewardEmbers, 1766, y + 2, 90, 26, 20, Gold, true, TextAnchor.MiddleRight);
             }
-            Label(root, profile.wins + " wins · " + profile.losses + " losses", 1380, 960, 490, 30, 18, Muted, false, TextAnchor.MiddleRight);
-            Label(root, "v" + Application.version + " early access · build " + BuildStamp, 40, 1040, 420, 24, 14, Quiet);
-            if (!string.IsNullOrEmpty(status)) Label(root, status, 120, 1000, 900, 40, 20, Gold, false, TextAnchor.MiddleLeft);
+            Label(root, profile.wins + " wins · " + profile.losses + " losses", 1380, 948, 490, 30, 18, Muted, false, TextAnchor.MiddleRight);
+            if (!string.IsNullOrEmpty(status)) Label(root, status, 120, 930, 900, 40, 20, Gold, false, TextAnchor.MiddleLeft);
+        }
+
+        private bool quitArmed;
+
+        /// <summary>Closes the game (stops Play Mode in the Editor) after saving.</summary>
+        private void QuitGame()
+        {
+            PlayerPrefs.Save();
+            Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>Two-step quit: the first press arms it, the second leaves, so a stray click cannot close the game.</summary>
+        private void QuitPressed()
+        {
+            if (!quitArmed) { quitArmed = true; UiSound("deny"); Render(); return; }
+            QuitGame();
+        }
+
+        /// <summary>Bottom bar of the home screen: help and info on the left, Options and Quit on the right.</summary>
+        private void HomeFooter()
+        {
+            Gradient(root, "Footer shade", 0, 972, 1920, 108, new Color(.016f, .024f, .04f, 0f), new Color(.016f, .024f, .04f, .94f), true);
+            ColorBox(root, "Footer rule", 0, 1002, 1920, 1, new Color(GoldEdge.r, GoldEdge.g, GoldEdge.b, .45f));
+            bool learn = !profile.tutorialDone;
+            const float y = 1016, h = 48;
+            float x = 110;
+            TableButton(learn ? "Learn to Play" : "Practice Basics", x, y, 210, h, () => StartTutorial(), true, learn); x += 222;
+            TableButton("How It Works", x, y, 190, h, () => OpenRules()); x += 202;
+            TableButton(IsFounder ? "Founder ✦" : "Founders Edition", x, y, 220, h, () => { showFounders = true; UiSound("open"); Render(); }); x += 232;
+            TableButton("About", x, y, 130, h, () => { showAbout = true; UiSound("open"); Render(); });
+            SafeText(root, "v" + Application.version + " · early access · build " + BuildStamp, 960, 1024, 420, 30, 14, Quiet, false, TextAnchor.MiddleCenter, 10);
+            TableButton("Options", 1480, y, 150, h, () => { settings = true; UiSound("open"); Render(); });
+            TableButton(quitArmed ? "Click to quit" : "Quit", 1644, y, 176, h, QuitPressed, true, quitArmed);
         }
 
         // ---------------------------------------------------------------- settings
@@ -172,7 +204,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-10";
+        private const string BuildStamp = "ea-11";
 
         private bool concedeArmed, refundArmed;
 
@@ -198,10 +230,10 @@ namespace Wolfsun
                 TableButton(levels[i], 700 + i * 188, 660, 176, 46, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
             }
             SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 712, 520, 24, 15, Quiet, false, TextAnchor.UpperLeft, 12);
-            TableButton("How It Works", 700, 758, 520, 46, () => { settings = false; OpenRules(); });
+            TableButton("How It Works", 700, 748, 520, 44, () => { settings = false; OpenRules(); });
             bool inMatch = page == Page.Battle && match != null && match.Winner < 0;
             if (inMatch)
-                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 700, 814, 520, 46, () =>
+                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 700, 800, 520, 44, () =>
                 {
                     if (!concedeArmed) { concedeArmed = true; UiSound("deny"); Render(); return; }
                     concedeArmed = false;
@@ -211,9 +243,10 @@ namespace Wolfsun
                     Render();
                 });
             else if (page != Page.Home)
-                TableButton("Main Menu", 700, 814, 520, 46, () => Go(Page.Home));
-            TableButton(page == Page.Battle ? "Resume" : "Close", 700, 876, 520, 58, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 946, 520, 26, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
+                TableButton("Main Menu", 700, 800, 520, 44, () => Go(Page.Home));
+            TableButton(quitArmed ? "Click again to quit" : "Quit Game", 700, 852, 520, 44, QuitPressed, true, quitArmed);
+            TableButton(page == Page.Battle ? "Resume" : "Close", 700, 908, 520, 58, () => { settings = false; concedeArmed = false; quitArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 970, 520, 20, 12, Quiet, false, TextAnchor.MiddleCenter, 10);
         }
 
         private void SettingsHeading(string text, float y)

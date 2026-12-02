@@ -202,7 +202,7 @@ namespace Wolfsun
             if(showAbout){showAbout=false;Render();return;}
             if(showFounders){showFounders=false;Render();return;}
             if(showRules){showRules=false;Render();return;}
-            if(settings){settings=false;concedeArmed=false;PlayerPrefs.Save();Render();return;}
+            if(settings){settings=false;concedeArmed=false;quitArmed=false;PlayerPrefs.Save();Render();return;}
             if(inspected!=null||choosing){inspected=null;choosing=false;selected=ActionKind.Pass;Render();return;}
             if(page==Page.Home||page==Page.Battle){settings=true;Render();}
             else Go(Page.Home);
@@ -214,7 +214,7 @@ namespace Wolfsun
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
             var previousPage=page;
-            ai=false;presenting=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;showAbout=false;page=destination;inspected=null;settings=false;status="";
+            ai=false;presenting=false;quitArmed=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;showAbout=false;page=destination;inspected=null;settings=false;status="";
             if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;}
             if(destination!=Page.Battle)ResetPhaseAnnouncements();
             Render();
