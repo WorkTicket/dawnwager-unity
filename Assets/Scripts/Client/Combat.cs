@@ -123,6 +123,11 @@ namespace Wolfsun
             if (!layer || reduceMotion) yield break;
             const int w = 270, h = 383;
             Vector2 mid = new Vector2(960f, -500f);
+            // Soft halo sits behind the card (never over its art) and breathes while the card is held.
+            var halo = Pic(layer, Foundry + "CardPlayableGlow", 0, 0, w * 1.6f, h * 1.4f, new Color(accent.r, accent.g, accent.b, 0f));
+            halo.raycastTarget = false;
+            if (halo.texture == null) { Destroy(halo.gameObject); halo = null; }
+            else Centered(halo.rectTransform, mid);
             var ghost = PaperCard(card, 0, 0, w, h, card.Cost, false, layer, false);
             var group = ghost.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
@@ -139,13 +144,25 @@ namespace Wolfsun
                 ghost.localScale = Vector3.one * Mathf.Lerp(.55f, 1f, k);
                 ghost.localRotation = Quaternion.Euler(0, 0, (1f - k) * (side == 0 ? -8f : 8f));
                 group.alpha = Mathf.Clamp01(t / (fly * .5f));
+                if (halo) halo.color = new Color(accent.r, accent.g, accent.b, .55f * k);
                 yield return null;
             }
             if (ghost) { ghost.anchoredPosition = mid; ghost.localRotation = Quaternion.identity; group.alpha = 1f; }
             StartCoroutine(RingFx(layer, mid, 150f, 330f, accent, .5f, 0f));
+            // Landing: embers lift off the card's side edges and drift outward, never across the art.
+            var embers = new List<Spark>();
+            StartCoroutine(RunSparks(embers, 1.1f));
+            for (int i = 0; i < 14; i++)
+            {
+                float sign = i % 2 == 0 ? 1f : -1f;
+                Emit(embers, layer, mid + new Vector2(sign * (w * .5f + 6f), Random.Range(-h * .4f, h * .4f)), new Vector2(sign * Random.Range(40f, 130f), Random.Range(40f, 150f)),
+                    Random.Range(.7f, 1.1f), Random.Range(10f, 18f), 2f, Color.Lerp(accent, Color.white, .5f), new Color(accent.r, accent.g, accent.b, 0f));
+            }
             for (float t = 0; t < hold && ghost; t += Time.unscaledDeltaTime)
             {
-                ghost.localScale = Vector3.one * (1f + .025f * Mathf.Sin(t / hold * Mathf.PI));
+                float k = t / hold;
+                ghost.localScale = Vector3.one * (1f + .025f * Mathf.Sin(k * Mathf.PI));
+                if (halo) halo.color = new Color(accent.r, accent.g, accent.b, .45f + .15f * Mathf.Sin(k * Mathf.PI * 2f));
                 yield return null;
             }
             for (float t = 0; t < leave && ghost; t += Time.unscaledDeltaTime)
@@ -153,8 +170,10 @@ namespace Wolfsun
                 float k = EaseIn(t / leave);
                 ghost.localScale = Vector3.one * (1f + .12f * k);
                 group.alpha = 1f - k;
+                if (halo) halo.color = new Color(accent.r, accent.g, accent.b, .5f * (1f - k));
                 yield return null;
             }
+            if (halo) Destroy(halo.gameObject);
             if (ghost) Destroy(ghost.gameObject);
         }
 
