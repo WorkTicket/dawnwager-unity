@@ -128,10 +128,19 @@ namespace Wolfsun
                 ShowPhaseBanner(layer, "Round " + match.Round, sub, Brass, .9f);
                 UiSound("round-start");
             }
-            else if (match.Turn != oldTurn && match.Winner < 0 && move != null && move.Kind != ActionKind.Pass)
-            {
-                // Quiet: turn changes are shown on the End Turn plate instead.
-            }
+            else if (match.Turn != oldTurn && match.Winner < 0 && !match.Opening)
+                StartCoroutine(TurnBanner(layer, match.Turn == 0));
+        }
+
+        /// <summary>Announces whose turn it is once the move that ended the last one has finished playing.</summary>
+        private IEnumerator TurnBanner(RectTransform layer, bool mine)
+        {
+            for (float t = 0; t < 4f && presenting; t += Time.unscaledDeltaTime) yield return null;
+            yield return null;
+            if (!layer || page != Page.Battle || match == null || match.Winner >= 0 || match.Turn != (mine ? 0 : 1)) yield break;
+            UiSound(mine ? "your-turn" : "enemy-turn");
+            if (reduceMotion) yield break;
+            ShowPhaseBanner(layer, mine ? "Your turn" : "Enemy turn", mine ? "Play cards, attack, then End Turn" : "", mine ? Gold : EnemyCopper, mine ? .45f : .35f);
         }
 
         private void ResetPhaseAnnouncements()

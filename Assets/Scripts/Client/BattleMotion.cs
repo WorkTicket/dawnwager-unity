@@ -71,6 +71,8 @@ namespace Wolfsun
                 else if (move.Kind == ActionKind.Pass) line = "The enemy passes";
                 if (line != null) Callout(line, EnemyCopper);
             }
+            // Sounds belong to the beat that owns them: card foley as it lands, blows at impact, not at resolve time.
+            cueDelay = reduceMotion ? 0f : played != null ? (played.Kind == Kind.Order ? ShowcaseTime + .12f : .3f) : strike ? .32f : 0f;
             MixLog();
             choosing = false; selected = ActionKind.Pass; cursor = -1;
             if (played != null) RecordPlay(side, played);
@@ -147,6 +149,13 @@ namespace Wolfsun
             else if (impactCard != null && played == null) StartCoroutine(CardImpact(layer, impactCard, impactAt, strike));
             if (feedbackDelay > 0f) StartCoroutine(DelayedFeedback(layer, snap, feedbackDelay));
             else PlayFeedback(layer, snap);
+            // Hold input, the turn clock and the enemy until this move's beats have played; click or Space skips ahead.
+            if (!reduceMotion && match.Winner < 0)
+            {
+                float beat = played != null ? (played.Kind == Kind.Order ? ShowcaseTime + .65f : ShowcaseTime + .4f)
+                    : strike ? .9f : move.Kind == ActionKind.March ? .3f : 0f;
+                if (beat > 0f) BeginPresenting(beat);
+            }
             return true;
         }
 
@@ -194,10 +203,31 @@ namespace Wolfsun
             return new Vector2(c.x, -c.y);
         }
 
-        private IEnumerator FinishMotion(RectTransform layer, float delay)
+        private int presentSerial;
+
+        private void BeginPresenting(float seconds)
         {
+            presenting = true;
+            StartCoroutine(FinishMotion(++presentSerial, seconds));
+        }
+
+        private IEnumerator FinishMotion(int serial, float delay)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            if (serial != presentSerial || !presenting) yield break;
             presenting = false;
-            yield break;
+            if (page == Page.Battle && match != null && !pendingRender) Render();
+        }
+
+        private bool pendingRender;
+
+        /// <summary>Click or Space ends the current presentation hold early so input returns at once.</summary>
+        private void SkipPresentation()
+        {
+            if (!presenting) return;
+            presentSerial++;
+            presenting = false;
+            if (page == Page.Battle && match != null) Render();
         }
 
         // ---------------------------------------------------------------- combat feedback
