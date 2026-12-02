@@ -260,7 +260,7 @@ namespace Wolfsun
         private void DrawChargeRow()
         {
             var pilot = match.Players[0];
-            int cap = Mathf.Max(1, Mathf.Min(10, match.Round));
+            int cap = Mathf.Max(1, match.Capacity);
             float size = Mathf.Min(34f, (210f - 6f * (cap - 1)) / cap);
             for (int i = 0; i < cap; i++)
                 Pic(root, Foundry + (i < pilot.Charge ? "ChargePipOn" : "ChargePipOff"), 1700 + i * (size + 6), 764, size, size);

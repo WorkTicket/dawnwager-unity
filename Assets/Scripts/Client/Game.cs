@@ -104,6 +104,7 @@ namespace Wolfsun
             fastEnemy=PlayerPrefs.GetInt("wolfsun.fastEnemy",0)!=0;
             turnTimerOn=PlayerPrefs.GetInt("wolfsun.turnTimer",1)!=0;
             confirmPlays=PlayerPrefs.GetInt("wolfsun.confirmPlays",0)!=0;
+            shakeOn=PlayerPrefs.GetInt("wolfsun.shake",1)!=0;
             score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
             sfx.volume=PlayerPrefs.GetFloat("wolfsun.effects",.8f);
             profile=LoadProfileSafely();
@@ -215,7 +216,7 @@ namespace Wolfsun
 
         private void Go(Page destination)
         {
-            if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ClearEffects();shaking=false;shakeEnergy=0f;if(stage)stage.anchoredPosition=Vector2.zero;}
+            if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
             var previousPage=page;
@@ -262,10 +263,71 @@ namespace Wolfsun
             var path=cue.Length==3&&char.IsDigit(cue[1])?"Cards/"+cue:cue;
             var clip=Clip(path);if(clip)sfx.PlayOneShot(clip,path.StartsWith("Cards/")?.8f:.65f);
         }
+        private AudioSource[] sfxPool;
+        private int sfxPoolNext;
+        private int hitVariant;
+
+        /// <summary>One-shot with a little pitch and volume variation from a small pool, so repeated impacts never sound identical.</summary>
+        private void SoundVaried(string cue, float pitchJitter = .06f, float pitchBias = 0f)
+        {
+            if(string.IsNullOrEmpty(cue)||sfx==null)return;
+            if(cue=="unit-hit"){string[] hits={"unit-hit","unit-hit-2","unit-hit-3"};cue=hits[hitVariant++%hits.Length];}
+            var path=cue.Length==3&&char.IsDigit(cue[1])?"Cards/"+cue:cue;
+            var clip=Clip(path);if(!clip)return;
+            if(sfxPool==null)
+            {
+                sfxPool=new AudioSource[8];
+                for(int i=0;i<sfxPool.Length;i++){sfxPool[i]=gameObject.AddComponent<AudioSource>();sfxPool[i].spatialBlend=0;sfxPool[i].playOnAwake=false;}
+            }
+            var source=sfxPool[sfxPoolNext++%sfxPool.Length];
+            source.pitch=1f+pitchBias+Random.Range(-pitchJitter,pitchJitter);
+            source.volume=sfx.volume*(path.StartsWith("Cards/")?.8f:.65f)*Random.Range(.88f,1f);
+            source.PlayOneShot(clip);
+        }
+
+        private AudioSource score2;
+        private Coroutine musicFade;
+
+        /// <summary>Switches the score with a 1.5 s equal-power crossfade instead of cutting.</summary>
         private void Music(string cue)
         {
             if(musicName==cue)return;
-            musicName=cue;score.clip=Clip(cue);if(score.clip)score.Play();
+            musicName=cue;
+            var clip=Clip(cue);
+            if(!clip)return;
+            if(!score.isPlaying||reduceMotion){score.clip=clip;score.Play();return;}
+            if(musicFade!=null)StopCoroutine(musicFade);
+            musicFade=StartCoroutine(CrossfadeMusic(clip));
+        }
+
+        /// <summary>If a crossfade was cut short by StopAllCoroutines, settle on the incoming track at full volume.</summary>
+        private void FinishMusicFade()
+        {
+            if(musicFade==null||score2==null)return;
+            musicFade=null;
+            var old=score;score=score2;score2=old;
+            old.Stop();old.volume=0f;
+            score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
+        }
+
+        private IEnumerator CrossfadeMusic(AudioClip clip)
+        {
+            if(score2==null){score2=gameObject.AddComponent<AudioSource>();score2.loop=true;score2.spatialBlend=0;}
+            float target=score.volume>0f?score.volume:PlayerPrefs.GetFloat("wolfsun.music",.6f);
+            score2.clip=clip;score2.volume=0f;score2.Play();
+            const float duration=1.5f;
+            var outgoing=score;
+            for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
+            {
+                float k=t/duration;
+                outgoing.volume=target*Mathf.Cos(k*Mathf.PI*.5f);
+                score2.volume=target*Mathf.Sin(k*Mathf.PI*.5f);
+                yield return null;
+            }
+            outgoing.Stop();outgoing.volume=0f;
+            score2.volume=target;
+            score=score2;score2=outgoing;
+            musicFade=null;
         }
         private void Render()
         {

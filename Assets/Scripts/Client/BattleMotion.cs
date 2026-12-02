@@ -323,27 +323,34 @@ namespace Wolfsun
         private bool shaking;
         private float shakeTick;
 
+        /// <summary>
+        /// Trauma-model shake: each hit adds trauma, the offset scales with trauma squared and decays smoothly. Only blows
+        /// worth feeling shake the screen; ordinary landings and small effects pass through silently.
+        /// </summary>
         private IEnumerator Shake(float magnitude)
         {
-            if (reduceMotion || stage == null) yield break;
-            // One shaker at a time, always returning to the true origin. Overlapping shakes used to
-            // capture a displaced "home" and leave the whole screen permanently offset.
-            shakeEnergy = Mathf.Max(shakeEnergy, magnitude);
+            if (reduceMotion || !shakeOn || stage == null || magnitude < 6f) yield break;
+            shakeEnergy = Mathf.Min(1f, shakeEnergy + magnitude / 22f);
             if (shaking && Time.unscaledTime - shakeTick < .25f) yield break; // a stopped coroutine leaves the flag stale
             shaking = true;
             float t = 0f;
-            while (stage != null && shakeEnergy > .25f)
+            while (stage != null && shakeEnergy > .01f)
             {
                 t += Time.unscaledDeltaTime;
                 shakeTick = Time.unscaledTime;
-                stage.anchoredPosition = new Vector2(Mathf.Sin(t * 90f), Mathf.Cos(t * 77f)) * shakeEnergy;
-                shakeEnergy *= Mathf.Pow(.0004f, Time.unscaledDeltaTime);
+                float k = shakeEnergy * shakeEnergy;
+                float nx = Mathf.PerlinNoise(t * 25f, 0f) * 2f - 1f, ny = Mathf.PerlinNoise(0f, t * 25f + 7f) * 2f - 1f, nr = Mathf.PerlinNoise(t * 19f, 11f) * 2f - 1f;
+                stage.anchoredPosition = new Vector2(nx, ny) * 18f * k;
+                stage.localRotation = Quaternion.Euler(0, 0, nr * 1.0f * k);
+                shakeEnergy = Mathf.Max(0f, shakeEnergy - 1.6f * Time.unscaledDeltaTime);
                 yield return null;
             }
             shakeEnergy = 0f;
             shaking = false;
-            if (stage != null) stage.anchoredPosition = Vector2.zero;
+            if (stage != null) { stage.anchoredPosition = Vector2.zero; stage.localRotation = Quaternion.identity; }
         }
+
+        private bool shakeOn = true;
 
         private IEnumerator FloatText(RectTransform layer, string text, Color color, Vector2 at)
         {

@@ -604,7 +604,7 @@ namespace Wolfsun
             if (card.Guard)
             {
                 UiSound("card-play-site");
-                StartCoroutine(Shake(7f));
+                /* unit landings no longer shake the screen */
                 for (int i = 0; i < 10; i++)
                     Emit(list, layer, at + new Vector2(Random.Range(-60f, 60f), -80f), new Vector2((i % 2 == 0 ? 1f : -1f) * Random.Range(120f, 260f), Random.Range(10f, 60f)), 1f, 46f, 140f,
                         new Color(.62f, .55f, .46f, .5f), new Color(.4f, .36f, .3f, 0f));

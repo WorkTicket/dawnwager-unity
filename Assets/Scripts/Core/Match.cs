@@ -73,7 +73,7 @@ namespace Wolfsun
         public int Turn {get;private set;}
         public int Winner {get;private set;}=-1;
         public int Contested => Round<2?-1:Round%2;
-        public int Capacity=>Math.Min(10,Round);
+        public int Capacity=>Math.Min(10,Round+1);
         public bool Opening {get;private set;}=true;
         public bool AwaitingSecondPass => passes == 1 && !Opening && Winner < 0;
         private readonly Queue<Action> pending=new Queue<Action>();
