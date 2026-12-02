@@ -237,7 +237,7 @@ namespace Wolfsun
 
         private IEnumerator OneFx(RectTransform layer, FxKind kind, Vector2 from, Vector2 to, Color main, Color accent, int motif)
         {
-            if (kind != FxKind.Arrow) SoundVaried("fx-" + kind.ToString().ToLowerInvariant(), .05f);
+            SoundVaried("fx-" + kind.ToString().ToLowerInvariant(), .05f);
             switch (kind)
             {
                 case FxKind.Bolt: return BoltFx(layer, to, main, accent, motif);

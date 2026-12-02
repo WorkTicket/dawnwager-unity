@@ -33,7 +33,12 @@ namespace Wolfsun
             lastUiSound = Time.unscaledTime;
             lastUiKind = cue;
             var clip = Clip(cue);
-            if (clip) sfx.PlayOneShot(clip, cue == "ui-hover" ? .35f : .6f);
+            if (clip)
+            {
+                sfx.PlayOneShot(clip, cue == "ui-hover" ? .35f : .6f);
+                // Prophecy and boss stingers are played through this path. Duck with the same cue list SoundVaried uses.
+                if (DuckCues.Contains(cue)) DuckMusic(Mathf.Min(1.8f, clip.length * .8f + .3f), .55f);
+            }
         }
 
         private void PolishButton(RectTransform box, Button button, bool enabled, bool primary, bool pulse)
