@@ -81,21 +81,24 @@ namespace Wolfsun
             string facePath = "CardFaces/" + card.Id;
             bool hasFace = Texture(facePath) != null;
             string foilPath = "Foil/Faces/" + card.Id;
+            RawImage faceView;
             if (hasFace)
-                TopCover(portrait, facePath, 348 * sx, ArtH * sy, Color.white);
+                faceView = TopCover(portrait, facePath, 348 * sx, ArtH * sy, Color.white);
             else if (card.Kind == Kind.Unit)
             {
                 Backdrop(portrait, 0, 0, 348 * sx, ArtH * sy, CardAccent(card));
                 float ua = Mathf.Min(348 * sx, ArtH * sy) * 1.02f;
-                FitSafe(portrait, art, (348 * sx - ua) / 2f, 2 * sy, ua, ua);
+                faceView = FitSafe(portrait, art, (348 * sx - ua) / 2f, 2 * sy, ua, ua);
             }
-            else TopCover(portrait, art, 348 * sx, ArtH * sy, Color.white);
-            if (hasFace && card.Kind == Kind.Unit && Texture(foilPath) != null)
+            else faceView = TopCover(portrait, art, 348 * sx, ArtH * sy, Color.white);
+            // Mythic cards use a sheen computed from the art itself. If that shader is missing, the texture foil stays.
+            bool proceduralFoil = card.Legendary && !reduceMotion && TryApplyProceduralFoil(faceView);
+            if (!proceduralFoil && hasFace && card.Kind == Kind.Unit && Texture(foilPath) != null)
             {
                 var layer = TopCover(portrait, foilPath, 348 * sx, ArtH * sy, new Color(1f, 1f, 1f, .8f));
                 if (!reduceMotion) StartCoroutine(PortraitFoil(layer, card));
             }
-            else if (!hasFace || card.Kind != Kind.Unit)
+            else if (!proceduralFoil && (!hasFace || card.Kind != Kind.Unit))
             {
                 var foil = Pic(portrait, Foundry + "Foil-" + card.Faction, 0, 0, 88 * sx, ArtH * sy, Color.clear);
                 if (foil.texture != null && !reduceMotion) StartCoroutine(FoilSweep(foil, card, 348 * sx, 0));
@@ -130,6 +133,23 @@ namespace Wolfsun
                 Pic(rect, Foundry + "DenyX", w * .25f, h * .3f, w * .5f, w * .5f);
             }
             return rect;
+        }
+
+        private static Material proceduralFoilMaterial;
+
+        /// <summary>Applies the no-extra-texture foil shader to a card face. Returns false when the shader or the art is missing.</summary>
+        private bool TryApplyProceduralFoil(RawImage image)
+        {
+            if (image == null || image.texture == null) return false;
+            if (proceduralFoilMaterial == null)
+            {
+                var shader = Resources.Load<Shader>("Shaders/FoundryFoilUI");
+                if (shader == null) shader = Shader.Find("UI/Foundry Foil");
+                if (shader == null) return false;
+                proceduralFoilMaterial = new Material(shader) { name = "Foundry Foil (runtime)" };
+            }
+            image.material = proceduralFoilMaterial;
+            return true;
         }
 
         /// <summary>Cover-fits a texture into a w x h window, keeping the upper part (faces and focal props) when it must crop.</summary>

@@ -90,7 +90,7 @@ namespace Wolfsun
                 {
                     prophecyResolved = true;
                     StartCoroutine(ProphecyFx(layer, prophecy.Card.Id));
-                    TryStartCardVfx(layer, prophecy.Card.Id, new Vector2(960f, -540f), new Vector2(1020f, 640f), opacity: .48f);
+                    TryStartCardVfx(layer, prophecy.Card.Id, new Vector2(960f, -540f), new Vector2(1920f, 1080f), opacity: .48f, screen: true);
                     StartCoroutine(DelayedBanner(layer, "Prophecy", prophecy.Card.Name, Gold, 1.4f, 0f));
                     StartCoroutine(ResolveArt(layer, prophecy.Card.Id, new Vector2(960, -520), 650));
                 }

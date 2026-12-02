@@ -53,7 +53,7 @@ namespace Wolfsun
         /// Starts a mapped card effect if its source atlas has been imported. Returns false when
         /// the asset is absent so callers can retain the game's existing procedural animation.
         /// </summary>
-        private bool TryStartCardVfx(RectTransform layer, string cardId, Vector2 at, Vector2 size, float opacity = .78f)
+        private bool TryStartCardVfx(RectTransform layer, string cardId, Vector2 at, Vector2 size, float opacity = .78f, bool screen = false)
         {
             if (reduceMotion || !layer) return false;
             var entry = VfxFor(cardId);
@@ -61,12 +61,18 @@ namespace Wolfsun
             var primary = LoadVfxAtlas(entry.primary);
             if (primary == null) return false;
 
-            StartCoroutine(PlayVfxAtlas(layer, primary, at, size, entry.primaryLoop, entry.primaryAdditive, 0f, opacity));
+            // Prophecy sheets are 2048px atlases (256px frames). Drawing them in a 1020×640 window
+            // wastes that resolution. `screen` covers the 1920×1080 table with both layers.
+            Vector2 full = new Vector2(1920f, 1080f);
+            Vector2 primarySize = screen ? full : size;
+            Vector2 secondarySize = screen ? full : size * .66f;
+            Vector2 primaryAt = screen ? new Vector2(960f, -540f) : at;
+            StartCoroutine(PlayVfxAtlas(layer, primary, primaryAt, primarySize, entry.primaryLoop, entry.primaryAdditive, 0f, opacity));
             if (!string.IsNullOrEmpty(entry.secondary))
             {
                 var secondary = LoadVfxAtlas(entry.secondary);
                 if (secondary != null)
-                    StartCoroutine(PlayVfxAtlas(layer, secondary, at, size * .66f, entry.secondaryLoop, entry.secondaryAdditive, .1f, opacity * .77f));
+                    StartCoroutine(PlayVfxAtlas(layer, secondary, primaryAt, secondarySize, entry.secondaryLoop, entry.secondaryAdditive, .1f, opacity * .77f));
             }
             return true;
         }
