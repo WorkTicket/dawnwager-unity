@@ -125,7 +125,7 @@ namespace Wolfsun
                 Label(root, "+" + quest.rewardEmbers, 1766, y + 2, 90, 26, 20, Gold, true, TextAnchor.MiddleRight);
             }
             Label(root, profile.wins + " wins · " + profile.losses + " losses", 1380, 960, 490, 30, 18, Muted, false, TextAnchor.MiddleRight);
-            Label(root, "v" + Application.version + " early access", 40, 1040, 300, 24, 14, Quiet);
+            Label(root, "v" + Application.version + " early access · build " + BuildStamp, 40, 1040, 420, 24, 14, Quiet);
             if (!string.IsNullOrEmpty(status)) Label(root, status, 120, 1000, 900, 40, 20, Gold, false, TextAnchor.MiddleLeft);
         }
 
@@ -166,6 +166,9 @@ namespace Wolfsun
             UiSound("click");
             Render();
         }
+
+        /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
+        private const string BuildStamp = "e03272e+";
 
         private bool concedeArmed, refundArmed;
 
@@ -229,7 +232,7 @@ namespace Wolfsun
             else if (page != Page.Home)
                 TableButton("Main Menu", 740, 846, 440, 46, () => Go(Page.Home));
             TableButton(page == Page.Battle ? "Resume" : "Close", 740, 898, 440, 54, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0", 740, 958, 440, 26, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 740, 958, 440, 26, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
         }
 
         // ---------------------------------------------------------------- inspect
