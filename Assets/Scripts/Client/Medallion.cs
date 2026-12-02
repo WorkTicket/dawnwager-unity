@@ -49,7 +49,7 @@ namespace Wolfsun
             string scene = "Units/" + cardId;
             if (Texture(scene) == null) return false;
             if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); }
-            float x = 12 * sc, y = 54 * sc, w = (TileW - 24) * sc, h = 124 * sc;
+            float x = 10 * sc, y = 44 * sc, w = (TileW - 20) * sc, h = 138 * sc;
 
             // soft drop shadow under the whole medallion
             var shadow = Box(tile, "Medal shadow", x - 4 * sc, y + 8 * sc, w + 8 * sc, h + 4 * sc).gameObject.AddComponent<Image>();
