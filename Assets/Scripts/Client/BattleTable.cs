@@ -128,11 +128,11 @@ namespace Wolfsun
             ColorBox(Table, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, edge);
             ColorBox(Table, "Lane edge l", lx, zoneTop, et, zoneH, edge);
             ColorBox(Table, "Lane edge r", lx + LaneWidth - et, zoneTop, et, zoneH, edge);
-            OutlinedText(Table, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 6, LaneWidth - 260, 34, 24, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 16);
-            OutlinedText(Table, mine.ToString(), lx + 18, zoneTop + 8, 120, 80, 64, mine >= theirs && mine > 0 ? AllySage : White, true, TextAnchor.MiddleCenter, 36);
-            OutlinedText(Table, theirs.ToString(), lx + LaneWidth - 138, zoneTop + 8, 120, 80, 64, theirs >= mine && theirs > 0 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 36);
-            SafeText(Table, "YOU", lx + 18, zoneTop + 66, 120, 24, 18, Muted, true, TextAnchor.MiddleCenter, 14);
-            SafeText(Table, "FOE", lx + LaneWidth - 138, zoneTop + 66, 120, 24, 18, Muted, true, TextAnchor.MiddleCenter, 14);
+            OutlinedText(Table, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 4, LaneWidth - 260, 28, 22, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 18);
+            DrawSealSocket(lx + 30, zoneTop + 2, mine, mine >= theirs && mine > 0 ? AllySage : White);
+            DrawSealSocket(lx + LaneWidth - 82, zoneTop + 2, theirs, theirs >= mine && theirs > 0 ? EnemyCopper : White);
+            SafeText(Table, "YOU", lx + 16, zoneTop + 56, 80, 24, 18, Muted, true, TextAnchor.MiddleCenter, 18);
+            SafeText(Table, "FOE", lx + LaneWidth - 96, zoneTop + 56, 80, 24, 18, Muted, true, TextAnchor.MiddleCenter, 18);
             if (!contested) SafeText(Table, "SEAL POWER", lx + 130, zoneTop + 46, LaneWidth - 260, 24, 16, Quiet, true, TextAnchor.MiddleCenter, 12);
             var site0 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side == Me);
             var site1 = match.Board.FirstOrDefault(p => p.Card.Kind == Kind.Site && p.Lane == lane && p.Side != Me);
@@ -163,24 +163,28 @@ namespace Wolfsun
             }
         }
 
-        private Sprite lanePlateSprite;
+        private void DrawSealSocket(float x, float y, int power, Color color)
+        {
+            const float ring = 52f;
+            var pic = Pic(Table, Foundry + "DropRing", x, y, ring, ring, color);
+            if (pic) pic.raycastTarget = false;
+            var num = OutlinedText(Table, power.ToString(), x, y + 4f, ring, 44f, 32, color, true, TextAnchor.MiddleCenter, 24);
+            num.verticalOverflow = VerticalWrapMode.Overflow;
+            num.horizontalOverflow = HorizontalWrapMode.Overflow;
+        }
 
-        /// <summary>Tiles LanePlate at its own pixel size. Returns false when the art is missing so the flat fill can stand in.</summary>
+        /// <summary>
+        /// Repeats LanePlate at its own pixel size via UVs. A UI Image set to Tiled was not drawing this sprite at runtime.
+        /// </summary>
         private bool TiledLanePlate(Transform parent, string name, float x, float y, float w, float h, Color tint)
         {
-            if (lanePlateSprite == null)
-            {
-                var tex = Texture(Foundry + "LanePlate") as Texture2D;
-                if (tex == null) return false;
-                lanePlateSprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f), 1f, 0, SpriteMeshType.FullRect);
-            }
-            var rect = Box(parent, name, x, y, w, h);
-            var image = rect.gameObject.AddComponent<Image>();
-            image.sprite = lanePlateSprite;
-            image.type = Image.Type.Tiled;
-            image.color = tint;
-            image.raycastTarget = false;
-            image.pixelsPerUnitMultiplier = 1f;
+            var view = Pic(parent, Foundry + "LanePlate", x, y, w, h, tint);
+            if (!view || view.texture == null) return false;
+            var tex = view.texture;
+            tex.wrapMode = TextureWrapMode.Repeat;
+            float tw = Mathf.Max(1f, tex.width), th = Mathf.Max(1f, tex.height);
+            view.uvRect = new Rect(0f, 0f, w / tw, h / th);
+            view.raycastTarget = false;
             return true;
         }
 
