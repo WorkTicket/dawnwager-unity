@@ -21,6 +21,8 @@ namespace Wolfsun
             {
                 case "O01": return new Vector2(1520, 740);
                 case "O02": return new Vector2(690, 540);
+                case "O04": return new Vector2(1400, 610);
+                case "O05": return new Vector2(660, 380);
                 default: return new Vector2(1240, 470);
             }
         }
@@ -159,10 +161,9 @@ namespace Wolfsun
             duel = false;
             tutorialMatch = false;
             activeEncounterId = enc.Id;
-            chapter = Mathf.Clamp(chapter, 0, Campaign.Chapters.Length - 1);
-            var foe = Campaign.Chapters[chapter];
+            var foe = CampaignMeta.OptionalFoe(enc.Id);
             var rules = SnapshotCampaignRules(enc.Id);
-            match = new Match(profile.deck, Campaign.EnemyDeck(chapter), profile.hero, foe.Hero, foe.First, foe.Second,
+            match = new Match(profile.deck, Catalog.Deck(Catalog.ThemedDecks[foe.Deck]), profile.hero, foe.Hero, foe.First, foe.Second,
                 Environment.TickCount, foe.Health, rules);
             Go(Page.Battle);
             DealOpeningHand();

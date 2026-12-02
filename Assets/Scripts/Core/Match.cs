@@ -105,6 +105,7 @@ namespace Wolfsun
             }
             Prophecies[0]=new Prophecy{Card=Catalog.Get(first),Round=3};
             Prophecies[1]=new Prophecy{Card=Catalog.Get(second),Round=5};
+            ApplyEncounterStart();
         }
         private readonly bool[] openingHandChosen=new bool[2];
         public void Keep(IEnumerable<int> replace)
@@ -209,6 +210,7 @@ namespace Wolfsun
             var u=new Piece{Card=card,Side=p,Lane=lane,Key=nextKey++,Hp=card.Health,Max=card.Health,Power=card.Attack,
                 Guard=card.Guard,Born=Round,Spent=!card.Rush};
             Board.Add(u);
+            ForgeShield(u);
             return u;
         }
         private Piece Summon(string id,int p,int lane)

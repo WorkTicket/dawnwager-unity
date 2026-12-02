@@ -59,7 +59,10 @@ namespace Wolfsun
             ("Horn Echo", 20, "P04", "P05", "The Lantern Guard"),
             ("Ash Tide", 22, "P06", "P03", "Winter on Credit"),
             ("Broken Oath", 24, "P02", "P06", "False Colors"),
-            ("Last Ember", 21, "P05", "P01", "The Burial Avalanche")
+            ("Last Ember", 21, "P05", "P01", "The Burial Avalanche"),
+            ("Honor Guard", 22, "P04", "P05", "The Last Honor Guard"),
+            ("Wrong Side of the River", 19, "P01", "P02", "Wrong Side of the River"),
+            ("Oathbreaker’s Debt", 23, "P02", "P03", "The Broken Oath")
         };
         private static readonly string[] Pools={"MN","AN","HN","JN","JMN","LN","AHJMLN"};
         public static string[] Starter => Catalog.Deck("A01 A01 A02 A02 A03 A03 A05 A05 A06 A06 A09 A09 A10 A10 A11 A11 A12 A12 A14 A14 A19 A19 N01 N01 N03 N03 N06 N06 N11 N11");
