@@ -315,7 +315,7 @@ namespace Wolfsun
         {
             if (!tile) yield break;
             Vector2 home = tile.anchoredPosition;
-            var flash = ColorBox(tile, "Hit flash", 0, 0, tile.rect.width, tile.rect.height, new Color(1f, .15f, .1f, .45f));
+            var flash = ColorBox(tile, "Hit flash", 0, 0, tile.rect.width, tile.rect.height, new Color(1f, .93f, .86f, .5f));
             var image = flash.GetComponent<Image>();
             if (image) image.raycastTarget = false;
             const float duration = .3f;
@@ -324,7 +324,7 @@ namespace Wolfsun
                 float k = t / duration;
                 float kick = Mathf.Sin(k * Mathf.PI) * (1f - k);
                 tile.anchoredPosition = home + new Vector2(dir.x, dir.y) * weight * 2.4f * kick + new Vector2(Mathf.Sin(t * 70f), 0f) * weight * .35f * (1f - k);
-                if (image) image.color = new Color(1f, .15f, .1f, .45f * (1f - k));
+                if (image) image.color = new Color(1f, .93f, .86f, .5f * (1f - k) * (1f - k));
                 yield return null;
             }
             if (tile) tile.anchoredPosition = home;
