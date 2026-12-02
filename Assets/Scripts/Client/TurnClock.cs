@@ -13,6 +13,17 @@ namespace Wolfsun
         private Text clockText;
         private Image[] clockEdges;
         private int lastTickSecond = -1;
+        private float nextFuseSpark;
+        private bool fuseRunning;
+        private readonly System.Collections.Generic.List<Spark> fuseSparks = new System.Collections.Generic.List<Spark>();
+
+        private System.Collections.IEnumerator RunFuse()
+        {
+            fuseRunning = true;
+            yield return RunSparks(fuseSparks, 0f);
+            fuseSparks.Clear();
+            fuseRunning = false;
+        }
 
         private Image ClockEdge(float x, float y, float w, float h, bool horizontal, bool reverse)
         {
@@ -51,6 +62,16 @@ namespace Wolfsun
             Color tone = low ? Color.Lerp(new Color(1f, .35f, .3f), Gold, .5f + .5f * Mathf.Sin(Time.unscaledTime * 8f)) : Gold;
             if (clockFillImage) clockFillImage.color = tone;
             clockText.color = low ? tone : White;
+            // The last 20 seconds burn like a fuse: embers spit from the leading end of the bar.
+            if (turnClock <= 20f && !reduceMotion && Time.unscaledTime >= nextFuseSpark)
+            {
+                nextFuseSpark = Time.unscaledTime + .06f;
+                float frac = Mathf.Clamp01(turnClock / TurnSeconds);
+                var layer = CardAnimationLayer();
+                Emit(fuseSparks, layer, new Vector2(40f + TimerBarWidth * frac, -650f), new Vector2(Random.Range(-30f, 30f), Random.Range(30f, 90f)),
+                    Random.Range(.3f, .6f), Random.Range(5f, 9f), 1f, new Color(1f, .75f, .35f, .95f), new Color(1f, .3f, .1f, 0f), -60f);
+                if (!fuseRunning) StartCoroutine(RunFuse());
+            }
             // Final ten seconds: a tick per second with rising pitch, a pulsing red edge and a punching numeral.
             if (turnClock <= 10f && secs != lastTickSecond)
             {

@@ -113,7 +113,8 @@ namespace Wolfsun
                 Mathf.Max(8, Mathf.RoundToInt(23 * sx)), DarkInk, false, TextAnchor.MiddleCenter, 6);
             int medal = Mathf.Max(10, Mathf.RoundToInt(38 * sx));
             if (card.Kind != Kind.Prophecy)
-                Medal(rect, "Cost", Mathf.Max(0, cost).ToString(), 8 * sx, 8 * sy, 72 * sx, medal);
+                Medal(rect, "Cost", Mathf.Max(0, cost).ToString(), 8 * sx, 8 * sy, 72 * sx, medal,
+                    cost < card.Cost ? new Color(.45f, 1f, .5f) : cost > card.Cost ? new Color(1f, .45f, .4f) : (Color?)null); // green when reduced, red when raised
             if (card.Kind == Kind.Unit)
             {
                 int attack = piece != null ? piece.Attack : card.Attack;
