@@ -52,6 +52,8 @@ namespace DawnwagerServer
             public DateTime TurnStarted = DateTime.UtcNow;
             public bool Ended;
             public readonly object Gate = new object();
+            /// <summary>Held from applying a move until it has been relayed, so every client sees moves in one order.</summary>
+            public readonly SemaphoreSlim Order = new SemaphoreSlim(1, 1);
         }
 
         private readonly Matchmaker matchmaker = new Matchmaker();
@@ -142,6 +144,8 @@ namespace DawnwagerServer
             {
                 Session other = null;
                 bool ended;
+                await room.Order.WaitAsync();
+                try {
                 lock (room.Gate)
                 {
                     ended = room.Ended;
@@ -152,6 +156,7 @@ namespace DawnwagerServer
                     await Send(other, new NetMsg { type = "opponentLeft" });
                     await Finish(room);
                 }
+                } finally { room.Order.Release(); }
             }
             try { s.Tcp.Close(); } catch (Exception) { }
         }
@@ -287,6 +292,13 @@ namespace DawnwagerServer
 
         private async Task ResolveOpening(Room room)
         {
+            await room.Order.WaitAsync();
+            try { await ResolveOpeningOrdered(room); }
+            finally { room.Order.Release(); }
+        }
+
+        private async Task ResolveOpeningOrdered(Room room)
+        {
             NetMsg msg;
             lock (room.Gate)
             {
@@ -305,6 +317,13 @@ namespace DawnwagerServer
         {
             var room = s.Room;
             if (room == null) return true;
+            await room.Order.WaitAsync();
+            try { return await PlayMoveOrdered(s, room, m); }
+            finally { room.Order.Release(); }
+        }
+
+        private async Task<bool> PlayMoveOrdered(Session s, Room room, NetMsg m)
+        {
             var move = m.ToMove();
             bool accepted, over;
             int seq;
