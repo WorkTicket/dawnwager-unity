@@ -28,7 +28,7 @@ namespace Wolfsun
             {
                 folder = Path.Combine(Application.persistentDataPath, "feedback", stamp);
                 Directory.CreateDirectory(folder);
-                ScreenCapture.CaptureScreenshot(Path.Combine(folder, "screen.png"));
+                UnityEngine.ScreenCapture.CaptureScreenshot(Path.Combine(folder, "screen.png"));
                 if (!string.IsNullOrEmpty(logPath) && File.Exists(logPath)) File.Copy(logPath, Path.Combine(folder, "dawnwager-log.txt"), true);
                 File.WriteAllText(Path.Combine(folder, "info.txt"),
                     "Dawnwager v" + Application.version + " " + BuildStamp + "\nPage: " + page + "\nUnity " + Application.unityVersion + "\n" +
