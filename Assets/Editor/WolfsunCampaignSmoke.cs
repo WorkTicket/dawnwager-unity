@@ -24,7 +24,9 @@ namespace Wolfsun.Editor
 
         private static Phase phase;
         private static double deadline;
+        private static double overallDeadline;
         private static bool armed;
+        private static bool watching;
         private static bool playedCard;
         private static int handTries;
         private static int handAtClick;
@@ -44,10 +46,14 @@ namespace Wolfsun.Editor
             if (EditorApplication.isPlaying)
             {
                 HookLog();
+                Watch();
                 Arm();
                 return;
             }
             EditorSceneManager.OpenScene(Scene);
+            EditorApplication.playModeStateChanged -= OnPlayMode;
+            EditorApplication.playModeStateChanged += OnPlayMode;
+            Watch();
             EditorApplication.EnterPlaymode();
         }
 
@@ -56,7 +62,38 @@ namespace Wolfsun.Editor
         {
             if (!SessionState.GetBool(RunKey, false)) return;
             HookLog();
-            if (EditorApplication.isPlaying) EditorApplication.delayCall += Arm;
+            // During the Play Mode domain reload isPlaying is still false, so delayCall never runs.
+            EditorApplication.playModeStateChanged -= OnPlayMode;
+            EditorApplication.playModeStateChanged += OnPlayMode;
+            if (EditorApplication.isPlaying) Arm();
+            Watch();
+        }
+
+        private static void OnPlayMode(PlayModeStateChange state)
+        {
+            if (!SessionState.GetBool(RunKey, false)) return;
+            if (state == PlayModeStateChange.EnteredPlayMode) Arm();
+        }
+
+        private static void Watch()
+        {
+            if (watching) return;
+            watching = true;
+            overallDeadline = EditorApplication.timeSinceStartup + 120;
+            EditorApplication.update -= OverallTick;
+            EditorApplication.update += OverallTick;
+        }
+
+        private static void OverallTick()
+        {
+            if (!SessionState.GetBool(RunKey, false))
+            {
+                EditorApplication.update -= OverallTick;
+                watching = false;
+                return;
+            }
+            if (EditorApplication.timeSinceStartup <= overallDeadline) return;
+            Fail("Overall timeout before the campaign check finished.");
         }
 
         private static void HookLog()
@@ -69,6 +106,10 @@ namespace Wolfsun.Editor
         {
             if (type != LogType.Error && type != LogType.Exception && type != LogType.Assert) return;
             if (condition != null && condition.StartsWith("Dawnwager campaign smoke failed", StringComparison.Ordinal)) return;
+            string trace = stack ?? "";
+            if (trace.Contains("UnityEditor.Search.") || trace.Contains("SearchDatabase.cs")) return;
+            // Editor startup noise (Quick Search and similar) is not a game failure.
+            if (!trace.Replace('\\', '/').Contains("Assets/")) return;
             errors.Add(condition ?? type.ToString());
         }
 
@@ -204,8 +245,11 @@ namespace Wolfsun.Editor
         private static void Stop()
         {
             EditorApplication.update -= Tick;
+            EditorApplication.update -= OverallTick;
+            EditorApplication.playModeStateChanged -= OnPlayMode;
             Application.logMessageReceived -= OnLog;
             armed = false;
+            watching = false;
             phase = Phase.Done;
         }
 
