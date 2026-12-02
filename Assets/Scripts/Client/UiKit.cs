@@ -107,16 +107,19 @@ namespace Wolfsun
             bool micro = minSize < 10;
             if (!micro)
             {
-                int floor = critical ? CriticalTextFloor : BodyTextFloor;
+                int floor = TextFloor(parent, critical);
                 if (size < floor) size = floor;
                 if (minSize < floor) minSize = floor;
                 if (minSize > size) minSize = size;
-                if (h > 0f && h < size + 6f) h = size + 6f;
+                if (h > 0f && h < size + 8f) h = size + 8f;
             }
             var text = Label(parent, words, x, y, w, h, size, color, formal, anchor, true);
-            text.resizeTextForBestFit = true;
+            bool oneLine = string.IsNullOrEmpty(words) || words.IndexOf('\n') < 0;
+            // Best fit was shrinking one-line labels under the floor when the box was tight.
+            text.resizeTextForBestFit = micro || !oneLine;
             text.resizeTextMinSize = Mathf.Min(minSize, size);
             text.resizeTextMaxSize = size;
+            if (!text.resizeTextForBestFit) text.fontSize = size;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;

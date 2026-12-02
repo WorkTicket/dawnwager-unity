@@ -112,8 +112,11 @@ namespace Wolfsun
                 Mathf.Max(9, Mathf.RoundToInt(17 * sx)), new Color32(222, 205, 168, 255), false, TextAnchor.MiddleCenter, 7);
             Pic(rect, Foundry + "RulesParchment", 40 * sx, 320 * sy, 336 * sx, 214 * sy);
             // Always the complete rules; the box shrinks the type to fit rather than cutting words.
+            // Full rules (hover preview and inspect) stay at least 18px. The hand face is too small for that, so it keeps best-fit.
+            int rulesFace = Mathf.Max(rules ? BodyTextFloor : 8, Mathf.RoundToInt(23 * sx));
+            int rulesMin = rules ? BodyTextFloor : 6;
             SafeText(rect, RulesText.Describe(card), 54 * sx, 328 * sy, 308 * sx, 176 * sy,
-                Mathf.Max(8, Mathf.RoundToInt(23 * sx)), DarkInk, false, TextAnchor.MiddleCenter, 6);
+                rulesFace, DarkInk, false, TextAnchor.MiddleCenter, rulesMin);
             int medal = Mathf.Max(10, Mathf.RoundToInt(38 * sx));
             if (card.Kind != Kind.Prophecy)
                 Medal(rect, "Cost", Mathf.Max(0, cost).ToString(), 8 * sx, 8 * sy, 72 * sx, medal,
