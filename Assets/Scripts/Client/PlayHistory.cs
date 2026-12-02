@@ -30,7 +30,7 @@ namespace Wolfsun
                 var entry = playHistory[i];
                 Card card;
                 try { card = Catalog.Get(entry.id); } catch (System.InvalidOperationException) { continue; }
-                Color side = entry.side == 0 ? AllySage : EnemyCopper;
+                Color side = entry.side == Me ? AllySage : EnemyCopper;
                 float fade = Mathf.Lerp(1f, .55f, i / (float)HistoryRows);
                 var row = ColorBox(root, "Play " + i, x, y + i * 40, 230, 36, new Color(.05f, .07f, .1f, .72f * fade), true);
                 ColorBox(row, "Side", 0, 0, 5, 36, side);

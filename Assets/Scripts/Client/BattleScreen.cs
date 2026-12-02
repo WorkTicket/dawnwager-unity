@@ -74,7 +74,8 @@ namespace Wolfsun
         private void Command(Move move, Vector2? dragOrigin = null)
         {
             endTurnArmed=false;
-            if(presenting || !ResolveWithMotion(0,move,dragOrigin))return;
+            if(online){if(!presenting)SendOnlineMove(move,dragOrigin);return;}
+            if(presenting || !ResolveWithMotion(Me,move,dragOrigin))return;
             Schedule();
         }
         private float cueDelay;
@@ -155,22 +156,22 @@ namespace Wolfsun
                 if(!presented){presented=true;StartCoroutine(ShowResult());}
                 return;
             }
-            if(match.Turn==1&&!ai)StartCoroutine(Enemy());
+            if(match.Turn==Foe&&!ai&&!online)StartCoroutine(Enemy());
         }
         private IEnumerator Enemy()
         {
             ai=true;
-            while(page==Page.Battle&&match.Turn==1&&match.Winner<0)
+            while(page==Page.Battle&&match.Turn==Foe&&match.Winner<0)
             {
                 yield return new WaitForSecondsRealtime(.64f*Pace);
                 while((settings||showRules||presenting)&&page==Page.Battle)yield return null;
-                var move=match.ChooseAI(1, tutorialMatch ? 0 : Mathf.Clamp(profile.aiDifficulty, 0, 2));
-                bool resolved=move!=null&&ResolveWithMotion(1,move);
+                var move=match.ChooseAI(Foe, tutorialMatch ? 0 : Mathf.Clamp(profile.aiDifficulty, 0, 2));
+                bool resolved=move!=null&&ResolveWithMotion(Foe,move);
                 if(resolved)yield return new WaitForSecondsRealtime((move.Kind==ActionKind.Play?2.3f:move.Kind==ActionKind.Attack?.7f:.45f)*Pace);
                 if(!resolved)
                 {
                     // Never leave the match stuck on the enemy's turn: fall back to passing.
-                    if(match.Turn==1&&match.Winner<0)match.Apply(1,new Move(ActionKind.Pass));
+                    if(match.Turn==Foe&&match.Winner<0)match.Apply(Foe,new Move(ActionKind.Pass));
                     break;
                 }
             }
@@ -192,8 +193,8 @@ namespace Wolfsun
             {
                 // Lethal moment: the fallen hero erupts, the screen shakes, and the verdict is named before the outcome screen.
                 var layer=CardAnimationLayer();
-                bool victory=match.Winner==0;
-                int loser=match.Winner==0?1:0;
+                bool victory=match.Winner==Me;
+                int loser=Foe;
                 Color tone=victory?Gold:EnemyCopper;
                 if(heroBadges[loser])
                 {
@@ -209,8 +210,8 @@ namespace Wolfsun
                 if(page!=Page.Battle)yield break;
             }
             var before=new System.Collections.Generic.HashSet<string>(owned);
-            int sealsNow=match.Players[0].Seals;
-            bool won=match.Winner==0;
+            int sealsNow=match.Players[Me].Seals;
+            bool won=match.Winner==Me;
             if(won)
             {
                 result="Victory";

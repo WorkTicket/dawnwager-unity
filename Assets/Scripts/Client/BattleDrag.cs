@@ -36,11 +36,11 @@ namespace Wolfsun
         private void DenyCard(RectTransform card, int slot)
         {
             UiSound("deny");
-            var hand = match.Players[0].Hand;
+            var hand = match.Players[Me].Hand;
             if (slot < hand.Count)
             {
                 var def = Catalog.Get(hand[slot]);
-                int cost = match.Cost(0, def), have = match.Players[0].Charge;
+                int cost = match.Cost(Me, def), have = match.Players[Me].Charge;
                 Callout(cost > have ? "Needs " + cost + " Charge (you have " + have + ")" : "No legal target for " + def.Name, EnemyCopper);
             }
             if (!reduceMotion && card) StartCoroutine(ShakeCard(card));
@@ -62,7 +62,7 @@ namespace Wolfsun
         private void BeginHandDrag(RectTransform source, int slot, PointerEventData e)
         {
             if (!canAct || presenting || dragLayer != null) return;
-            var options = match.Legal(0).Where(m => m.Kind == ActionKind.Play && m.Slot == slot).ToArray();
+            var options = match.Legal(Me).Where(m => m.Kind == ActionKind.Play && m.Slot == slot).ToArray();
             if (options.Length == 0) { DenyCard(source, slot); return; }
             ClearCardPreview();
             dragPointer = e.pointerId;
@@ -90,8 +90,8 @@ namespace Wolfsun
                     dropMove = move;
                 }
             }
-            var card = Catalog.Get(match.Players[0].Hand[slot]);
-            carriedCard = PaperCard(card, 0, 0, 190, 270, match.Cost(0, card), true, dragLayer, false);
+            var card = Catalog.Get(match.Players[Me].Hand[slot]);
+            carriedCard = PaperCard(card, 0, 0, 190, 270, match.Cost(Me, card), true, dragLayer, false);
             carriedCard.pivot = new Vector2(.5f, .5f);
             var at = PointerInRoot(root, e);
             carriedCard.anchoredPosition = new Vector2(at.x, -at.y);
@@ -214,7 +214,7 @@ namespace Wolfsun
         private void BeginUnitDrag(RectTransform tile, Piece unit, PointerEventData e)
         {
             if (!canAct || presenting || dragLayer != null) return;
-            var options = match.Legal(0).Where(m => (m.Kind == ActionKind.Attack || m.Kind == ActionKind.March) && m.Slot == unit.Key).ToArray();
+            var options = match.Legal(Me).Where(m => (m.Kind == ActionKind.Attack || m.Kind == ActionKind.March) && m.Slot == unit.Key).ToArray();
             if (options.Length == 0) { UiSound("deny"); return; }
             ClearCardPreview();
             dragPointer = e.pointerId;
@@ -230,9 +230,9 @@ namespace Wolfsun
                     TargetBrackets(box, victim.rect.width, victim.rect.height);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
                 }
-                else if (move.Kind == ActionKind.Attack && move.Target == 0 && heroBadges[1])
+                else if (move.Kind == ActionKind.Attack && move.Target == 0 && heroBadges[Foe])
                 {
-                    var c = RootCenter(heroBadges[1]);
+                    var c = RootCenter(heroBadges[Foe]);
                     var box = ColorBox(dragLayer, "Bastion", c.x - 100, c.y - 120, 200, 200, new Color(1, .45f, .35f, 0f));
                     TargetBrackets(box, 200, 200);
                     dragTargets.Add((move, box, box.GetComponent<Image>()));
@@ -245,7 +245,7 @@ namespace Wolfsun
             }
             // Enemies that cannot be attacked (behind a Guard) fade back so legal targets stand out.
             if (options.Any(m => m.Kind == ActionKind.Attack && m.Target != 0))
-                foreach (var foe in match.Units(1))
+                foreach (var foe in match.Units(Foe))
                     if (!options.Any(m => m.Target == foe.Key) && battlePieces.TryGetValue(foe.Key, out var cover) && cover)
                     {
                         var cc = RootCenter(cover);

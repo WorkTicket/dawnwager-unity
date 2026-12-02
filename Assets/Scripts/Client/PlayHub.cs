@@ -155,9 +155,10 @@ namespace Wolfsun
             ring.raycastTarget = false;
             queueRing.pivot = new Vector2(.5f, .5f);
             queueRing.anchoredPosition = new Vector2(960, -428);
-            OutlinedText(root, pendingQueue == QueueMode.Ranked ? "Summoning a ranked rival" : "Summoning a rival", 360, 600, 1200, 60, 44, Gold, true, TextAnchor.MiddleCenter, 24);
+            OutlinedText(root, OnlineSearching ? "Finding an opponent" : pendingQueue == QueueMode.Ranked ? "Summoning a ranked rival" : "Summoning a rival", 360, 600, 1200, 60, 44, Gold, true, TextAnchor.MiddleCenter, 24);
             queueLabel = Label(root, "0:00", 360, 664, 1200, 44, 30, White, false, TextAnchor.MiddleCenter);
-            TableButton("Cancel", 760, 740, 400, 70, () => { CancelQueue(); UiSound("close"); Render(); });
+            if (!string.IsNullOrEmpty(queueNotice)) SafeText(root, queueNotice, 360, 712, 1200, 34, 22, Muted, false, TextAnchor.MiddleCenter, 14);
+            TableButton("Cancel", 760, 760, 400, 70, () => { CancelQueue(); UiSound("close"); Render(); });
         }
 
         private QueueTicket LocalTicket(QueueMode mode)
@@ -182,15 +183,20 @@ namespace Wolfsun
             queueSearching = true;
             queueStarted = Time.unscaledTime;
             queueStatus = "Searching";
-            matchmaker.Enqueue(LocalTicket(mode));
+            queueNotice = "";
             UiSound("queue-tick");
-            StartCoroutine(QueuePump());
+            if (!BeginOnlineQueue(mode))
+            {
+                matchmaker.Enqueue(LocalTicket(mode));
+                StartCoroutine(QueuePump());
+            }
             Render();
         }
 
         private void CancelQueue()
         {
             matchmaker.Cancel(LocalPlayer, pendingQueue);
+            AbortOnlineQueue();
             queueSearching = false;
             queueStatus = "";
         }

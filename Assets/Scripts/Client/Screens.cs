@@ -204,7 +204,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-19";
+        private const string BuildStamp = "ea-20";
 
         private bool concedeArmed, refundArmed;
 
@@ -239,7 +239,8 @@ namespace Wolfsun
                     if (!concedeArmed) { concedeArmed = true; UiSound("deny"); Render(); return; }
                     concedeArmed = false;
                     settings = false;
-                    match.Surrender(0);
+                    if (online) OnlineConcede();
+                    match.Surrender(Me);
                     Schedule();
                     Render();
                 });
@@ -354,11 +355,11 @@ namespace Wolfsun
             {
                 var holder = Box(root, "Hero", 140, 220, 560, 700);
                 Shade(holder, 40, 640, 480, 70, new Color(0, 0, 0, .8f));
-                CutFit(holder, "Heroes/" + match.Players[0].Hero, 560, 660, won ? Color.white : new Color(.6f, .6f, .66f, 1f));
+                CutFit(holder, "Heroes/" + match.Players[Me].Hero, 560, 660, won ? Color.white : new Color(.6f, .6f, .66f, 1f));
             }
             OutlinedText(root, result.ToUpperInvariant(), 900, 70, 920, 150, 120, won ? Gold : result == "Draw" ? White : EnemyCopper, true, TextAnchor.MiddleLeft, 60);
             if (match != null)
-                SafeText(root, "Seals " + match.Players[0].Seals + " – " + match.Players[1].Seals + " · Round " + match.Round, 906, 224, 900, 36, 26, White, false, TextAnchor.MiddleLeft, 16);
+                SafeText(root, "Seals " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals + " · Round " + match.Round, 906, 224, 900, 36, 26, White, false, TextAnchor.MiddleLeft, 16);
             if (match != null)
                 SafeText(root, "You: " + matchPlays[0] + " cards, " + matchAttacks[0] + " attacks   ·   Foe: " + matchPlays[1] + " cards, " + matchAttacks[1] + " attacks",
                     906, 258, 900, 26, 19, Muted, false, TextAnchor.MiddleLeft, 12);
