@@ -207,7 +207,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-49";
+        private const string BuildStamp = "ea-50";
 
         private bool concedeArmed, refundArmed;
 
@@ -418,6 +418,17 @@ namespace Wolfsun
                 }
                 TableButton("Skip relic", 1650, y + 8, 150, 40, () => SkipPendingRelic());
                 y += 224;
+            }
+            // "Next up": always show the nearest goal, so every match ends with a reason to play one more.
+            {
+                LevelOf(profile.xp, out int nl, out int nInto, out int nNeed);
+                string next = (nNeed - nInto) + " XP to Level " + (nl + 1);
+                DailyQuest near = null;
+                foreach (var q in profile.dailies) if (!q.claimed && q.progress < q.target && (near == null || (q.target - q.progress) < (near.target - near.progress))) near = q;
+                if (near != null) next = near.label + " · " + near.progress + "/" + near.target + "   ·   " + next;
+                ChromePanel(root, "Next up", 900, Mathf.Min(y, 880), 920, 56, "Panel");
+                SafeText(root, "NEXT UP   " + next, 924, Mathf.Min(y, 880) + 6, 880, 44, 20, Gold, false, TextAnchor.MiddleLeft, 14);
+                y += 66;
             }
             float by = Mathf.Min(y + 10, 960);
             TableButton("Continue", 900, by, 360, 76, () => LeaveOutcome(), true, true);
