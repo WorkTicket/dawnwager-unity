@@ -76,7 +76,7 @@ namespace Wolfsun
             Gradient(root, "Bottom shade", 0, 800, 1920, 280, new Color(.016f, .024f, .04f, 0f), new Color(.016f, .024f, .04f, .7f), true);
             FitSafe(root, Identity + "Emblem", 110, 86, 92, 92);
             FitSafe(root, Identity + "Wordmark", 216, 108, 560, 52);
-            Label(root, "RAGNARÖK · EARLY ACCESS", 220, 166, 560, 24, 15, Brass, false);
+            Label(root, "RAGNARÖK · EARLY ACCESS", 220, 166, 560, 26, 18, Brass, false);
             bool finished = profile.progress >= Campaign.Chapters.Length;
             TableButton("Play", 110, 290, 360, 86, () => Go(Page.Play), true, true);
             // One consistent column of menu plates: the primary action first, the rest at a calm, equal size.
@@ -92,7 +92,7 @@ namespace Wolfsun
                 if (n == "Campaign")
                 {
                     ColorBox(root, "Chapter tag", 366, y + 16, 90, 30, Gold, false);
-                    Label(root, finished ? "Cleared" : "Ch. " + (Campaign.ChapterAtProgress(profile.progress) + 1), 366, y + 16, 90, 30, 16, InkOnGold, true, TextAnchor.MiddleCenter);
+                    Label(root, finished ? "Cleared" : "Ch. " + (Campaign.ChapterAtProgress(profile.progress) + 1), 366, y + 16, 90, 30, 18, InkOnGold, true, TextAnchor.MiddleCenter);
                 }
             }
             HomeFooter();
@@ -103,10 +103,10 @@ namespace Wolfsun
             Pic(root, Foundry + "Attack", 1516, 30, 40, 40);
             Label(root, profile.embers + " Embers", 1564, 22, 300, 56, 24, Gold, true, TextAnchor.MiddleLeft);
             LevelOf(profile.xp, out int homeLevel, out int homeInto, out int homeNeed);
-            SafeText(root, "Level " + homeLevel + " · " + homeInto + "/" + homeNeed + " XP", 1564, 72, 300, 22, 16, Muted, false, TextAnchor.MiddleLeft, 13);
+            SafeText(root, "Level " + homeLevel + " · " + homeInto + "/" + homeNeed + " XP", 1564, 72, 300, 24, 18, Muted, false, TextAnchor.MiddleLeft, 13);
             CirclePortrait(root, HeroArt(profile.hero), 1418, 18, 64, HeroFrameArt(profile.hero));
             Label(root, hero.Name, 1170, 24, 232, 28, 21, White, true, TextAnchor.MiddleRight);
-            Label(root, Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), 1170, 52, 232, 24, 15, Muted, false, TextAnchor.MiddleRight);
+            Label(root, Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), 1170, 52, 232, 26, 18, Muted, false, TextAnchor.MiddleRight);
 
             // daily quests (bottom right)
             RefreshDailies();
@@ -119,7 +119,7 @@ namespace Wolfsun
                 SafeText(root, quest.label, 1408, y, 330, 28, 20, quest.progress >= quest.target ? AllySage : White, false, TextAnchor.MiddleLeft, 12);
                 ColorBox(root, "bar", 1408, y + 38, 300, 10, new Color(1, 1, 1, .12f));
                 ColorBox(root, "bar fill", 1408, y + 38, 300 * Mathf.Clamp01((float)quest.progress / Mathf.Max(1, quest.target)), 10, quest.claimed ? AllySage : Brass);
-                Label(root, quest.progress + "/" + quest.target, 1722, y + 28, 60, 26, 16, Muted, false, TextAnchor.MiddleLeft);
+                Label(root, quest.progress + "/" + quest.target, 1716, y + 26, 66, 28, 18, Muted, false, TextAnchor.MiddleLeft);
                 Label(root, "+" + quest.rewardEmbers, 1766, y + 2, 90, 26, 20, Gold, true, TextAnchor.MiddleRight);
             }
             Label(root, profile.wins + " wins · " + profile.losses + " losses", 1380, 948, 490, 30, 18, Muted, false, TextAnchor.MiddleRight);
@@ -159,7 +159,7 @@ namespace Wolfsun
             TableButton("How It Works", x, y, 190, h, () => OpenRules()); x += 202;
             TableButton(IsFounder ? "Founder ✦" : "Founders Edition", x, y, 220, h, () => { showFounders = true; UiSound("open"); Render(); }); x += 232;
             TableButton("About", x, y, 130, h, () => { showAbout = true; UiSound("open"); Render(); });
-            SafeText(root, "v" + Application.version + " · early access · build " + BuildStamp, 960, 1024, 420, 30, 14, Quiet, false, TextAnchor.MiddleCenter, 10);
+            SafeText(root, "v" + Application.version + " · early access · build " + BuildStamp, 840, 1024, 600, 30, 18, Quiet, false, TextAnchor.MiddleCenter, 10);
             TableButton("Options", 1480, y, 150, h, () => { settings = true; UiSound("open"); Render(); });
             TableButton(quitArmed ? "Click to quit" : "Quit", 1644, y, 176, h, QuitPressed, true, quitArmed);
         }
@@ -207,7 +207,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-43";
+        private const string BuildStamp = "ea-44";
 
         private bool concedeArmed, refundArmed;
 
