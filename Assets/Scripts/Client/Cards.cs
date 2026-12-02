@@ -14,20 +14,7 @@ namespace Wolfsun
         private static string KindName(Card card) =>
             card.Kind == Kind.Unit ? "Unit" : card.Kind == Kind.Order ? "Order" : card.Kind == Kind.Site ? "Site" : "Prophecy";
 
-        private static string FactionName(char faction)
-        {
-            switch (faction)
-            {
-                case 'A': return "Asgard";
-                case 'M': return "Midgard";
-                case 'J': return "Jötunheim";
-                case 'H': return "Hel";
-                case 'L': return "Loki";
-                case 'N': return "Neutral";
-                case 'X': return "Token";
-                default: return "Prophecy";
-            }
-        }
+        private static string FactionName(char faction) => Faction.NameOf(faction);
 
         private string CardArt(Card card)
         {

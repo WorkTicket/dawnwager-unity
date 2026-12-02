@@ -82,7 +82,7 @@ namespace Wolfsun
         {
             Banner("Collection", owned.Count(id => Catalog.All.Any(c => c.Id == id && c.Faction != 'X' && c.Faction != 'P')) + " cards owned · click a card to add it, click a deck row to remove it");
             // filters
-            string[] labels = { "All", "Asgard", "Midgard", "Jötunheim", "Hel", "Loki", "Neutral" };
+            string[] labels = { "All", Faction.NameOf('A'), Faction.NameOf('M'), Faction.NameOf('J'), Faction.NameOf('H'), Faction.NameOf('L'), "Neutral" };
             for (int i = 0; i < labels.Length; i++)
             {
                 int f = i;
@@ -166,7 +166,7 @@ namespace Wolfsun
                 if (current) Pic(root, Foundry + "UnitTokenGlow", hx - 6, 280, 96, 96, Gold);
             }
             var info = Hero.Info(profile.hero);
-            SafeText(root, info.Name + " · " + info.Power, 1416, 376, 460, 30, 22, Gold, true, TextAnchor.MiddleLeft, 13);
+            SafeText(root, info.Name + " of " + info.FactionName + " · " + info.Power, 1416, 376, 460, 30, 22, Gold, true, TextAnchor.MiddleLeft, 13);
             SafeText(root, DeckProblem(), 1416, 406, 460, 28, 20, DeckLegal ? AllySage : EnemyCopper, false, TextAnchor.MiddleLeft, 12);
             if (!string.IsNullOrEmpty(status)) SafeText(root, status, 1416, 432, 460, 26, 16, Muted, false, TextAnchor.MiddleLeft, 10);
             // mana curve

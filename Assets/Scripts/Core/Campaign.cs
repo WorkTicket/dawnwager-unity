@@ -15,6 +15,8 @@ namespace Wolfsun
             new Hero("J23","Fenrir","Chainbreaker","Snap the Chain","Deal 2 damage to an enemy unit."),
             new Hero("L23","Loki","Oathbreaker","Silver Tongue","Give an enemy unit −2 Attack this round.")
         };
+        public char Faction=>Id[0];
+        public string FactionName=>Wolfsun.Faction.NameOf(Faction);
         public static Hero Info(string id)=>All.First(h=>h.Id==id);
     }
     public sealed class Chapter

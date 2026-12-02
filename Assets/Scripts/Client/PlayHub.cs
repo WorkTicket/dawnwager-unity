@@ -64,7 +64,7 @@ namespace Wolfsun
             ChromePanel(root, "Deck bar", 110, 700, 1700, 190, "Panel");
             var hero = Hero.Info(profile.hero);
             CirclePortrait(root, HeroArt(profile.hero), 130, 716, 150, HeroFrameArt(profile.hero));
-            OutlinedText(root, hero.Name + " · " + hero.Title, 300, 716, 600, 44, 30, Gold, true, TextAnchor.MiddleLeft, 16);
+            OutlinedText(root, hero.Name + " · " + hero.Title + " · " + hero.FactionName, 300, 716, 600, 44, 30, Gold, true, TextAnchor.MiddleLeft, 16);
             bool legal = Campaign.LegalDeck(profile.deck, owned);
             Label(root, legal ? "Deck ready · 30 cards" : "Your deck is not legal", 300, 762, 500, 30, 20, legal ? AllySage : EnemyCopper, false);
             SafeText(root, hero.Power + ": " + hero.Description, 300, 794, 520, 44, 17, Muted, false, TextAnchor.UpperLeft, 12);
@@ -294,7 +294,7 @@ namespace Wolfsun
             Shade(holder, 50, 360, 340, 56, new Color(0, 0, 0, .8f));
             CutFit(holder, "Heroes/" + profile.hero, 440, 400, Color.white);
             OutlinedText(root, hero.Name, 60, 712, 480, 54, 42, Gold, true, TextAnchor.MiddleCenter, 24);
-            Label(root, hero.Title, 60, 766, 480, 28, 20, Muted, false, TextAnchor.MiddleCenter);
+            Label(root, hero.Title + " · " + hero.FactionName, 60, 766, 480, 28, 20, Muted, false, TextAnchor.MiddleCenter);
             FitSafe(root, Foundry + RankMedalPath(profile.ladderAbsolute), 90, 820, 130, 130);
             OutlinedText(root, Ladder.DisplayName(profile.ladderAbsolute, profile.legendPlace), 230, 836, 300, 40, 30, Gold, true, TextAnchor.MiddleLeft, 16);
             Label(root, "Peak: " + Ladder.DisplayName(profile.peakAbsolute), 230, 880, 300, 26, 18, Muted, false);
@@ -322,7 +322,7 @@ namespace Wolfsun
                 CutFit(art, "Heroes/" + id, 230, 190, unlocked ? Color.white : new Color(.25f, .25f, .3f, 1f));
                 Click(art, () => ChooseHero(id), unlocked).transition = Selectable.Transition.None;
                 OutlinedText(root, h.Name, x, 640, 230, 30, 24, profile.hero == id ? Gold : unlocked ? White : Quiet, true, TextAnchor.MiddleCenter, 14);
-                SafeText(root, unlocked ? h.Power : "Beat the matching chapter", x, 668, 230, 24, 16, unlocked ? Muted : Quiet, false, TextAnchor.MiddleCenter, 10);
+                SafeText(root, unlocked ? h.FactionName + " · " + h.Power : "Beat the matching chapter", x, 668, 230, 24, 16, unlocked ? Muted : Quiet, false, TextAnchor.MiddleCenter, 10);
                 if (profile.hero == id) Label(root, "Selected", x, 694, 230, 26, 17, AllySage, true, TextAnchor.MiddleCenter);
                 else if (unlocked) TextLink("Play as", x + 70, 692, 100, 30, 18, Gold, () => ChooseHero(id), false);
             }
