@@ -181,6 +181,8 @@ namespace Wolfsun
             if (!canvas) canvas = layer.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
             canvas.sortingOrder = sortOrder;
+            // A nested canvas must keep scale 1 so it inherits the root CanvasScaler instead of shrinking HUD type.
+            layer.localScale = Vector3.one;
             var ray = layer.GetComponent<GraphicRaycaster>();
             if (raycast) { if (!ray) layer.gameObject.AddComponent<GraphicRaycaster>(); }
             else if (ray) Destroy(ray);

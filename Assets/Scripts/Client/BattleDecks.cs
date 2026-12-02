@@ -28,8 +28,8 @@ namespace Wolfsun
                 Pic(pile, CardBackArt, 0, 0, w, h);
             }
             else ColorBox(pile, "Empty", 0, 0, w, h, new Color(0, 0, 0, .35f));
-            Label(Hud, count + (count == 1 ? " card" : " cards"), x - 48, y + h + 6, 160, 32, 22, Muted, true, TextAnchor.MiddleCenter, false, true);
-            if (pilot.Fatigue > 0) Label(Hud, "Fatigue " + pilot.Fatigue, x - 32, y + h + 28, 140, 26, 18, EnemyCopper, false, TextAnchor.MiddleCenter);
+            Label(Hud, count + (count == 1 ? " card" : " cards"), x - 52, y + h + 8, 160, 34, 26, Muted, false, TextAnchor.MiddleCenter, false, true);
+            if (pilot.Fatigue > 0) Label(Hud, "Fatigue " + pilot.Fatigue, x - 32, y + h + 46, 160, 28, 18, EnemyCopper, false, TextAnchor.MiddleCenter);
         }
 
         private static CanvasGroup HideUntilLanding(RectTransform destination)
