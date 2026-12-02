@@ -412,8 +412,17 @@ namespace Wolfsun
                     flashes.Add(copy);
                 }
             const float duration = .3f;
+            bool stopped = false;
             for (float t = 0; t < duration && tile; t += Time.unscaledDeltaTime)
             {
+                // Heavy blows freeze the victim for a beat at the moment of contact: the classic hit-stop that sells weight.
+                if (!stopped && weight >= 11f && t >= .05f)
+                {
+                    stopped = true;
+                    foreach (var f in flashes) if (f) f.color = new Color(1f, 1f, 1f, .9f);
+                    yield return new WaitForSecondsRealtime(.07f);
+                    if (!tile) break;
+                }
                 float k = t / duration;
                 float kick = Mathf.Sin(k * Mathf.PI) * (1f - k);
                 tile.anchoredPosition = home + new Vector2(dir.x, dir.y) * weight * 2.4f * kick + new Vector2(Mathf.Sin(t * 70f), 0f) * weight * .35f * (1f - k);

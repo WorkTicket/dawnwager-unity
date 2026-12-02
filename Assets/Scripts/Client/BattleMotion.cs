@@ -473,7 +473,11 @@ namespace Wolfsun
             var holder = Box(layer, "Float", at.x - 90, -at.y - 36, 180, 72);
             var group = holder.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
-            OutlinedText(holder, text, 0, 0, 180, 72, 56, color, true, TextAnchor.MiddleCenter, 30);
+            // Bigger swings read bigger: the number grows with the amount (1 -> 44px, 9+ -> 68px).
+            int amount = 0;
+            foreach (char ch in text) if (ch >= '0' && ch <= '9') amount = amount * 10 + (ch - '0');
+            int fontSize = 44 + Mathf.Clamp(amount, 1, 9) * 3;
+            OutlinedText(holder, text, 0, 0, 180, 72, fontSize, color, true, TextAnchor.MiddleCenter, 30);
             float duration = reduceMotion ? .9f : 1.05f;
             for (float t = 0; t < duration && holder; t += Time.unscaledDeltaTime)
             {
