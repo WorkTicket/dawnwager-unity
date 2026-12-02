@@ -59,8 +59,8 @@ namespace Wolfsun
             DrawPiles();
             BoardLane(0, choices);
             BoardLane(1, choices);
-            PlayerBadge(Foe, 112, Hero.Info(match.Players[Foe].Hero).Name, choices);
-            PlayerBadge(Me, 524, Hero.Info(match.Players[Me].Hero).Name, choices);
+            PlayerBadge(Foe, 108, Hero.Info(match.Players[Foe].Hero).Name, choices);
+            PlayerBadge(Me, 420, Hero.Info(match.Players[Me].Hero).Name, choices);
             DrawChargeRow();
             DrawHeroPower();
             DrawLeftHud();
@@ -81,11 +81,11 @@ namespace Wolfsun
             TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
             OutlinedText(Hud, "Round " + Mathf.Max(1, match.Round), 40, 360, 260, 50, 40, Gold, true, TextAnchor.MiddleLeft, 24);
             OutlinedText(Hud, "Seals  " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals, 40, 324, 260, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
-            SafeText(Hud, "First to 6 wins", 40, 292, 260, 30, 18, Quiet, false, TextAnchor.MiddleLeft, 18);
+            SafeText(Hud, "First to 6 wins", 40, 292, 260, 28, 18, Quiet, true, TextAnchor.MiddleLeft, 18);
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
             string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
             var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 414, 280, 108, 18, Muted, false, TextAnchor.UpperLeft, 18);
+                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 414, 300, 96, 18, Muted, true, TextAnchor.UpperLeft, 18);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
@@ -93,10 +93,10 @@ namespace Wolfsun
                 BindPreview(note.rectTransform, id, null);
             }
             if (match.Winner < 0 && !match.Opening)
-                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 528, 260, 36, 24, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 18);
-            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 3)).Select(b => b.Text).ToArray();
+                OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 516, 280, 32, 22, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 18);
+            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 2)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 568 + i * 30, 300, 28, 18, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 18);
+                SafeText(Hud, lines[i], 40, 608 + i * 28, 300, 26, 18, i == lines.Length - 1 ? White : Muted, true, TextAnchor.MiddleLeft, 18);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -297,44 +297,43 @@ namespace Wolfsun
             }
             else if (side != Me) Click(portrait, null).transition = Selectable.Transition.None;
             Medal(badge, "Health", pilot.Hp.ToString(), 106, 112, 100, 48);
-            ChromePanel(badge, "Hero plate", 2, 194, 186, 94, "Panel");
-            // Name is drawn in canvas pixels (below) so the badge's 0.78 scale cannot shrink it under 18px.
-            // Seal track beside the portrait: the same carved plate, tinted for this side, with six sockets on top of it.
+            // Everything below the portrait is in canvas pixels, under the scaled badge, so it cannot cover the face or the seal track.
+            const float badgeScale = .78f;
+            float visLeft = 880f;
+            float visW = 210f * badgeScale;
+            float row = y + 190f * badgeScale + 6f;
+            OutlinedText(Table, name, visLeft, row, visW, 26, 18, White, true, TextAnchor.MiddleCenter, 18);
+            row += 28f;
             var gold = new Color(1f, .86f, .45f, 1f);
             Color sideTint = side == Me ? AllySage : EnemyCopper;
-            var sealPlate = Pic(badge, Foundry + "LanePlate", 8, 226, 194, 44, Color.Lerp(new Color(1f, .96f, .88f, 1f), sideTint, .62f));
+            float plateH = visW * (128f / 560f);
+            var sealPlate = Pic(Table, Foundry + "LanePlate", visLeft, row, visW, plateH, Color.Lerp(new Color(1f, .96f, .88f, 1f), sideTint, .62f));
             if (sealPlate) sealPlate.raycastTarget = false;
             for (int i = 0; i < 6; i++)
             {
                 bool claimed = i < pilot.Seals;
-                float cx = 14f + 13.5f + i * 27f, cy = 246f;
+                float cx = visLeft + 14f + i * ((visW - 28f) / 5f);
+                float cy = row + plateH * .5f;
                 if (claimed)
                 {
-                    var halo = ColorBox(badge, "Seal glow", cx, cy, 25, 25, new Color(gold.r, gold.g, gold.b, .28f));
+                    var halo = ColorBox(Table, "Seal glow", cx - 11f, cy - 11f, 22, 22, new Color(gold.r, gold.g, gold.b, .28f));
                     halo.pivot = new Vector2(.5f, .5f); halo.localRotation = Quaternion.Euler(0, 0, 45);
                 }
-                var rim = ColorBox(badge, "Seal rim", cx, cy, 19, 19, claimed ? gold : new Color(.7f, .62f, .4f, .6f));
+                var rim = ColorBox(Table, "Seal rim", cx - 8f, cy - 8f, 16, 16, claimed ? gold : new Color(.7f, .62f, .4f, .6f));
                 rim.pivot = new Vector2(.5f, .5f); rim.localRotation = Quaternion.Euler(0, 0, 45);
-                var core = ColorBox(badge, "Seal core", cx, cy, claimed ? 13 : 15, claimed ? 13 : 15, claimed ? new Color(1f, .93f, .66f, 1f) : new Color(.02f, .03f, .05f, 1f));
+                var core = ColorBox(Table, "Seal core", cx - 5f, cy - 5f, claimed ? 10 : 12, claimed ? 10 : 12, claimed ? new Color(1f, .93f, .66f, 1f) : new Color(.02f, .03f, .05f, 1f));
                 core.pivot = new Vector2(.5f, .5f); core.localRotation = Quaternion.Euler(0, 0, 45);
-                if (claimed)
-                {
-                    var spark = ColorBox(badge, "Seal spark", cx - 2.5f, cy - 2.5f, 4, 4, new Color(1, 1, 1, .85f));
-                    spark.pivot = new Vector2(.5f, .5f); spark.localRotation = Quaternion.Euler(0, 0, 45);
-                }
             }
-            // Labels sit in canvas pixels, not on the 0.78 badge, so 18/22 is the size on screen.
-            const float badgeScale = .78f;
-            float visLeft = 880f, visW = 210f * badgeScale, visBottom = y + 270f * badgeScale;
-            OutlinedText(Table, name, visLeft, visBottom - 124f, visW, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
-            SafeText(Table, "SEALS  " + pilot.Seals + " / 6", visLeft, visBottom - 94f, visW, 28, 22, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 22, true);
-            const float chipH = 30f;
-            var deckChip = ColorBox(Table, "Deck chip", visLeft, visBottom - 64f, visW, chipH, new Color(.05f, .07f, .1f, .92f));
+            row += plateH + 4f;
+            SafeText(Table, "SEALS  " + pilot.Seals + " / 6", visLeft, row, visW, 24, 18, pilot.Seals >= 5 ? gold : Muted, true, TextAnchor.MiddleCenter, 18);
+            row += 26f;
+            var deckChip = ColorBox(Table, "Deck chip", visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(deckChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(deckChip, "Deck " + pilot.Pile.Count, 4, 0, visW - 8f, chipH, 22, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 22, true);
-            var handChip = ColorBox(Table, "Hand chip", visLeft, visBottom - 32f, visW, chipH, new Color(.05f, .07f, .1f, .92f));
+            SafeText(deckChip, "Deck " + pilot.Pile.Count, 4, 0, visW - 8f, 28, 18, pilot.Pile.Count <= 3 ? EnemyCopper : White, true, TextAnchor.MiddleCenter, 18);
+            row += 30f;
+            var handChip = ColorBox(Table, "Hand chip", visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(handChip, "Rim", 0, 0, visW, 2, new Color(.7f, .62f, .4f, .7f));
-            SafeText(handChip, "Hand " + pilot.Hand.Count, 4, 0, visW - 8f, chipH, 22, White, true, TextAnchor.MiddleCenter, 22, true);
+            SafeText(handChip, "Hand " + pilot.Hand.Count, 4, 0, visW - 8f, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
         }
 
         private void DrawChargeRow()
@@ -678,7 +677,7 @@ namespace Wolfsun
                 }
             }
             else if (!string.IsNullOrEmpty(status) && canAct)
-                SafeText(Hud, status, 40, 534, 270, 56, 17, Muted, false, TextAnchor.UpperLeft, 12);
+                SafeText(Hud, status, 40, 552, 340, 48, 18, Muted, true, TextAnchor.UpperLeft, 18);
             bool idle = canAct && !legal.Any(m => m.Kind != ActionKind.Pass);
             string label = !canAct ? (match.Winner >= 0 ? "Finished" : "Enemy Turn") : match.AwaitingSecondPass ? "End Round" : (idle ? "End Turn" : "Pass");
             if (canAct && endTurnArmed && !idle) label = "Confirm End";

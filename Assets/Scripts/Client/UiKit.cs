@@ -114,12 +114,11 @@ namespace Wolfsun
                 if (h > 0f && h < size + 8f) h = size + 8f;
             }
             var text = Label(parent, words, x, y, w, h, size, color, formal, anchor, true);
-            bool oneLine = string.IsNullOrEmpty(words) || words.IndexOf('\n') < 0;
-            // Best fit was shrinking one-line labels under the floor when the box was tight.
-            text.resizeTextForBestFit = micro || !oneLine;
-            text.resizeTextMinSize = Mathf.Min(minSize, size);
+            // Best fit stays on only for scaled card faces. Everywhere else the max was capping the floor.
+            text.resizeTextForBestFit = micro;
+            text.resizeTextMinSize = micro ? Mathf.Min(minSize, size) : size;
             text.resizeTextMaxSize = size;
-            if (!text.resizeTextForBestFit) text.fontSize = size;
+            text.fontSize = size;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
             return text;

@@ -466,25 +466,10 @@ namespace Wolfsun
         private const int BodyTextFloor = 18;
         private const int CriticalTextFloor = 22;
 
-        /// <summary>Scale of <paramref name="parent"/> relative to the root canvas. The hero badge is 0.78, which would otherwise shrink an 18px face to about 14px.</summary>
-        private static float UiScaleOf(Transform parent)
-        {
-            if (parent == null) return 1f;
-            float scale = 1f;
-            var canvas = parent.GetComponentInParent<Canvas>();
-            var rootCanvas = canvas != null ? canvas.rootCanvas : null;
-            var t = parent;
-            while (t != null && (rootCanvas == null || t != rootCanvas.transform))
-            {
-                scale *= Mathf.Abs(t.localScale.x);
-                t = t.parent;
-            }
-            return scale < .05f ? 1f : scale;
-        }
-
+        /// <summary>Floor in CanvasScaler reference pixels (the 1920×1080 layout), not screen pixels and not a parent scale.</summary>
         private int TextFloor(Transform parent, bool critical)
         {
-            return Mathf.CeilToInt((critical ? CriticalTextFloor : BodyTextFloor) / UiScaleOf(parent));
+            return critical ? CriticalTextFloor : BodyTextFloor;
         }
 
         private Text Label(Transform parent,string words,float x,float y,float w,float h,int size,Color color,bool formal=false,TextAnchor anchor=TextAnchor.MiddleLeft, bool micro=false, bool critical=false)
