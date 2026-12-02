@@ -93,7 +93,7 @@ namespace Wolfsun
                 OutlinedText(root, match.Turn == 0 ? "Your turn" : "Enemy turn", 40, 496, 260, 34, 24, match.Turn == 0 ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 14);
             var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 4)).Select(b => b.Text).ToArray();
             for (int i = 0; i < lines.Length; i++)
-                SafeText(root, lines[i], 40, 826 + i * 24, 290, 24, 15, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 10);
+                SafeText(root, lines[i], 40, 600 + i * 26, 290, 26, 15, i == lines.Length - 1 ? White : Muted, false, TextAnchor.MiddleLeft, 10);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -494,7 +494,7 @@ namespace Wolfsun
 
         private void BindHandHover(RectTransform card, string id, float restTilt, bool pinned, RawImage hoverGlow = null)
         {
-            var relay = card.gameObject.GetComponent<PointerRelay>() ?? card.gameObject.AddComponent<PointerRelay>();
+            var relay = Ensure<PointerRelay>(card.gameObject);
             Vector2 rest = card.anchoredPosition;
             relay.Enter = () =>
             {
@@ -539,7 +539,7 @@ namespace Wolfsun
             string label = !canAct ? (match.Winner >= 0 ? "Finished" : "Enemy Turn") : match.AwaitingSecondPass ? "End Round" : (idle ? "End Turn" : "Pass");
             if (canAct && endTurnArmed && !idle) label = "Confirm End";
             GoldPill(label, 40, 660, 200, 58, EndTurnPressed, canAct, idle);
-            if (canAct) SafeText(root, "Space pass · 1-8 cards · Q power · R rules", 40, 786, 320, 22, 13, Quiet, false, TextAnchor.MiddleLeft, 9);
+            if (canAct) SafeText(root, "Space pass · 1-8 cards · Q power · R rules", 40, 712, 320, 22, 13, Quiet, false, TextAnchor.MiddleLeft, 9);
         }
 
         private void EndTurnWithAutoCombat()

@@ -172,7 +172,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-9";
+        private const string BuildStamp = "ea-10";
 
         private bool concedeArmed, refundArmed;
 
@@ -181,50 +181,27 @@ namespace Wolfsun
             ViewportShade("Settings shade", new Color(0, 0, 0, .66f));
             ChromeModal(root, "Settings", 660, 90, 600, 900);
             OutlinedText(root, page == Page.Battle ? "Paused" : "Options", 660, 112, 600, 60, 44, Gold, true, TextAnchor.MiddleCenter, 24);
-            VolumeControl("Music", score, "wolfsun.music", 200);
-            VolumeControl("Effects", sfx, "wolfsun.effects", 276);
-            Label(root, "Reduce motion", 740, 352, 300, 56, 26, White, true);
-            TableButton(reduceMotion ? "On" : "Off", 1056, 352, 150, 56, () =>
-            {
-                reduceMotion = !reduceMotion;
-                PlayerPrefs.SetInt("wolfsun.reduceMotion", reduceMotion ? 1 : 0);
-                Render();
-            }, true, reduceMotion);
-            Label(root, "Fullscreen", 740, 414, 300, 56, 26, White, true);
-            TableButton(Screen.fullScreen ? "On" : "Off", 1056, 414, 150, 56, () => { ToggleFullscreen(); Render(); }, !Application.isEditor, Screen.fullScreen);
-            Label(root, "Fast enemy turns", 740, 476, 300, 56, 26, White, true);
-            TableButton(fastEnemy ? "On" : "Off", 1056, 476, 150, 56, () =>
-            {
-                fastEnemy = !fastEnemy;
-                PlayerPrefs.SetInt("wolfsun.fastEnemy", fastEnemy ? 1 : 0);
-                Render();
-            }, true, fastEnemy);
-            Label(root, "Turn timer", 740, 538, 300, 56, 26, White, true);
-            TableButton(turnTimerOn ? "75 s" : "Off", 1056, 538, 150, 56, () =>
-            {
-                turnTimerOn = !turnTimerOn;
-                PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0);
-                Render();
-            }, true, turnTimerOn);
-            Label(root, "Confirm card plays", 740, 600, 300, 56, 26, White, true);
-            TableButton(confirmPlays ? "On" : "Off", 1056, 600, 150, 56, () =>
-            {
-                confirmPlays = !confirmPlays;
-                PlayerPrefs.SetInt("wolfsun.confirmPlays", confirmPlays ? 1 : 0);
-                Render();
-            }, true, confirmPlays);
-            Label(root, "Opponent skill", 740, 664, 300, 40, 26, White, true);
+            SettingsHeading("AUDIO", 172);
+            VolumeControl("Music", score, "wolfsun.music", 196);
+            VolumeControl("Effects", sfx, "wolfsun.effects", 262);
+            SettingsHeading("GAMEPLAY", 334);
+            ToggleRow("Reduce motion", 358, reduceMotion, () => { reduceMotion = !reduceMotion; PlayerPrefs.SetInt("wolfsun.reduceMotion", reduceMotion ? 1 : 0); Render(); });
+            ToggleRow("Fullscreen", 412, Screen.fullScreen, () => { ToggleFullscreen(); Render(); }, !Application.isEditor);
+            ToggleRow("Fast enemy turns", 466, fastEnemy, () => { fastEnemy = !fastEnemy; PlayerPrefs.SetInt("wolfsun.fastEnemy", fastEnemy ? 1 : 0); Render(); });
+            ToggleRow("Turn timer (75 s)", 520, turnTimerOn, () => { turnTimerOn = !turnTimerOn; PlayerPrefs.SetInt("wolfsun.turnTimer", turnTimerOn ? 1 : 0); Render(); });
+            ToggleRow("Confirm card plays", 574, confirmPlays, () => { confirmPlays = !confirmPlays; PlayerPrefs.SetInt("wolfsun.confirmPlays", confirmPlays ? 1 : 0); Render(); });
+            SettingsHeading("OPPONENT SKILL", 636);
             string[] levels = { "Easy", "Normal", "Hard" };
             for (int i = 0; i < 3; i++)
             {
                 int level = i;
-                TableButton(levels[i], 740 + i * 150, 708, 140, 48, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
+                TableButton(levels[i], 700 + i * 188, 660, 176, 46, () => { profile.aiDifficulty = level; Save(); Render(); }, true, profile.aiDifficulty == level);
             }
-            SafeText(root, "Practice and campaign. The tutorial always uses Easy.", 740, 760, 440, 26, 15, Quiet, false, TextAnchor.UpperLeft, 12);
-            TableButton("How It Works", 740, 794, 440, 46, () => { settings = false; OpenRules(); });
+            SafeText(root, "Applies to practice and campaign. The tutorial always uses Easy.", 700, 712, 520, 24, 15, Quiet, false, TextAnchor.UpperLeft, 12);
+            TableButton("How It Works", 700, 758, 520, 46, () => { settings = false; OpenRules(); });
             bool inMatch = page == Page.Battle && match != null && match.Winner < 0;
             if (inMatch)
-                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 740, 846, 440, 46, () =>
+                TableButton(concedeArmed ? "Really concede?" : "Concede Match", 700, 814, 520, 46, () =>
                 {
                     if (!concedeArmed) { concedeArmed = true; UiSound("deny"); Render(); return; }
                     concedeArmed = false;
@@ -234,10 +211,28 @@ namespace Wolfsun
                     Render();
                 });
             else if (page != Page.Home)
-                TableButton("Main Menu", 740, 846, 440, 46, () => Go(Page.Home));
-            TableButton(page == Page.Battle ? "Resume" : "Close", 740, 898, 440, 54, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
-            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 740, 958, 440, 26, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
+                TableButton("Main Menu", 700, 814, 520, 46, () => Go(Page.Home));
+            TableButton(page == Page.Battle ? "Resume" : "Close", 700, 876, 520, 58, () => { settings = false; concedeArmed = false; PlayerPrefs.Save(); UiSound("close"); Render(); }, true, true);
+            SafeText(root, "VFX: vinish.dev (https://vinish.dev/free-vfx), CC BY 4.0 · build " + BuildStamp, 700, 946, 520, 26, 13, Quiet, false, TextAnchor.MiddleCenter, 10);
         }
+
+        private void SettingsHeading(string text, float y)
+        {
+            SafeText(root, text, 700, y, 360, 22, 15, Brass, true, TextAnchor.MiddleLeft, 11);
+            ColorBox(root, "Rule", 700, y + 22, 520, 1, new Color(1, 1, 1, .14f));
+        }
+
+        /// <summary>A full-width settings row with a pill switch; the whole row is the click target.</summary>
+        private void ToggleRow(string label, float y, bool on, Action toggle, bool enabled = true)
+        {
+            var row = ColorBox(root, label + " row", 700, y, 520, 48, new Color(1, 1, 1, .05f), true);
+            Click(row, enabled ? toggle : null, enabled).transition = Selectable.Transition.None;
+            HoverCue(row, () => enabled, true);
+            Label(row, label, 16, 0, 340, 48, 24, enabled ? White : Quiet, false);
+            var track = ColorBox(row, "Switch", 424, 9, 80, 30, on ? Gold : new Color(1, 1, 1, .2f));
+            ColorBox(track, "Knob", on ? 52 : 4, 3, 24, 24, on ? new Color32(40, 28, 10, 255) : White);
+        }
+
 
         // ---------------------------------------------------------------- inspect
 
@@ -336,15 +331,15 @@ namespace Wolfsun
             float y = 290;
             if (lastReward.embers > 0 || lastReward.xp > 0)
             {
-                ChromePanel(root, "Rewards", 900, y, 920, 92, "Panel");
-                OutlinedText(root, "+" + lastReward.embers + " Embers", 924, y + 8, 260, 40, 28, Gold, true, TextAnchor.MiddleLeft, 16);
-                SafeText(root, "+" + lastReward.xp + " XP" + (lastReward.levelEmbers > 0 ? "   ·   Level up! +" + lastReward.levelEmbers + " Embers" : ""), 924, y + 48, 620, 30, 20,
+                ChromePanel(root, "Rewards", 900, y, 920, 84, "Panel");
+                OutlinedText(root, "+" + lastReward.embers + " Embers", 924, y + 6, 260, 38, 28, Gold, true, TextAnchor.MiddleLeft, 16);
+                SafeText(root, "+" + lastReward.xp + " XP" + (lastReward.levelEmbers > 0 ? "   ·   Level up! +" + lastReward.levelEmbers + " Embers" : ""), 924, y + 44, 620, 30, 20,
                     lastReward.levelAfter > lastReward.levelBefore ? AllySage : White, false, TextAnchor.MiddleLeft, 12);
                 LevelOf(profile.xp, out int level, out int into, out int need);
-                SafeText(root, "Level " + level, 1560, y + 10, 240, 30, 24, Gold, true, TextAnchor.MiddleRight, 14);
-                ColorBox(root, "XP track", 1560, y + 52, 240, 12, new Color(1, 1, 1, .16f));
-                ColorBox(root, "XP fill", 1560, y + 52, 240f * into / Mathf.Max(1, need), 12, Gold);
-                y += 104;
+                SafeText(root, "Level " + level, 1560, y + 8, 240, 30, 24, Gold, true, TextAnchor.MiddleRight, 14);
+                ColorBox(root, "XP track", 1560, y + 48, 240, 12, new Color(1, 1, 1, .16f));
+                ColorBox(root, "XP fill", 1560, y + 48, 240f * into / Mathf.Max(1, need), 12, Gold);
+                y += 94;
             }
             if (!string.IsNullOrEmpty(status))
             {
@@ -353,14 +348,14 @@ namespace Wolfsun
             }
             if (won && rewardCards.Length > 0)
             {
-                ChromePanel(root, "Reward panel", 900, y, 920, 330, "Panel");
-                OutlinedText(root, "New cards unlocked", 930, y + 10, 600, 44, 30, Gold, true, TextAnchor.MiddleLeft, 18);
+                ChromePanel(root, "Reward panel", 900, y, 920, 236, "Panel");
+                OutlinedText(root, "New cards unlocked", 930, y + 6, 600, 40, 28, Gold, true, TextAnchor.MiddleLeft, 18);
                 int shown = Mathf.Min(rewardCards.Length, 7);
-                float cw = 112, ch = cw * 590f / 416f;
-                for (int i = 0; i < shown; i++) FullCard(rewardCards[i], 926 + i * (cw + 10), y + 62, cw, ch, null);
+                float cw = 92, ch = cw * 590f / 416f;
+                for (int i = 0; i < shown; i++) FullCard(rewardCards[i], 926 + i * (cw + 8), y + 52, cw, ch, null);
                 if (rewardCards.Length > shown)
-                    Label(root, "+" + (rewardCards.Length - shown) + " more in your Collection", 930, y + 286, 860, 32, 19, Muted, false, TextAnchor.MiddleLeft);
-                y += 350;
+                    Label(root, "+" + (rewardCards.Length - shown) + " more in your Collection", 930, y + 198, 860, 30, 19, Muted, false, TextAnchor.MiddleLeft);
+                y += 246;
             }
             else if (won && !duel && !tutorialMatch)
             {
@@ -369,8 +364,8 @@ namespace Wolfsun
             }
             if (won && pendingRelicChoices != null && pendingRelicChoices.Length > 0)
             {
-                ChromePanel(root, "Relic panel", 900, y, 920, 260, "Panel");
-                OutlinedText(root, "Choose a relic", 930, y + 8, 600, 44, 30, Gold, true, TextAnchor.MiddleLeft, 18);
+                ChromePanel(root, "Relic panel", 900, y, 920, 214, "Panel");
+                OutlinedText(root, "Choose a relic", 930, y + 6, 560, 40, 28, Gold, true, TextAnchor.MiddleLeft, 18);
                 int n = pendingRelicChoices.Length;
                 for (int i = 0; i < n; i++)
                 {
@@ -379,19 +374,19 @@ namespace Wolfsun
                     string id = relic.Id;
                     float rx = 930 + i * 290;
                     int index = Array.FindIndex(CampaignMeta.Relics, r => r.Id == id);
-                    FitSafe(root, "Campaign/Relic" + (index + 1), rx, y + 60, 90, 90);
-                    Label(root, relic.Name, rx + 96, y + 58, 190, 32, 21, Gold, true);
-                    SafeText(root, relic.Summary, rx + 96, y + 90, 190, 70, 16, White, false, TextAnchor.UpperLeft, 11);
-                    TableButton("Take", rx + 96, y + 190, 130, 46, () => ChoosePendingRelic(id), true, true);
+                    FitSafe(root, "Campaign/Relic" + (index + 1), rx, y + 54, 80, 80);
+                    Label(root, relic.Name, rx + 86, y + 52, 196, 30, 21, Gold, true);
+                    SafeText(root, relic.Summary, rx + 86, y + 82, 196, 56, 16, White, false, TextAnchor.UpperLeft, 11);
+                    TableButton("Take", rx + 86, y + 154, 130, 44, () => ChoosePendingRelic(id), true, true);
                 }
-                TableButton("Skip", 1700, y + 200, 100, 42, () => SkipPendingRelic());
-                y += 280;
+                TableButton("Skip relic", 1650, y + 8, 150, 40, () => SkipPendingRelic());
+                y += 224;
             }
-            float by = Mathf.Min(y + 20, 900);
-            TableButton("Continue", 900, by, 360, 84, () => LeaveOutcome(), true, true);
-            if (duel && !tutorialMatch) TableButton("Play Again", 1290, by, 270, 84, () => StartMatch(true));
-            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 84, () => StartMatch(false));
-            else if (tutorialMatch) TableButton("Replay Tutorial", 1290, by, 270, 84, () => StartTutorial());
+            float by = Mathf.Min(y + 10, 960);
+            TableButton("Continue", 900, by, 360, 76, () => LeaveOutcome(), true, true);
+            if (duel && !tutorialMatch) TableButton("Play Again", 1290, by, 270, 76, () => StartMatch(true));
+            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 76, () => StartMatch(false));
+            else if (tutorialMatch) TableButton("Replay Tutorial", 1290, by, 270, 76, () => StartTutorial());
         }
 
         private void LeaveOutcome()

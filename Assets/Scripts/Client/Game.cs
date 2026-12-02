@@ -226,7 +226,7 @@ namespace Wolfsun
         {
             var target=root;
             if(!target)yield break;
-            var group=target.GetComponent<CanvasGroup>()??target.gameObject.AddComponent<CanvasGroup>();
+            var group=Ensure<CanvasGroup>(target.gameObject);
             const float duration=.24f;
             for(float t=0;t<duration&&target;t+=Time.unscaledDeltaTime)
             {
@@ -338,10 +338,17 @@ namespace Wolfsun
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
             return t;
         }
+        /// <summary>Unity's == null aware GetOrAdd; the ?? operator misses destroyed/missing components in the Editor.</summary>
+        private static T Ensure<T>(GameObject go) where T:Component
+        {
+            var c=go.GetComponent<T>();
+            return c?c:go.AddComponent<T>();
+        }
         private Button Click(RectTransform rect,Action action,bool enabled=true,Graphic graphic=null)
         {
             // Unity allows only one Graphic on a GameObject. Clickable panels can already have an Image.
-            graphic=graphic??rect.GetComponent<Graphic>()??Fill(rect,new Color(0,0,0,.012f),true);
+            if(!graphic)graphic=rect.GetComponent<Graphic>();
+            if(!graphic)graphic=Fill(rect,new Color(0,0,0,.012f),true);
             graphic.raycastTarget=true;
             var b=rect.gameObject.AddComponent<Button>();b.targetGraphic=graphic;b.interactable=enabled;
             if(action!=null)b.onClick.AddListener(()=>action());

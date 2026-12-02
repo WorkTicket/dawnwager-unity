@@ -27,7 +27,7 @@ namespace Wolfsun
         /// <summary>Shows or hides the preview as the pointer moves on and off the source. Right-click also pins it open as Inspect.</summary>
         private void BindPreview(RectTransform source, string id, Piece piece, bool grid = false)
         {
-            var relay = source.gameObject.GetComponent<PointerRelay>() ?? source.gameObject.AddComponent<PointerRelay>();
+            var relay = Ensure<PointerRelay>(source.gameObject);
             var prior = relay.Enter;
             relay.Enter = () => { if (prior != null) prior(); ShowCardPreview(source, id, piece); };
             relay.Exit = () => { if (previewSource == source) ClearCardPreview(); };
@@ -36,7 +36,7 @@ namespace Wolfsun
 
         private void ShowCardPreview(RectTransform source, string id, Piece piece)
         {
-            if (presenting || settings || showRules || inspected != null || dragLayer != null) return;
+            if (settings || showRules || inspected != null || dragLayer != null) return;
             ClearCardPreview();
             Card card;
             try { card = Catalog.Get(id); } catch (System.InvalidOperationException) { return; }
