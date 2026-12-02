@@ -123,14 +123,15 @@ namespace Wolfsun
         /// Announces a played card: it rises from its owner's hand to the middle of the table, holds so it can be
         /// read, then fades away before the spell or unit takes over. It never travels to the target.
         /// </summary>
-        private const float SpellFlightTime = .46f;
+        private const float SpellFlightTime = .4f;
 
         /// <summary>The played spell card lifts out of the hand and flies to its target like an attack, trailing embers, then bursts on arrival.</summary>
         private IEnumerator SpellCardFlight(RectTransform layer, Card card, int side, Vector2 from, Vector2 to, Color accent)
         {
             if (!layer || reduceMotion) yield break;
-            const int w = 190, h = 270;
-            var ghost = PaperCard(card, 0, 0, w, h, card.Cost, false, layer, false);
+            // No card ghost: a bright orb of the spell's colour leaves the hand and streaks to the target.
+            var ghost = Pic(layer, "Gen/Shadow", 0, 0, 56, 56, Color.Lerp(accent, Color.white, .35f)).rectTransform;
+            ghost.GetComponent<RawImage>().raycastTarget = false;
             var group = ghost.gameObject.AddComponent<CanvasGroup>();
             group.blocksRaycasts = false;
             ghost.pivot = new Vector2(.5f, .5f);
@@ -146,7 +147,7 @@ namespace Wolfsun
             {
                 float k = EaseOut(t / lift);
                 ghost.anchoredPosition = from + new Vector2(0f, 40f * k) - aim * 14f * k;
-                ghost.localScale = Vector3.one * Mathf.Lerp(.7f, .95f, k);
+                ghost.localScale = Vector3.one * Mathf.Lerp(.4f, 1f, k);
                 group.alpha = Mathf.Clamp01(t / (lift * .5f));
                 yield return null;
             }
@@ -157,7 +158,7 @@ namespace Wolfsun
                 float e = k * k * (3f - 2f * k) * .35f + k * k * k * .65f; // accelerates into the hit
                 Vector2 pos = Vector2.LerpUnclamped(start, to, e) + new Vector2(0f, Mathf.Sin(k * Mathf.PI) * 70f);
                 ghost.anchoredPosition = pos;
-                ghost.localScale = Vector3.one * Mathf.Lerp(.95f, .62f, k);
+                ghost.localScale = Vector3.one * Mathf.Lerp(1f, .7f, k);
                 ghost.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(to.y - pos.y, to.x - pos.x) * Mathf.Rad2Deg * .12f + (side == Me ? -8f : 8f) * (1f - k));
                 if (Vector2.Distance(prev, pos) > 14f)
                 {

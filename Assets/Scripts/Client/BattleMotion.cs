@@ -116,7 +116,6 @@ namespace Wolfsun
                         float castDelay = castLead;
                         Vector2 cardFrom = handFrom ?? new Vector2(960f, side == Me ? -900f : -40f);
                         if (flies) StartCoroutine(SpellCardFlight(layer, played, side, cardFrom, spellAt, accent));
-                        else StartCoroutine(CardShowcase(layer, played, side, cardFrom, accent));
                         Vector2 caster = flies ? cardFrom : heroBadges[side] ? CenterAnchored(heroBadges[side]) : handFrom ?? spellAt;
                         StartCoroutine(DelayedSpell(layer, played, caster, spellAt, castDelay));
                         feedbackDelay = castDelay + ImpactDelay(kind) + .06f;
@@ -128,7 +127,6 @@ namespace Wolfsun
                         !previousPieces.Contains(piece.Key));
                     if (arrival != null && battlePieces.TryGetValue(arrival.Key, out var arrivalTile) && arrivalTile)
                         impactAt = PieceEffectPoint(arrival, arrivalTile);
-                    StartCoroutine(CardShowcase(layer, played, side, handFrom ?? new Vector2(960f, side == Me ? -900f : -40f), accent));
                     feedbackDelay = ShowcaseTime;
                 }
             }
@@ -169,7 +167,7 @@ namespace Wolfsun
         }
 
         /// <summary>A layer above the screen that survives Render(), so banners and impacts are not wiped by redraws.</summary>
-        private const float ShowcaseTime = 1.08f;
+        private const float ShowcaseTime = .32f;
 
         private RectTransform underFx;
 

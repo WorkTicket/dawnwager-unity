@@ -230,19 +230,6 @@ namespace Wolfsun
                 ColorBox(tile, "Mark chip", mx, 160 * sc, 18 * sc, 18 * sc, new Color(.04f, .06f, .09f, .85f));
                 OutlinedText(tile, marks[i].glyph, mx - 2 * sc, 158 * sc, 22 * sc, 22 * sc, Mathf.RoundToInt(15 * sc), marks[i].color, true, TextAnchor.MiddleCenter, 8);
             }
-            if (target)
-            {
-                float tw = TileW * sc, th = TileH * sc;
-                foreach (var (x, y, bw, bh) in new[] { (6f, 6f, 26f, 4f), (6f, 6f, 4f, 26f), (tw - 32f, 6f, 26f, 4f), (tw - 10f, 6f, 4f, 26f),
-                                                       (6f, th - 10f, 26f, 4f), (6f, th - 32f, 4f, 26f), (tw - 32f, th - 10f, 26f, 4f), (tw - 10f, th - 32f, 4f, 26f) })
-                    ColorBox(tile, "Target bracket", x, y, bw, bh, new Color(1f, .86f, .5f, .95f));
-            }
-            if (target && choosing && selected == ActionKind.Attack)
-                OutlinedText(tile, "ATTACK", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(18 * sc), EnemyCopper, true, TextAnchor.MiddleCenter, 12);
-            else if (picked)
-                OutlinedText(tile, "SELECTED", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(18 * sc), Gold, true, TextAnchor.MiddleCenter, 12);
-            else if (ready && !choosing)
-                OutlinedText(tile, "READY", 0, -26 * sc, TileW * sc, 26 * sc, Mathf.RoundToInt(16 * sc), AllySage, true, TextAnchor.MiddleCenter, 12);
             Action act = null;
             if (target) act = () => CommitMove(choices.First(m => m.Target == unit.Key));
             else if (mine) act = () => SelectPiece(unit);
@@ -475,28 +462,10 @@ namespace Wolfsun
                 bool picked = choosing && selected == ActionKind.Play && cursor == slot;
                 float t = n == 1 ? 0 : i - (n - 1) / 2f;
                 float tilt = -t * 2.2f;
-                float y = HandBaseY + t * t * 5f - (picked ? 46 : 0);
+                float y = HandBaseY + t * t * 5f - (picked ? 46 : playable ? 14 : 0);
                 var rect = PaperCard(card, x0 + i * step, y, HandCardW, HandCardH, match.Cost(Me, card), picked, root, false);
                 // Affordable cards keep a soft standing glow and brighten on hover.
-                RawImage hoverGlow = null;
-                if (playable && !picked)
-                {
-                    hoverGlow = Pic(rect, Foundry + "CardPlayableGlow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y);
-                    hoverGlow.transform.SetSiblingIndex(1);
-                    hoverGlow.raycastTarget = false;
-                    if (hoverGlow.texture == null) { Destroy(hoverGlow.gameObject); hoverGlow = null; }
-                    else hoverGlow.color = new Color(1, 1, 1, .55f); // standing glow: affordable cards are always readable
-                }
-                if (playable && !picked)
-                {
-                    // Code-drawn frame so a playable card is unmistakable even without the glow art.
-                    var frameColor = new Color(.62f, 1f, .72f, .9f);
-                    float fw = rect.sizeDelta.x, fh = rect.sizeDelta.y;
-                    ColorBox(rect, "Playable frame t", 0, 0, fw, 4, frameColor);
-                    ColorBox(rect, "Playable frame b", 0, fh - 4, fw, 4, frameColor);
-                    ColorBox(rect, "Playable frame l", 0, 0, 4, fh, frameColor);
-                    ColorBox(rect, "Playable frame r", fw - 4, 0, 4, fh, frameColor);
-                }
+                RawImage hoverGlow = null; // no halos or frames around cards: playable cards simply sit a little higher, unplayable ones dim
                 if (!playable && canAct) Pic(rect, Foundry + "CardShadow", 0, 0, rect.sizeDelta.x, rect.sizeDelta.y, new Color(0, 0, 0, .6f));
                 var size = rect.sizeDelta;
                 rect.pivot = new Vector2(.5f, .5f);
