@@ -91,9 +91,11 @@ namespace Wolfsun
         private IEnumerator PhaseBanner(RectTransform layer, string title, string subtitle, Color accent, float hold)
         {
             // A compact carved plaque (not a full-width band) so it never blankets the board.
-            bool sub = !string.IsNullOrEmpty(subtitle);
-            float pw = 620f, ph = sub ? 118f : 84f;
-            var group = Box(layer, "Phase banner", 960f - pw / 2f, 470f - ph / 2f, pw, ph);
+            // One line, docked in the empty strip at the top of the table so it never covers units, lanes or heroes.
+            bool sub = false;
+            if (!string.IsNullOrEmpty(subtitle)) title = title + "  ·  " + subtitle;
+            float pw = 700f, ph = 72f;
+            var group = Box(layer, "Phase banner", 960f - pw / 2f, 16f, pw, ph);
             var canvasGroup = group.gameObject.AddComponent<CanvasGroup>();
             canvasGroup.blocksRaycasts = false;
             canvasGroup.interactable = false;
@@ -107,7 +109,7 @@ namespace Wolfsun
                 gem.pivot = new Vector2(.5f, .5f);
                 gem.localRotation = Quaternion.Euler(0, 0, 45);
             }
-            OutlinedText(group, title, 40, sub ? 14 : 12, pw - 80, 60, 46, accent, true, TextAnchor.MiddleCenter, 24);
+            OutlinedText(group, title, 40, 8, pw - 80, 56, 36, accent, true, TextAnchor.MiddleCenter, 20);
             if (sub)
                 SafeText(group, subtitle, 40, 74, pw - 80, 30, 21, White, false, TextAnchor.MiddleCenter, 15);
             float fade = reduceMotion ? 0.001f : .18f;
