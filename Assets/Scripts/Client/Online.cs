@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Wolfsun.Net;
+using QueueMode = Wolfsun.Net.QueueMode;
 
 namespace Wolfsun
 {
