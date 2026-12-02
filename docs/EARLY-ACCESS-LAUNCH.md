@@ -38,3 +38,11 @@ What the code already does, and what still needs a human (Steamworks account, st
 ## Decide before launch
 - Founders price and what is promised in the store text (only promise what ships).
 - Whether the Founders card back should stay exclusive.
+
+## Status as of build ea-34 (code complete without Unity verification)
+Done: online client + server (see ONLINE-SERVER-HOSTING.md), top pop-up layer, lit lane zones, framed unit medallions, figure-shaped hit boxes and
+outlines, oval drop-target rings, spell/draw/legendary animations, per-spell sounds + music ducking, enemy speed setting, F8 feedback capture,
+screen fades. Everything needs a Unity Play-Mode review: send Console output and a recording.
+Needs the Unity editor (cannot be written blind): retained battle views (persistent card objects), post-processing + particle packages,
+TextMeshPro migration, foil shader.
+Needs you: Founders decision (cosmetic vs card unlock), Steamworks setup, store assets, legal text.

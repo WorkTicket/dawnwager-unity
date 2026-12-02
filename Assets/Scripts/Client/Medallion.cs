@@ -12,6 +12,8 @@ namespace Wolfsun
     {
         private Sprite ovalSolid, ovalRim;
 
+        private void EnsureOvals() { if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); } }
+
         private static Sprite BuildOval(bool rim)
         {
             const int n = 192;
