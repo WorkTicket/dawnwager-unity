@@ -143,7 +143,7 @@ namespace DawnwagerServer
         }
 
         private static string Pct(int n, int d) => d == 0 ? "n/a" : (100.0 * n / d).ToString("F1") + "%";
-        private static string HeroOf(char f) => Hero.All.First(h => h.Faction == f).Id;
+        private static string HeroOf(char f) => Faction.Of(f).LeaderId; // each faction's original leader, so hero powers stay comparable
 
         /// <summary>The best legal single-faction deck: 30 cards by a fixed quality score from the faction plus Neutral.</summary>
         private static string[] BuildMonoDeck(char faction)
@@ -153,9 +153,9 @@ namespace DawnwagerServer
                 if (c.Kind != Kind.Unit) return c.Rules.Contains("Deal ") ? 5 : 2.5;
                 return c.Attack * 1.2 + c.Health * .68 - c.Cost * 1.1 + (c.Rush ? 1.5 : 0) + (c.Guard ? 1 : 0) + (c.Unchain > 0 ? 1.5 : 0) + (c.Legendary ? 1.8 : 0) + (c.Faction == faction ? .6 : 0);
             }
-            var pool = Catalog.All.Where(c => (c.Faction == faction || c.Faction == 'N') && c.Faction != 'P' && c.Faction != 'X' && c.Kind != Kind.Prophecy && c.Id != Hero.All.First(h => h.Faction == faction).Id)
+            var pool = Catalog.All.Where(c => (c.Faction == faction || c.Faction == 'N') && c.Faction != 'P' && c.Faction != 'X' && c.Kind != Kind.Prophecy && c.Id != HeroOf(faction))
                 .OrderByDescending(Quality).ToList();
-            var deck = new List<string> { Hero.All.First(h => h.Faction == faction).Id };
+            var deck = new List<string> { HeroOf(faction) };
             int heavy = 0;
             foreach (var c in pool)
                 for (int copy = 0; copy < (c.Legendary ? 1 : 2) && deck.Count < 30; copy++)
