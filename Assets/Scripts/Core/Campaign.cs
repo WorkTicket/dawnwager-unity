@@ -96,23 +96,85 @@ namespace Wolfsun
         public static string FoeName(int chapter, int battle) =>
             battle == SkirmishesPerChapter ? Chapters[chapter].Boss : ChapterOpponents[chapter][battle];
 
+        /// <summary>
+        /// The ten skirmishes climb in strength from the first fight to the last, and the boss sits above all of them.
+        /// Two dials rise together: the foe's Bastion health and how strong its deck is (see <see cref="EnemyDeck(int,int)"/>).
+        /// </summary>
         public static int FoeHealth(int chapter, int battle)
         {
             int bossHealth = Chapters[chapter].Health;
-            return battle == SkirmishesPerChapter ? bossHealth : bossHealth - 8 + battle / 2;
+            return battle == SkirmishesPerChapter ? bossHealth : Math.Min(bossHealth - 1, Math.Max(12, bossHealth - 9 + SkirmishHealthBonus[chapter] + (int)(battle * SkirmishHealthRamp)));
+        }
+        public const float SkirmishHealthRamp = 1.1f;
+        /// <summary>How weak the first skirmish deck is, as a share of the card pool skipped from the top (0 = full strength from the start).</summary>
+        /// <summary>First and last skirmish deck strength per chapter (0 weakest, 1 the faction's best). Tuned so each chapter climbs evenly against the cards the player has by then.</summary>
+        private static readonly float[] SkirmishDeckLow = { .10f, .50f, .55f, .50f, .50f, .70f, .55f };
+        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, .80f, 1.0f, .90f };
+
+        private static float CardQuality(Card card)
+        {
+            if (card.Kind != Kind.Unit) return card.Rules.Contains("Deal ") ? 2.5f : 1f;
+            return card.Attack * 1.2f + card.Health * .68f - card.Cost * 1.1f + (card.Rush ? 1.5f : 0) + (card.Guard ? 1.0f : 0) + (card.Unchain > 0 ? 1.5f : 0);
+        }
+
+        /// <summary>
+        /// How well the foe plays on one move: 0 Easy, 1 Normal, 2 Hard. Early skirmishes mostly blunder, mid ones play normally,
+        /// late ones often play at Hard, and the boss always does. `roll` is a fresh random number in [0,1) per move, so the
+        /// change from fight to fight is gradual instead of a switch.
+        /// </summary>
+        public static int AiLevel(int chapter, int battle, double roll)
+        {
+            if (battle >= SkirmishesPerChapter) return 2;
+            double easy = Math.Max(0, AiEasyStart - AiEasyDrop * battle);
+            double hard = battle < 4 ? 0 : Math.Min(1, (battle - 3) * AiHardStep);
+            if (roll < easy) return 0;
+            return roll > 1 - hard ? 2 : 1;
+        }
+        public const double AiEasyStart = .6, AiEasyDrop = .07, AiHardStep = .14;
+
+        /// <summary>Per-chapter nudge to skirmish Bastion health, because factions differ in how hard their cards hit.</summary>
+        private static readonly int[] SkirmishHealthBonus = { 0, 0, 3, -2, -2, 4, 0 };
+        /// <summary>Boss deck strength, 0 to 1 of the best deck the faction can build. Negative keeps the themed deck.</summary>
+        private static readonly float[] BossStrength = { -1f, .70f, .85f, .65f, .68f, 1f, .74f };
+
+        private static string[] QualityDeck(char faction, float strength, bool legends)
+        {
+            var ranked = Catalog.All.Where(card => (card.Faction == faction || card.Faction == 'N') && (legends || !card.Legendary) && card.Kind != Kind.Prophecy)
+                .OrderByDescending(card => CardQuality(card) + (card.Legendary ? 1.8f : 0)).ThenBy(card => card.Id).ToArray();
+            const int distinct = 15;
+            int range = Math.Max(0, ranked.Length - distinct);
+            int start = (int)Math.Round(range * (1f - Math.Max(0f, Math.Min(1f, strength))));
+            var window = ranked.Skip(start).Take(distinct).ToList();
+            // Keep every deck playable: always at least five cheap units to start with.
+            foreach (var cheap in ranked.Where(card => card.Kind == Kind.Unit && card.Cost <= 2))
+            {
+                if (window.Count(card => card.Kind == Kind.Unit && card.Cost <= 2) >= 5) break;
+                if (window.Contains(cheap)) continue;
+                int swap = window.FindLastIndex(card => card.Kind != Kind.Unit || card.Cost > 3);
+                if (swap < 0) break;
+                window[swap] = cheap;
+            }
+            var deck = new List<string>();
+            foreach (var card in window) { deck.Add(card.Id); if (!card.Legendary) deck.Add(card.Id); }
+            // Mythics appear once, so top up with second copies of the strongest non-Mythic cards to reach 30.
+            foreach (var card in window.Where(card => !card.Legendary).Concat(window.Where(card => !card.Legendary)))
+            {
+                if (deck.Count >= 30) break;
+                if (deck.Count(id => id == card.Id) < 2) deck.Add(card.Id);
+            }
+            // Still short (a window full of Mythics): fill from the next-best cards.
+            foreach (var card in ranked.Where(card => !card.Legendary))
+                while (deck.Count < 30 && deck.Count(id => id == card.Id) < 2) deck.Add(card.Id);
+            return deck.Take(30).ToArray();
         }
 
         public static string[] EnemyDeck(int chapter, int battle)
         {
             if (battle == SkirmishesPerChapter) return EnemyDeck(chapter);
-            char faction = Chapters[chapter].Hero[0];
-            var pool = Catalog.All.Where(card => card.Faction == faction && !card.Legendary)
-                .OrderBy(card => card.Cost).ToArray();
-            // Retain a useful opening curve while rotating the top half of the deck between opponents.
-            var opening = pool.Take(8);
-            var choices = pool.Skip(8).Take(8 + battle / 3).ToArray();
-            return opening.Concat(Enumerable.Range(0, 7).Select(index => choices[(battle + index) % choices.Length]))
-                .SelectMany(card => new[] { card.Id, card.Id }).ToArray();
+            // Opening fights draw from the weaker end of the faction's cards; each later fight slides the window toward its best.
+            float climb = Math.Min(1f, battle / (float)(SkirmishesPerChapter - 1));
+            // Convex climb: the best cards hit disproportionately hard, so approach them slowly and the difficulty rises evenly.
+            return QualityDeck(Chapters[chapter].Hero[0], SkirmishDeckLow[chapter] + (SkirmishDeckHigh[chapter] - SkirmishDeckLow[chapter]) * climb, false);
         }
 
         public static bool HeroUnlocked(string id, int completedChapters)
@@ -152,7 +214,7 @@ namespace Wolfsun
             if(Chapters[chapter].Unlock.Length>0)award.Add(Chapters[chapter].Unlock);
             return award;
         }
-        public static string[] EnemyDeck(int chapter)=>Catalog.Deck(Catalog.ThemedDecks[Chapters[chapter].DeckName]);
+        public static string[] EnemyDeck(int chapter)=>BossStrength[chapter]<0?Catalog.Deck(Catalog.ThemedDecks[Chapters[chapter].DeckName]):QualityDeck(Chapters[chapter].Hero[0],BossStrength[chapter],true);
         public static string[] Recommend(IEnumerable<string> unlocked,string hero)
         {
             var owned=new HashSet<string>(unlocked);

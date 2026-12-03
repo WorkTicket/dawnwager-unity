@@ -21,6 +21,7 @@ namespace Wolfsun
             returnPage=practice?Page.Play:Page.Story;
             duel=practice;
             tutorialMatch=false;
+            campaignChapter=-1;
             if(practice)
             {
                 var random=new System.Random();
@@ -34,6 +35,7 @@ namespace Wolfsun
                 var enc=CampaignMeta.MainAt(chapter);
                 activeEncounterId=enc?.Id??("C0"+(chapter+1));
                 activeCampaignBattle=NextCampaignBattle(chapter);
+                campaignChapter=chapter;
                 bool boss=activeCampaignBattle==Campaign.SkirmishesPerChapter;
                 var rules=SnapshotCampaignRules(boss ? activeEncounterId : "");
                 match=new Match(profile.deck,Campaign.EnemyDeck(chapter,activeCampaignBattle),profile.hero,foe.Hero,
@@ -166,6 +168,9 @@ namespace Wolfsun
             }
             if(match.Turn==Foe&&!ai&&!online)StartCoroutine(Enemy());
         }
+        // Campaign foes follow a fixed difficulty ramp; practice and quick duels use the player's Opponent Skill setting.
+        private int campaignChapter = -1;
+        private readonly System.Random aiRoll = new System.Random();
         private IEnumerator Enemy()
         {
             ai=true;
@@ -173,7 +178,8 @@ namespace Wolfsun
             {
                 yield return new WaitForSecondsRealtime(1.0f*Pace);
                 while((settings||showRules||presenting)&&page==Page.Battle)yield return null;
-                var move=match.ChooseAI(Foe, tutorialMatch ? 0 : Mathf.Clamp(profile.aiDifficulty, 0, 2));
+                int aiLevel = tutorialMatch ? 0 : campaignChapter >= 0 ? Campaign.AiLevel(campaignChapter, activeCampaignBattle, aiRoll.NextDouble()) : Mathf.Clamp(profile.aiDifficulty, 0, 2);
+                var move=match.ChooseAI(Foe, aiLevel);
                 bool resolved=move!=null&&ResolveWithMotion(Foe,move);
                 if(resolved)yield return new WaitForSecondsRealtime((move.Kind==ActionKind.Play?3.0f:move.Kind==ActionKind.Attack?1.6f:.9f)*Pace);
                 if(!resolved)
