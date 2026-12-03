@@ -41,6 +41,15 @@ namespace Wolfsun
             ColorBox(Hud, "Guide accent", 330, 14, 4, 62, accent);
             OutlinedText(Hud, head, 346, 16, 400, 32, 26, accent, true, TextAnchor.MiddleLeft, 20);
             SafeText(Hud, sub, 346, 46, 400, 28, 18, Muted, false, TextAnchor.MiddleLeft, 15);
+            // Key for the little glyphs on unit tiles, listing only the ones currently on the board.
+            var units = match.Board.Where(p => p.Card.Kind != Kind.Site).ToList();
+            var key = new List<string>();
+            if (units.Any(p => p.Guard)) key.Add("◆ Guard");
+            if (units.Any(p => p.Card.Rush && !p.Spent)) key.Add("➤ Rush");
+            if (units.Any(p => p.Shield)) key.Add("✦ Shield");
+            if (units.Any(p => p.Spent)) key.Add("z Spent");
+            if (key.Count > 0)
+                SafeText(Hud, string.Join("   ", key), 334, 80, 416, 26, 18, Quiet, false, TextAnchor.MiddleLeft, 15);
         }
     }
 }
