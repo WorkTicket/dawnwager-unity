@@ -39,10 +39,27 @@ What the code already does, and what still needs a human (Steamworks account, st
 - Founders price and what is promised in the store text (only promise what ships).
 - Whether the Founders card back should stay exclusive.
 
-## Status as of build ea-34 (code complete without Unity verification)
-Done: online client + server (see ONLINE-SERVER-HOSTING.md), top pop-up layer, lit lane zones, framed unit medallions, figure-shaped hit boxes and
-outlines, oval drop-target rings, spell/draw/legendary animations, per-spell sounds + music ducking, enemy speed setting, F8 feedback capture,
-screen fades. Everything needs a Unity Play-Mode review: send Console output and a recording.
-Needs the Unity editor (cannot be written blind): retained battle views (persistent card objects), post-processing + particle packages,
-TextMeshPro migration, foil shader.
-Needs you: Founders decision (cosmetic vs card unlock), Steamworks setup, store assets, legal text.
+## Status as of build ea-56 (code complete, not run in Unity)
+Updated 2026-12-03. Earlier notes above are history; where they disagree, this section wins.
+
+**Changed since the earlier notes**
+- Online duels exist (client plus .NET server, hardened with per-IP and rate limits; see `ONLINE-SERVER-HOSTING.md`).
+  Store text may mention online play only after a server is actually hosted and tested.
+- The enemy speed setting is gone; pacing is fixed and slower.
+- Factions are realms and heroes lead them (4 per faction). Balance is simulated (`BALANCE-SIMULATION.md`).
+- Every campaign chapter is nine rising skirmishes plus a boss (`CAMPAIGN-BALANCE.md`).
+- Battle table has a guide line that says what to do now, plus a key for unit symbols.
+
+**Ship blockers (only a person can do these)**
+1. Open the project in Unity 6000.5.9f1, fix compile errors (none of the client code has ever been compiled; only syntax-checked), then play every screen.
+2. Run the checks in `ArtBrief/CLAUDE-UNITY-ART-HANDOFF.md` and the VFX review list. The 161-row card-art checklist has no rows marked done.
+3. Steamworks app, store page, Founders DLC, Steamworks.NET (section above).
+4. Privacy policy and EULA text, hosted at a URL.
+5. A hosted game server with TLS if online play is advertised; otherwise say "offline" on the store page.
+6. Clean-install test with no saved data; test the save backup and restore.
+7. Remove the Unity-editor-only Dev: grant Founders switch from release builds (it is already behind `UNITY_EDITOR`, but confirm in a built player).
+
+**Known gaps**
+- No post-processing, particle polish or TextMeshPro yet (needs the editor).
+- Menus beyond the battle table need screenshot-driven restyling.
+- No automated UI tests; the headless suite covers rules, campaign, AI and server only.
