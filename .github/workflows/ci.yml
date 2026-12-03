@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+    branches: [main, claude/ui-rebuild]
+  pull_request:
+jobs:
+  headless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Rules, campaign and AI suite
+        run: dotnet run -c Release --project QA/Wolfsun.QA.csproj
+      - name: Server build and self-test
+        run: |
+          dotnet build -c Release Server/DawnwagerServer/DawnwagerServer.csproj
+          dotnet Server/DawnwagerServer/bin/Release/net8.0/DawnwagerServer.dll --selftest 20

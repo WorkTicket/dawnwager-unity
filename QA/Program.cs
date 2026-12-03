@@ -262,5 +262,7 @@ static class Program
         Check(firstCost == secondCost, "Cost preview does not consume campaign discount");
         Check(firstCost == Math.Max(0, order.Cost - 1), "R1 discounts first Order by 1 in preview");
         Console.WriteLine("PASS campaign MaxHp, casual isolation, and non-consuming Cost previews.");
+        if (LadderTests.Run() != 0) throw new Exception("ladder and matchmaker checks failed");
+        Console.WriteLine("PASS ladder and matchmaker checks.");
     }
 }
