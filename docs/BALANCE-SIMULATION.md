@@ -26,6 +26,10 @@ The first run (`ea-45`) gave both factions the same two heroes and used random d
 - **Not robust:** Jötunheim, Helheim and Midgard swap places depending on how the decks are built, so the numbers say little about the cards themselves. Jötunheim goes from 24% to 78% on deck choice alone, which suggests its power depends heavily on picking the right cards.
 - **Going first:** Mirror matches show first seat winning 50-53%, within noise of no advantage.
 
+## Is Útgarð underpowered, or is the bot weak with it?
+
+Checked 2026-12-03 by comparing raw unit stats per mana cost across realms (Core catalog, unit cards only): Asgard 1.92, Midgard 1.90, Jötunheim 2.00, Helheim 1.89, Útgarð 1.92. Útgarð's bodies are on par. It also has the most Orders (11) and the longest card text (82 characters on average against 27 to 79 elsewhere), so its strength sits in effects that a greedy bot plays badly. **No card was changed:** buffing Útgarð to satisfy the bot would likely make it too strong for people. Revisit after human playtests, or after the bot learns to hold and time tricks.
+
 ## Limits
 
 Bots only. These numbers cannot say how strong a card is in human hands. Use them to find cards and factions worth a closer look, then confirm with playtests.
