@@ -17,11 +17,9 @@ namespace Wolfsun
                 profile.deck=Campaign.Starter;
                 Save();
             }
-            PlayerPrefs.SetInt("dawnwager.rated",0);
-            ai=false;returnPage=practice?Page.Play:Page.Story;
-            duel=practice;showRules=false;rewardCards=Array.Empty<string>();newCards=0;presented=false;listened=0;
-            mulligan.Clear();choosing=false;presenting=false;selected=ActionKind.Pass;cursor=-1;inspected=null;status="";
-            ResetPhaseAnnouncements();
+            ResetMatchState();
+            returnPage=practice?Page.Play:Page.Story;
+            duel=practice;
             tutorialMatch=false;
             if(practice)
             {
@@ -35,8 +33,12 @@ namespace Wolfsun
                 var foe=Campaign.Chapters[chapter];
                 var enc=CampaignMeta.MainAt(chapter);
                 activeEncounterId=enc?.Id??("C0"+(chapter+1));
-                var rules=SnapshotCampaignRules(activeEncounterId);
-                match=new Match(profile.deck,Campaign.EnemyDeck(chapter),profile.hero,foe.Hero,foe.First,foe.Second,Environment.TickCount,foe.Health,rules);
+                activeCampaignBattle=NextCampaignBattle(chapter);
+                bool boss=activeCampaignBattle==Campaign.SkirmishesPerChapter;
+                var rules=SnapshotCampaignRules(boss ? activeEncounterId : "");
+                match=new Match(profile.deck,Campaign.EnemyDeck(chapter,activeCampaignBattle),profile.hero,foe.Hero,
+                    foe.First,foe.Second,Environment.TickCount,Campaign.FoeHealth(chapter,activeCampaignBattle),rules);
+                match.Players[1].HeroPowerEnabled=boss;
             }
             Go(Page.Battle);
             DealOpeningHand();
@@ -65,6 +67,8 @@ namespace Wolfsun
 
         private void ResetMatchState()
         {
+            activeCampaignBattle=-1;
+            activeEncounterId="";
             lastHandCount=0;
             ai=false;showRules=false;rewardCards=Array.Empty<string>();newCards=0;presented=false;listened=0;
             mulligan.Clear();choosing=false;presenting=false;selected=ActionKind.Pass;cursor=-1;inspected=null;status="";
@@ -219,13 +223,19 @@ namespace Wolfsun
             if(won)
             {
                 result="Victory";
-                if(!duel&&!tutorialMatch)
+                if(!duel&&!tutorialMatch&&CanContinueChapter)
+                {
+                    if (chapter == profile.progress && activeCampaignBattle == NextCampaignBattle(chapter))
+                        profile.campaignBattlesCleared++;
+                    Save();
+                }
+                else if(!duel&&!tutorialMatch)
                 {
                     bool optionalRun=CampaignMeta.Encounters.Any(e=>e.Id==activeEncounterId&&e.IsOptional);
                     bool firstMainClear=!optionalRun&&chapter==profile.progress;
                     if(firstMainClear)
                     {
-                        profile.progress++;LoadOwned();
+                        profile.progress++;profile.campaignBattlesCleared=0;LoadOwned();
                         rewardCards=owned.Except(before).OrderByDescending(x=>Catalog.Get(x).Legendary).ThenBy(x=>x).ToArray();
                         newCards=rewardCards.Length;
                     }

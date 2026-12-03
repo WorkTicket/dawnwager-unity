@@ -19,7 +19,27 @@ namespace Wolfsun
         private string HeroFrameArt(string id)
         {
             string path = Foundry + "HeroFrame-" + id;
-            return Texture(path) != null ? path : Foundry + "HeroFrame";
+            if (Texture(path) != null) return path;
+            string factionFrame = Foundry + "HeroFrame-" + Hero.Info(id).PowerId;
+            return Texture(factionFrame) != null ? factionFrame : Foundry + "HeroFrame";
+        }
+
+        private char heroPickerFaction;
+        private char HeroPickerFaction => heroPickerFaction == '\0' ? Hero.Info(profile.hero).Faction : heroPickerFaction;
+
+        private void DrawHeroFactionTabs(float x, float y, float width)
+        {
+            const string factions = "AMHJL";
+            float cell = width / factions.Length;
+            for (int i = 0; i < factions.Length; i++)
+            {
+                char faction = factions[i];
+                TableButton(Faction.NameOf(faction), x + i * cell, y, cell - 5, 30, () =>
+                {
+                    heroPickerFaction = faction;
+                    Render();
+                }, true, faction == HeroPickerFaction);
+            }
         }
 
         private void Gradient(Transform parent, string name, float x, float y, float w, float h, Color from, Color to, bool vertical)

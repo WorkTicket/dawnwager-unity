@@ -431,9 +431,16 @@ namespace Wolfsun
                 y += 66;
             }
             float by = Mathf.Min(y + 10, 960);
-            TableButton("Continue", 900, by, 360, 76, () => LeaveOutcome(), true, true);
+            TableButton(won && CanContinueChapter ?
+                (NextCampaignBattle(chapter) == Campaign.SkirmishesPerChapter ? "Challenge Boss" : "Next Battle") : "Continue",
+                900, by, 360, 76, () => { if (won && CanContinueChapter) StartMatch(false); else LeaveOutcome(); }, true, true);
+            if (won && CanContinueChapter) TableButton("Campaign Map", 1290, by, 270, 76, LeaveOutcome);
             if (duel && !tutorialMatch) TableButton("Play Again", 1290, by, 270, 76, () => StartMatch(true));
-            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 76, () => StartMatch(false));
+            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 76, () =>
+            {
+                if (activeCampaignBattle >= 0) StartMatch(false);
+                else StartOptionalEncounter(activeEncounterId);
+            });
             else if (tutorialMatch) TableButton("Replay Tutorial", 1290, by, 270, 76, () => StartTutorial());
         }
 

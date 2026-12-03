@@ -6,18 +6,40 @@ namespace Wolfsun
 {
     public sealed class Hero
     {
-        public readonly string Id, Name, Title, Power, Description;
-        private Hero(string id,string name,string title,string power,string desc){Id=id;Name=name;Title=title;Power=power;Description=desc;}
+        public readonly string Id, Name, Title, Power, Description, PowerId;
+        private Hero(string id,string name,string title,string power,string desc, string powerId=null){Id=id;Name=name;Title=title;Power=power;Description=desc;PowerId=powerId??id;}
+        private static readonly Hero Ferrier = new Hero("M23","Runa","The Ice Ferrier","Call the Ferry","Summon a 1/2 Ferryhand in either lane.");
+        private static readonly Hero BeaconKeeper = new Hero("M24","Eydis","Beacon Keeper","Light the Ferry","Summon a 1/2 Ferryhand in either lane.","M23");
         public static readonly Hero[] All={
             new Hero("A23","Thor","Last Light","Shield of Asgard","Give an allied unit Shield."),
-            new Hero("M23","Runa","The Ice Ferrier","Call the Ferry","Summon a 1/2 Ferryhand in either lane."),
             new Hero("H23","Hel","Keeper of the Names","Keep the Names","Heal an allied unit for 3 or your Bastion for 2."),
             new Hero("J23","Fenrir","Chainbreaker","Snap the Chain","Deal 2 damage to an enemy unit."),
-            new Hero("L23","Loki","Oathbreaker","Silver Tongue","Give an enemy unit −2 Attack this round.")
+            new Hero("L23","Loki","Oathbreaker","Silver Tongue","Give an enemy unit −2 Attack this round."),
+            new Hero("A24","Týr","The Open Hand","Oathguard's Vow","Give an allied unit Shield.","A23"),
+            new Hero("H24","Garmr","Door of the Dead","Barrow Vigil","Heal an allied unit for 3 or your Bastion for 2.","H23"),
+            new Hero("J24","Surtr","The Coming Fire","Emberbrand","Deal 2 damage to an enemy unit.","J23"),
+            new Hero("L24","Angrboða","Who Warned Us","Ironwood Warning","Give an enemy unit −2 Attack this round.","L23"),
+            new Hero("A25","Heimdall","Watcher of Bifröst","Watch the Span","Give an allied unit Shield.","A23"),
+            new Hero("A26","Freyja","Lady of Fólkvangr","Falcon Mantle","Give an allied unit Shield.","A23"),
+            new Hero("M25","Sigurd","The Völsung","River Crossing","Summon a 1/2 Ferryhand in either lane.","M23"),
+            new Hero("M26","Guðrún","Daughter of Gjúki","Rally the Shore","Summon a 1/2 Ferryhand in either lane.","M23"),
+            new Hero("M27","Helgi","Hundingsbane","Call the Oars","Summon a 1/2 Ferryhand in either lane.","M23"),
+            new Hero("M28","Gunnar","King of the Burgundians","Gather the Crew","Summon a 1/2 Ferryhand in either lane.","M23"),
+            new Hero("H25","Baldr","The Beloved","Light Beyond Death","Heal an allied unit for 3 or your Bastion for 2.","H23"),
+            new Hero("H26","Höðr","The Blind God","Barrow Reprieve","Heal an allied unit for 3 or your Bastion for 2.","H23"),
+            new Hero("J25","Skaði","Huntress of the Peaks","Winter's Aim","Deal 2 damage to an enemy unit.","J23"),
+            new Hero("J26","Hrímnir","The Frost Giant","Hoarfrost Blow","Deal 2 damage to an enemy unit.","J23"),
+            new Hero("L25","Sigyn","The Steadfast","Hold the Bowl","Give an enemy unit −2 Attack this round.","L23"),
+            new Hero("L26","Jörmungandr","The World Serpent","Coil of Midgard","Give an enemy unit −2 Attack this round.","L23")
         };
         public char Faction=>Id[0];
         public string FactionName=>Wolfsun.Faction.NameOf(Faction);
-        public static Hero Info(string id)=>All.First(h=>h.Id==id);
+        public static Hero Info(string id) => Find(id) ?? throw new InvalidOperationException("Unknown hero: " + id);
+        public static string PowerFor(string id) => Find(id)?.PowerId;
+        public static string PlayableId(string id) => id == "M23" ? "M25" : id == "M24" ? "M26" : id;
+
+        private static Hero Find(string id) => id == Ferrier.Id ? Ferrier :
+            id == BeaconKeeper.Id ? BeaconKeeper : All.FirstOrDefault(hero => hero.Id == id);
     }
     public sealed class Chapter
     {
@@ -32,7 +54,7 @@ namespace Wolfsun
             new Chapter("Fimbulwinter","Runa, Ice Ferrier","M23","M23","No One Left Behind","P01","P02",15,
                 "Three winters come without a summer between them. As Midgard freezes, Runa guards the last ferry. Win her trust and bring the stranded families across.",
                 "The ferry reaches shore. Above Midgard, the wolves close in on the sun and moon.","M23"),
-            new Chapter("Heimdall’s Horn","The Oathguard","A23","A24","The Lantern Guard","P04","P05",19,
+            new Chapter("Heimdall’s Horn","The Oathguard","A24","A24","The Lantern Guard","P04","P05",19,
                 "The bonds of Fenrir tear loose and the sea surges inland. Heimdall sounds Gjallarhorn to warn the gods. The Oathguard hold the road to Bifröst. Earn passage before the bridge breaks.",
                 "The road opens. Across the worlds, the last note of the horn is still ringing."),
             new Chapter("The Road to Hel","Hel, Keeper of the Names","H23","H23","The Long Wake","P04","P02",21,
@@ -47,12 +69,66 @@ namespace Wolfsun
             new Chapter("Loki at the Broken Bridge","Loki, Oathbreaker","L23","L23","False Colors","P02","P06",24,
                 "Loki has broken free and fights against the gods. Heimdall meets him on the field. Hold the road so the people behind you can escape the fighting.",
                 "Heimdall and Loki fall by each other’s hand. The survivors head for Hoddmímir’s wood.","L23"),
-            new Chapter("Surtr’s Fire","Surtr, the Coming Fire","J23","J24","The Burial Avalanche","P06","P01",24,
+            new Chapter("Surtr’s Fire","Surtr, the Coming Fire","J24","J24","The Burial Avalanche","P06","P01",24,
                 "Surtr comes from Múspell with a burning sword. Freyr falls and fire takes the world. Hold the last crossing long enough for Líf and Lífþrasir to reach the sheltering wood.",
                 "A green earth rises from the sea. Baldr returns, and Líf and Lífþrasir step out into the new daylight.")
         };
         public static int ChapterAtProgress(int progress) => Math.Max(0, Math.Min(progress, Chapters.Length - 1));
         public static bool CanPlayChapter(int chapter, int progress) => chapter >= 0 && chapter < Chapters.Length && chapter <= progress;
+
+        public const int SkirmishesPerChapter = 10;
+
+        private static readonly string[][] ChapterOpponents =
+        {
+            new[] { "Lantern Runner", "Frostbank Trapper", "Ford Watcher", "Ice Oarsman", "Pier Carpenter", "Snowfield Scout", "Ferry Militia", "Breakwater Guard", "Hearth Warden", "Longboat Captain" },
+            new[] { "Bridge Squire", "Ring Smith", "Gate Lookout", "Hall Spear", "Shield Keeper", "Banner Warden", "Raven Marshal", "Valkyrie Escort", "White-Hall Veteran", "Horn Captain" },
+            new[] { "Grave Candle Bearer", "Barrow Drifter", "Lamp Tender", "Threshold Warden", "Kindly Dead", "Bone Listener", "Mound Crossing Guide", "Winter Witness", "Barrow Bailiff", "Guest of the Barrow" },
+            new[] { "Crag Rat", "Frost-Born Porter", "Basalt Whelp", "Outcrop Hunter", "Shore Reaver", "Ice-Maw Bruiser", "Gorge Keeper", "Granite Mother", "Old Road Raider", "Naglfar Helmsman" },
+            new[] { "Wolf Pup", "Crag Tracker", "Ironwood Whelp", "Chain Tinker", "Ravine Hunter", "Rime Brute", "Mountain-Back Bear", "Ironwood Brood Warden", "Wolf Keeper", "Chain Warder" },
+            new[] { "Ice-Road Pickpocket", "White Hare", "Wandering Double", "Mouth of Rumor", "Mask Bearer", "Borrowed Raven", "Promise Thief", "Ash-Mask Performer", "Treaty Keeper", "Winter Envoy" },
+            new[] { "Cinder Scout", "Ash Spear", "Smoke Runner", "Charcoal Smith", "Ember Hound", "Blackglass Guard", "Furnace Keeper", "Ash Captain", "Fire Jötunn", "Last Gate Warden" }
+        };
+
+        public static int BattleAtProgress(int chapter, int completedChapters, int completedBattles) =>
+            chapter < completedChapters ? SkirmishesPerChapter :
+            chapter == completedChapters ? Math.Max(0, Math.Min(SkirmishesPerChapter, completedBattles)) : 0;
+
+        public static string FoeName(int chapter, int battle) =>
+            battle == SkirmishesPerChapter ? Chapters[chapter].Boss : ChapterOpponents[chapter][battle];
+
+        public static int FoeHealth(int chapter, int battle)
+        {
+            int bossHealth = Chapters[chapter].Health;
+            return battle == SkirmishesPerChapter ? bossHealth : bossHealth - 8 + battle / 2;
+        }
+
+        public static string[] EnemyDeck(int chapter, int battle)
+        {
+            if (battle == SkirmishesPerChapter) return EnemyDeck(chapter);
+            char faction = Chapters[chapter].Hero[0];
+            var pool = Catalog.All.Where(card => card.Faction == faction && !card.Legendary)
+                .OrderBy(card => card.Cost).ToArray();
+            // Retain a useful opening curve while rotating the top half of the deck between opponents.
+            var opening = pool.Take(8);
+            var choices = pool.Skip(8).Take(8 + battle / 3).ToArray();
+            return opening.Concat(Enumerable.Range(0, 7).Select(index => choices[(battle + index) % choices.Length]))
+                .SelectMany(card => new[] { card.Id, card.Id }).ToArray();
+        }
+
+        public static bool HeroUnlocked(string id, int completedChapters)
+        {
+            if (id == "A23" || (id != "M23" && Chapters.Take(completedChapters).Any(chapter => chapter.Unlock == id))) return true;
+            switch (id)
+            {
+                case "M25": case "M26": case "M27": case "M28": return completedChapters >= 1;
+                case "A24": case "A25": case "A26": return completedChapters >= 2;
+                case "H24": case "H25": case "H26": return completedChapters >= 3;
+                case "J25": case "J26": return completedChapters >= 5;
+                case "L24": case "L25": case "L26": return completedChapters >= 6;
+                case "J24": return completedChapters >= 7;
+                default: return false;
+            }
+        }
 
         /// <summary>Practice skirmish modifiers for EA depth without new story art.</summary>
         public static readonly (string Name, int Health, string First, string Second, string Deck)[] Skirmishes =

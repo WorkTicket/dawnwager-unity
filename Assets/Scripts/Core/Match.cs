@@ -38,6 +38,7 @@ namespace Wolfsun
         public int Hp=24, MaxHp=24, Charge, Seals, Fatigue;
         public int Dead, OmenDead, PowerRound;
         public string Hero;
+        public bool HeroPowerEnabled = true;
         public readonly List<string> Hand=new List<string>(), Pile=new List<string>(), Discard=new List<string>();
         public readonly List<Card> Graves=new List<Card>(), OmenGraves=new List<Card>();
         public readonly int[] Bonus=new int[2], Moved=new int[2];

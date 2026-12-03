@@ -59,7 +59,8 @@ namespace Wolfsun
             DrawPiles();
             BoardLane(0, choices);
             BoardLane(1, choices);
-            PlayerBadge(Foe, 108, Hero.Info(match.Players[Foe].Hero).Name, choices);
+            PlayerBadge(Foe, 108, activeCampaignBattle >= 0 ? Campaign.FoeName(chapter, activeCampaignBattle) :
+                Hero.Info(match.Players[Foe].Hero).Name, choices);
             PlayerBadge(Me, 420, Hero.Info(match.Players[Me].Hero).Name, choices);
             DrawChargeRow();
             DrawHeroPower();
@@ -279,8 +280,12 @@ namespace Wolfsun
             bool strike = side != Me && choices.Any(m => m.Kind == ActionKind.Attack && m.Target == 0);
             Shade(badge, 10, 176, 170, 34, new Color(0, 0, 0, .8f));
             string heroPortrait = "HeroPortraits/" + pilot.Hero;
-            var portrait = CirclePortrait(badge, Texture(heroPortrait) != null ? heroPortrait : HeroArt(pilot.Hero),
-                0, 0, 190, HeroFrameArt(pilot.Hero), cropToFace: false);
+            bool campaignFoe = side == Foe && activeCampaignBattle >= 0 && Texture(CampaignArt(chapter)) != null;
+            var portrait = campaignFoe
+                ? CirclePortrait(badge, CampaignArt(chapter), 0, 0, 190, HeroFrameArt(pilot.Hero),
+                    cropToFace: false, artUv: CampaignArtUv(activeCampaignBattle))
+                : CirclePortrait(badge, Texture(heroPortrait) != null ? heroPortrait : HeroArt(pilot.Hero),
+                    0, 0, 190, HeroFrameArt(pilot.Hero), cropToFace: false);
             if (!reduceMotion) StartCoroutine(Breathe(portrait));
             if (strike)
             {

@@ -28,7 +28,7 @@ namespace Wolfsun
         }
         [Serializable] private sealed class Profile
         {
-            public int progress, wins, losses, sealsClaimed, embers, xp;
+            public int progress, campaignBattlesCleared, wins, losses, sealsClaimed, embers, xp;
             public string hero="A23";
             public string[] deck=Campaign.Starter;
             public List<DeckSlot> loadouts=new List<DeckSlot>();
@@ -148,7 +148,7 @@ namespace Wolfsun
 
         private bool UnlockedHero(string id)
         {
-            return id=="A23"||Campaign.Chapters.Take(profile.progress).Any(c=>c.Unlock==id);
+            return Campaign.HeroUnlocked(id, profile.progress);
         }
         private void LoadOwned()
         {
@@ -167,7 +167,19 @@ namespace Wolfsun
         private static Profile TryParseProfile(string json)
         {
             if(string.IsNullOrWhiteSpace(json))return null;
-            try{return JsonUtility.FromJson<Profile>(json);}catch(ArgumentException){return null;}
+            try
+            {
+                var loaded = JsonUtility.FromJson<Profile>(json);
+                if (loaded == null) return null;
+                loaded.hero = Hero.PlayableId(loaded.hero);
+                loaded.favoriteHero = Hero.PlayableId(loaded.favoriteHero);
+                loaded.loadouts = loaded.loadouts ?? new List<DeckSlot>();
+                loaded.skillBuilds = loaded.skillBuilds ?? new List<HeroSkillBuild>();
+                foreach (var loadout in loaded.loadouts) loadout.hero = Hero.PlayableId(loadout.hero);
+                foreach (var skillBuild in loaded.skillBuilds) skillBuild.hero = Hero.PlayableId(skillBuild.hero);
+                return loaded;
+            }
+            catch (ArgumentException) { return null; }
         }
         private Profile LoadProfileSafely()
         {

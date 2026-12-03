@@ -153,21 +153,22 @@ namespace Wolfsun
         private void DrawDeckPanel()
         {
             ChromePanel(root, "Deck panel", 1396, 272, 500, 790, "Panel");
-            // heroes
-            for (int i = 0; i < Hero.All.Length; i++)
+            DrawHeroFactionTabs(1416, 278, 460);
+            var factionHeroes = Hero.All.Where(hero => hero.Faction == HeroPickerFaction).ToArray();
+            for (int i = 0; i < factionHeroes.Length; i++)
             {
-                var hero = Hero.All[i];
+                var hero = factionHeroes[i];
                 bool unlocked = UnlockedHero(hero.Id);
-                bool current = profile.hero == hero.Id;
-                string id = hero.Id;
-                float hx = 1416 + i * 94;
-                var portrait = CirclePortrait(root, HeroArt(hero.Id), hx, 286, 84, HeroFrameArt(hero.Id), unlocked ? Color.white : new Color(.3f, .3f, .35f, 1f));
-                Click(portrait, () => ChooseHero(id), unlocked).transition = Selectable.Transition.None;
-                if (current) Pic(root, Foundry + "UnitTokenGlow", hx - 6, 280, 96, 96, Gold);
+                float hx = 1420 + i * 114;
+                float hy = 312;
+                var portrait = CirclePortrait(root, HeroArt(hero.Id), hx + 28, hy, 48, HeroFrameArt(hero.Id),
+                    unlocked ? Color.white : new Color(.3f, .3f, .35f, 1f));
+                Click(portrait, () => ChooseHero(hero.Id), unlocked).transition = Selectable.Transition.None;
+                Label(root, hero.Name, hx, 358, 104, 21, 15, profile.hero == hero.Id ? Gold : Quiet, true, TextAnchor.MiddleCenter);
             }
             var info = Hero.Info(profile.hero);
-            SafeText(root, info.Name + " of " + info.FactionName + " · " + info.Power, 1416, 376, 460, 30, 22, Gold, true, TextAnchor.MiddleLeft, 13);
-            SafeText(root, DeckProblem(), 1416, 406, 460, 28, 20, DeckLegal ? AllySage : EnemyCopper, false, TextAnchor.MiddleLeft, 12);
+            SafeText(root, info.Name + " of " + info.FactionName + " · " + info.Power, 1416, 382, 460, 30, 22, Gold, true, TextAnchor.MiddleLeft, 13);
+            SafeText(root, DeckProblem(), 1416, 409, 460, 25, 20, DeckLegal ? AllySage : EnemyCopper, false, TextAnchor.MiddleLeft, 12);
             if (!string.IsNullOrEmpty(status)) SafeText(root, status, 1416, 432, 460, 26, 16, Muted, false, TextAnchor.MiddleLeft, 10);
             // mana curve
             int[] curve = new int[9];

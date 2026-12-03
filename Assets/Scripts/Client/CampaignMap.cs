@@ -57,7 +57,7 @@ namespace Wolfsun
             var mains = CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray();
             var all = CampaignMeta.Encounters;
             ColorBox(root, "Map shade", 0, 128, 1920, 952, new Color(0, 0, 0, .18f));
-            Banner("Ragnarök", "Choose your route. Main battles unlock in order; detours are optional.");
+            Banner("Ragnarök", "Choose your route. Ten skirmishes open the road to each chapter boss.");
             if (string.IsNullOrEmpty(mapFocus) || all.All(e => e.Id != mapFocus))
                 mapFocus = (mains.FirstOrDefault(e => !EncounterCleared(e.Id)) ?? mains.Last()).Id;
 
@@ -113,13 +113,33 @@ namespace Wolfsun
                 int index = MainIndex(enc);
                 var ch = Campaign.Chapters[Mathf.Clamp(index, 0, Campaign.Chapters.Length - 1)];
                 story = cleared ? ch.After : ch.Before;
-                SafeText(root, "Foe: " + ch.Boss + " · " + ch.Health + " health", 62, 380, 460, 30, 21, EnemyCopper, true, TextAnchor.MiddleLeft, 12);
-                var hero = Hero.Info(ch.Hero);
-                CirclePortrait(root, HeroArt(ch.Hero), 380, 400, 130, HeroFrameArt(ch.Hero));
+                int battle = NextCampaignBattle(index);
+                if (Texture(CampaignArt(index)) != null)
+                {
+                    var region = Pic(root, CampaignArt(index), 62, 400, 436, 180);
+                    var uv = CampaignArtUv(11);
+                    region.uvRect = new Rect(uv.x, uv.y + uv.height * .29f, uv.width, uv.height * .42f);
+                    var next = Mathf.Clamp(battle, 0, Campaign.SkirmishesPerChapter);
+                    CirclePortrait(root, CampaignArt(index), 366, 418, 122, HeroFrameArt(ch.Hero),
+                        cropToFace: false, artUv: CampaignArtUv(next));
+                }
+                else CirclePortrait(root, HeroArt(ch.Hero), 366, 418, 122, HeroFrameArt(ch.Hero));
+                string progress = battle == Campaign.SkirmishesPerChapter ? "Boss battle" :
+                    "Battle " + (battle + 1) + " of " + Campaign.SkirmishesPerChapter;
+                SafeText(root, progress + " · " + Campaign.FoeName(index, battle) + " · " +
+                    Campaign.FoeHealth(index, battle) + " health", 62, 592, 460, 34, 22, EnemyCopper,
+                    true, TextAnchor.MiddleLeft, 13);
+                for (int i = 0; i <= Campaign.SkirmishesPerChapter; i++)
+                {
+                    string marker = i == Campaign.SkirmishesPerChapter ? "Campaign/EncounterBoss" :
+                        i < battle || cleared ? "Foundry/SealLit" : "Foundry/SealDim";
+                    Pic(root, marker, 65 + 39 * i, 637, 27, 27, i <= battle ? Color.white : Quiet);
+                }
             }
             else story = "Special rule: " + enc.BossOrRule + ".";
-            SafeText(root, story, 62, 420, enc.IsOptional ? 440 : 310, 300, 21, White, false, TextAnchor.UpperLeft, 13);
-            float y = 740;
+            SafeText(root, story, 62, enc.IsOptional ? 420 : 676, 440, enc.IsOptional ? 280 : 96, 21,
+                White, false, TextAnchor.UpperLeft, 13);
+            float y = 787;
             Label(root, "First clear rewards", 62, y, 440, 30, 22, Gold, true);
             string reward = "+" + enc.FirstWinSkillPoints + " skill point" + (enc.FirstWinSkillPoints == 1 ? "" : "s");
             if (!string.IsNullOrEmpty(enc.Relic)) reward += " · relic: " + enc.Relic;
@@ -135,7 +155,8 @@ namespace Wolfsun
             else
             {
                 string id = enc.Id;
-                TableButton(cleared ? "Replay" : "Begin Battle", 60, 988, 250, 52, () =>
+                TableButton(enc.IsOptional ? (cleared ? "Replay Detour" : "Begin Battle") : cleared ? "Replay Boss" :
+                    NextCampaignBattle(MainIndex(enc)) == Campaign.SkirmishesPerChapter ? "Challenge Boss" : "Begin Skirmish", 60, 988, 250, 52, () =>
                 {
                     if (enc.IsOptional) StartOptionalEncounter(id);
                     else { chapter = MainIndex(enc); StartMatch(false); }

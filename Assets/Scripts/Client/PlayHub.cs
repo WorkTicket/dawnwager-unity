@@ -277,7 +277,7 @@ namespace Wolfsun
             ("tutorial_clear", "Apprentice", "Win the tutorial match."),
             ("first_chapter", "First Light", "Clear the first campaign chapter."),
             ("first_seal", "Seal Bearer", "Claim your first Seal."),
-            ("all_heroes", "Five Heroes", "Unlock every hero."),
+            ("all_heroes", "Heroes of Ragnarök", "Unlock every hero."),
             ("daily_win_practice", "Duelist", "Finish the daily duel quest."),
             ("daily_claim_seals", "Beacon Keeper", "Finish the daily Seals quest."),
             ("daily_play_chapter", "Pathwalker", "Finish the daily campaign quest.")
@@ -312,19 +312,22 @@ namespace Wolfsun
             // heroes
             ChromePanel(root, "Heroes", 580, 400, 1280, 330, "Panel");
             OutlinedText(root, "Heroes · " + Mathf.Min(profile.progress, Campaign.Chapters.Length) + " / " + Campaign.Chapters.Length + " chapters cleared", 610, 408, 900, 40, 26, Gold, true, TextAnchor.MiddleLeft, 16);
-            for (int i = 0; i < Hero.All.Length; i++)
+            DrawHeroFactionTabs(610, 450, 1210);
+            var factionHeroes = Hero.All.Where(heroInfo => heroInfo.Faction == HeroPickerFaction).ToArray();
+            for (int i = 0; i < factionHeroes.Length; i++)
             {
-                var h = Hero.All[i];
+                var h = factionHeroes[i];
                 bool unlocked = UnlockedHero(h.Id);
-                string id = h.Id;
-                float x = 600 + i * 250;
-                var art = Box(root, "Hero " + id, x, 450, 230, 190);
-                CutFit(art, "Heroes/" + id, 230, 190, unlocked ? Color.white : new Color(.25f, .25f, .3f, 1f));
-                Click(art, () => ChooseHero(id), unlocked).transition = Selectable.Transition.None;
-                OutlinedText(root, h.Name, x, 640, 230, 30, 24, profile.hero == id ? Gold : unlocked ? White : Quiet, true, TextAnchor.MiddleCenter, 14);
-                SafeText(root, unlocked ? h.FactionName + " · " + h.Power : "Beat the matching chapter", x, 668, 230, 24, 16, unlocked ? Muted : Quiet, false, TextAnchor.MiddleCenter, 10);
-                if (profile.hero == id) Label(root, "Selected", x, 694, 230, 26, 17, AllySage, true, TextAnchor.MiddleCenter);
-                else if (unlocked) TextLink("Play as", x + 70, 692, 100, 30, 18, Gold, () => ChooseHero(id), false);
+                float x = 600 + i * 310;
+                var art = CirclePortrait(root, HeroArt(h.Id), x + 76, 488, 145, HeroFrameArt(h.Id),
+                    unlocked ? Color.white : new Color(.25f, .25f, .3f, 1f));
+                Click(art, () => ChooseHero(h.Id), unlocked).transition = Selectable.Transition.None;
+                OutlinedText(root, h.Name, x, 632, 290, 30, 24,
+                    profile.hero == h.Id ? Gold : unlocked ? White : Quiet, true, TextAnchor.MiddleCenter, 14);
+                SafeText(root, unlocked ? h.Power : "Clear the faction's chapter", x, 664, 290, 26, 18,
+                    unlocked ? Muted : Quiet, false, TextAnchor.MiddleCenter, 12);
+                if (unlocked && profile.hero != h.Id)
+                    TableButton("Play as", x + 90, 692, 110, 32, () => ChooseHero(h.Id));
             }
             // achievements
             ChromePanel(root, "Achievements", 580, 750, 1280, 290, "Panel");

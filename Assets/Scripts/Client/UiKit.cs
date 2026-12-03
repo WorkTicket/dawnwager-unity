@@ -157,7 +157,7 @@ namespace Wolfsun
         }
 
         private RectTransform CirclePortrait(Transform parent, string artPath, float x, float y, float size,
-            string frameArt = null, Color? spentTint = null, bool cropToFace = true)
+            string frameArt = null, Color? spentTint = null, bool cropToFace = true, Rect? artUv = null)
         {
             var holder = Box(parent, "portrait", x, y, size, size);
             bool framed = !string.IsNullOrEmpty(frameArt);
@@ -180,7 +180,9 @@ namespace Wolfsun
                 Backdrop(disc, 0, 0, d, d, new Color(.31f, .45f, .62f, 1f), true);
                 float s = cropToFace ? d * 1.22f : d;
                 float top = cropToFace ? d * .03f : 0f;
-                CoverSafe(disc, artPath, (d - s) / 2f, top, s, s, spentTint ?? Color.white);
+                if (artUv.HasValue)
+                    Pic(disc, artPath, 0, 0, d, d, spentTint).uvRect = artUv.Value;
+                else CoverSafe(disc, artPath, (d - s) / 2f, top, s, s, spentTint ?? Color.white);
                 if (measured)
                 {
                     float k = hole / info[2];

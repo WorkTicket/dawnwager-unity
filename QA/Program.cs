@@ -91,7 +91,7 @@ static class Program
         var demo=Create();demo.Keep(new[]{0,2});Check(demo.Players[0].Hand.Count==4&&demo.Players[0].Pile.Count==26,"mulligan count");
         int turn=demo.Turn;
         Check(!demo.Apply(1-turn,new Move(ActionKind.Pass)),"reject wrong turn");
-        Check(demo.Round==1&&demo.Capacity==1,"round one resource");
+        Check(demo.Round==1&&demo.Capacity==2,"round one resource");
         PassRound(demo);Check(demo.Round==2&&demo.Contested==0,"West round two");
         PassRound(demo);Check(demo.Round==3&&demo.Contested==1,"East round three");
         var keeper=demo.Place(Catalog.Get("A06"),0,1);keeper.Shield=true;
@@ -161,10 +161,54 @@ static class Program
             var ally=match.Place(Catalog.Get("A01"),0,0);ally.Hp=1;
             match.Place(Catalog.Get("J18"),1,0);
             var power=match.Legal(0).FirstOrDefault(x=>x.Kind==ActionKind.Power);
+            int charge = match.Players[0].Charge;
             Check(power!=null&&match.Apply(0,power),"hero power "+hero.Id);
-            Check(match.Players[0].Charge==0,"charge spent once");
+            Check(match.Players[0].Charge==charge-2,"charge spent once");
         }
-        Console.WriteLine("PASS every hand-playable card path and all five hero powers.");
+        Console.WriteLine("PASS every hand-playable card path and all twenty heroes.");
+        Check(Hero.All.GroupBy(hero => hero.Faction).Count(group => group.Count() == 4) == 5,
+            "four heroes per campaign faction");
+        Check(Hero.All.All(hero => Campaign.HeroUnlocked(hero.Id, Campaign.Chapters.Length)), "all heroes unlock by the finale");
+        Check(!Campaign.HeroUnlocked("A24", 1) && Campaign.HeroUnlocked("A24", 2), "alternate unlock requires boss clear");
+        var deckIds = Catalog.All.Select(card => card.Id);
+        for (int chapter = 0; chapter < Campaign.Chapters.Length; chapter++)
+        {
+            int boss = Campaign.SkirmishesPerChapter;
+            Check(boss == 10 && Campaign.BattleAtProgress(chapter, chapter + 1, 0) == boss, "cleared saves replay bosses");
+            Check(Campaign.BattleAtProgress(chapter, chapter, 0) == 0, "new chapters begin at battle one");
+            Check(Campaign.BattleAtProgress(chapter, chapter, 10) == boss, "ten wins unlock the boss");
+            Check(Campaign.BattleAtProgress(chapter + 1, chapter, 10) == 0, "locked chapters preview battle one");
+            var names = new HashSet<string>();
+            for (int battle = 0; battle <= boss; battle++)
+            {
+                var chapterInfo = Campaign.Chapters[chapter];
+                var enemyDeck = Campaign.EnemyDeck(chapter, battle);
+                Check(names.Add(Campaign.FoeName(chapter, battle)), "unique opponent in chapter " + chapter);
+                Check(Campaign.LegalDeck(enemyDeck, deckIds), "legal chapter deck " + chapter + "/" + battle);
+                if (battle == boss)
+                {
+                    Check(enemyDeck.SequenceEqual(Campaign.EnemyDeck(chapter)), "boss uses existing deck");
+                    continue;
+                }
+                Check(Campaign.FoeHealth(chapter, battle) < chapterInfo.Health, "skirmish health stays below boss");
+                Check(enemyDeck.All(id => !Catalog.Get(id).Legendary), "skirmish deck contains no legendary cards");
+                var skirmish = Create(chapterInfo.First, chapterInfo.Second, 37, Campaign.FoeHealth(chapter, battle),
+                    "A23", chapterInfo.Hero, Campaign.Starter, enemyDeck);
+                skirmish.Keep(Array.Empty<int>());
+                skirmish.Players[1].HeroPowerEnabled = false;
+                int actions = 0;
+                while (skirmish.Winner < 0 && actions++ < 1600)
+                {
+                    int side = skirmish.Turn;
+                    if (side == 1) Check(skirmish.Legal(side).All(move => move.Kind != ActionKind.Power), "skirmish rival has no hero power");
+                    var move = skirmish.ChooseAI(side, side == 1 ? 0 : 1);
+                    Check(move != null && skirmish.Apply(side, move), "skirmish AI can play legal turns");
+                }
+                Check(skirmish.Winner >= 0, "skirmish finishes");
+            }
+        }
+        Console.WriteLine("PASS campaign progression, 77 opponent decks, and 70 no-hero-power skirmishes.");
+
         int runs=0,wins=0; var past=new HashSet<string>(Campaign.Starter);
         
         for(int i=0;i<Campaign.Chapters.Length;i++)

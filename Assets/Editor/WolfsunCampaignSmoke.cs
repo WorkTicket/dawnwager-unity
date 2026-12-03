@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace Wolfsun.Editor
 {
     /// <summary>
-    /// Drives the current campaign UI: Campaign, Begin Battle, Keep Hand, a card when one is affordable, then End Turn.
+    /// Drives the current campaign UI: Campaign, Begin Skirmish, Keep Hand, a card when one is affordable, then End Turn.
     /// Menu: Dawnwager/Check Campaign in Play Mode.
     /// Batch: -executeMethod Wolfsun.Editor.WolfsunCampaignSmoke.RunBatch (exits 1 on failure, 0 on success).
     /// </summary>
@@ -135,14 +135,14 @@ namespace Wolfsun.Editor
             {
                 case Phase.Boot:
                     if (FindLabel("Campaign") != null) Go(Phase.OpenCampaign, 15);
-                    else if (FindLabel("Begin Battle") != null || FindLabel("Replay") != null) Go(Phase.BeginBattle, 15);
+                    else if (FindCampaignBattle() != null) Go(Phase.BeginBattle, 15);
                     break;
                 case Phase.OpenCampaign:
                     if (!Press(FindLabel("Campaign"))) return;
                     Go(Phase.BeginBattle, 15);
                     break;
                 case Phase.BeginBattle:
-                    var begin = FindLabel("Begin Battle") ?? FindLabel("Replay");
+                    var begin = FindCampaignBattle();
                     if (begin == null) return;
                     if (!Press(begin)) return;
                     Go(Phase.KeepHand, 20);
@@ -260,6 +260,9 @@ namespace Wolfsun.Editor
             string label = ButtonText(end);
             return label == "End Turn" || label == "Pass" || label == "End Round" || label == "Confirm End";
         }
+
+        private static Button FindCampaignBattle() =>
+            FindLabel("Begin Skirmish") ?? FindLabel("Challenge Boss") ?? FindLabel("Replay Boss");
 
         private static Button FindEndTurn()
         {

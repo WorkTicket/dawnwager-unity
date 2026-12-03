@@ -68,13 +68,14 @@ namespace Wolfsun
                     foreach(var e in enemies.Where(x=>x.Guard||!enemies.Any(y=>y.Guard)))
                         moves.Add(new Move(ActionKind.Attack,u.Key,u.Lane,e.Key));
             }
-            if(pilot.Charge>=2&&pilot.PowerRound!=Round)
+            if(pilot.HeroPowerEnabled&&pilot.Charge>=2&&pilot.PowerRound!=Round)
             {
-                switch(pilot.Hero)
+                string powerId=Hero.PowerFor(pilot.Hero);
+                switch(powerId)
                 {
                     case "A23":case "H23":
-                        foreach(var u in Units(p).Where(u=>pilot.Hero=="A23"?!u.Shield:u.Hp<u.Max))moves.Add(new Move(ActionKind.Power,-1,u.Lane,u.Key));
-                        if(pilot.Hero=="H23"&&pilot.Hp<pilot.MaxHp)moves.Add(new Move(ActionKind.Power));
+                        foreach(var u in Units(p).Where(u=>powerId=="A23"?!u.Shield:u.Hp<u.Max))moves.Add(new Move(ActionKind.Power,-1,u.Lane,u.Key));
+                        if(powerId=="H23"&&pilot.Hp<pilot.MaxHp)moves.Add(new Move(ActionKind.Power));
                         break;
                     case "M23":
                         for(int l=0;l<2;l++)if(Room(p,l))moves.Add(new Move(ActionKind.Power,-1,l));
@@ -143,7 +144,7 @@ namespace Wolfsun
                 case ActionKind.Power:
                     self.Charge-=2;self.PowerRound=Round;
                     Say(Hero.Info(self.Hero).Power+" invoked.","card-select");
-                    switch(self.Hero)
+                    switch(Hero.Info(self.Hero).PowerId)
                     {
                         case "A23":Shield(target);break;
                         case "M23":Summon("X02",p,m.Lane);break;
@@ -188,10 +189,11 @@ namespace Wolfsun
                 }
                 if(m.Kind==ActionKind.Power)
                 {
-                    if(Players[p].Hero=="J23")return t!=null&&!t.Shield&&t.Hp<=2?5.5f:1.4f;
-                    if(Players[p].Hero=="A23")return t!=null&&t.Lane==Contested?2f:.75f;
-                    if(Players[p].Hero=="H23")return (t==null?Players[p].Hp<21:t.Max-t.Hp>=2)?2.0f:.4f;
-                    if(Players[p].Hero=="L23")return t!=null&&t.Lane==Contested&&t.Attack>0?1.8f:-.5f;
+                    string powerId=Hero.PowerFor(Players[p].Hero);
+                    if(powerId=="J23")return t!=null&&!t.Shield&&t.Hp<=2?5.5f:1.4f;
+                    if(powerId=="A23")return t!=null&&t.Lane==Contested?2f:.75f;
+                    if(powerId=="H23")return (t==null?Players[p].Hp<21:t.Max-t.Hp>=2)?2.0f:.4f;
+                    if(powerId=="L23")return t!=null&&t.Lane==Contested&&t.Attack>0?1.8f:-.5f;
                     return 2.5f+(m.Lane==Contested?.6f:0);
                 }
                 var c=Catalog.Get(Players[p].Hand[m.Slot]);
