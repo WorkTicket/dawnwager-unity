@@ -12,7 +12,8 @@ namespace Wolfsun
         /// </summary>
         private void DrawGuideLine(List<Move> legal)
         {
-            if (match == null || match.Opening || match.Winner >= 0) return;
+            // The tutorial coach panel covers this corner and says the same thing in more detail.
+            if (match == null || match.Opening || match.Winner >= 0 || tutorialMatch) return;
             string head, sub;
             Color accent;
             if (match.Turn != Me)

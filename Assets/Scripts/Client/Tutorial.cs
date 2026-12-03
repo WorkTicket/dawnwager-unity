@@ -42,7 +42,20 @@ namespace Wolfsun
                 var legal = match.Legal(0);
                 bool canPlay = legal.Any(m => m.Kind == ActionKind.Play);
                 bool canAttack = legal.Any(m => m.Kind == ActionKind.Attack);
-                if (canPlay)
+                // Teach each idea at the moment it matters, not up front.
+                bool openLane = canAttack && Enumerable.Range(0, 2).Any(l => match.Units(0, l).Any() && !match.Units(1, l).Any());
+                bool prophecyDue = match.Prophecies.Any(p => !p.Spent && p.Round == match.Round);
+                if (prophecyDue)
+                {
+                    title = "A prophecy is due";
+                    body = "It changes the board this round. Read its card in the left panel before you commit your units.";
+                }
+                else if (openLane)
+                {
+                    title = "Open lane";
+                    body = "The enemy has no defenders in a lane where you have units. Attack the Bastion directly. Break it, or win 6 Seals, to win.";
+                }
+                else if (canPlay)
                 {
                     title = "Play a card";
                     body = "Click a bright card in your hand. Units fight, Orders cast once, Sites stay in their lane. Charge is your mana.";
