@@ -130,6 +130,9 @@ namespace Wolfsun
             if (roll < easy) return 0;
             return roll > 1 - hard ? 2 : 1;
         }
+        /// <summary>Plain-word difficulty of a fight, shown on the campaign map so the climb is visible.</summary>
+        public static string ThreatName(int battle) =>
+            battle >= SkirmishesPerChapter ? "Boss" : battle <= 2 ? "Gentle" : battle <= 5 ? "Fair" : battle <= 8 ? "Fierce" : "Deadly";
         public const double AiEasyStart = .6, AiEasyDrop = .07, AiHardStep = .14;
 
         /// <summary>Per-chapter nudge to skirmish Bastion health, because factions differ in how hard their cards hit.</summary>

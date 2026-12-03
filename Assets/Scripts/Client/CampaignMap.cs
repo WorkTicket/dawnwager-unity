@@ -130,13 +130,16 @@ namespace Wolfsun
                 string progress = battle == Campaign.SkirmishesPerChapter ? "Boss battle" :
                     "Battle " + (battle + 1) + " of " + Campaign.SkirmishesPerChapter;
                 SafeText(root, progress + " · " + Campaign.FoeName(index, battle) + " · " +
-                    Campaign.FoeHealth(index, battle) + " health", 62, 592, 460, 34, 22, EnemyCopper,
+                    Campaign.FoeHealth(index, battle) + " health · " + Campaign.ThreatName(battle), 62, 592, 460, 34, 22, EnemyCopper,
                     true, TextAnchor.MiddleLeft, 13);
                 for (int i = 0; i <= Campaign.SkirmishesPerChapter; i++)
                 {
                     string marker = i == Campaign.SkirmishesPerChapter ? "Campaign/EncounterBoss" :
                         i < battle || cleared ? "Foundry/SealLit" : "Foundry/SealDim";
-                    Pic(root, marker, 65 + 39 * i, 637, 27, 27, i <= battle ? Color.white : Quiet);
+                    // Seals warm from green to red along the chapter, so the climb to the boss reads at a glance.
+                    Color ramp = i == Campaign.SkirmishesPerChapter ? new Color(.86f, .22f, .2f, 1f)
+                        : Color.Lerp(new Color(.55f, .85f, .5f, 1f), new Color(.95f, .55f, .25f, 1f), i / (float)(Campaign.SkirmishesPerChapter - 1));
+                    Pic(root, marker, 65 + 39 * i, 637, 27, 27, i < battle || cleared ? ramp : i == battle ? Color.Lerp(ramp, Color.white, .35f) : new Color(ramp.r, ramp.g, ramp.b, .45f));
                 }
             }
             else
