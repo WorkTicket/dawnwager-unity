@@ -174,9 +174,9 @@ static class Program
         for (int chapter = 0; chapter < Campaign.Chapters.Length; chapter++)
         {
             int boss = Campaign.SkirmishesPerChapter;
-            Check(boss == 10 && Campaign.BattleAtProgress(chapter, chapter + 1, 0) == boss, "cleared saves replay bosses");
+            Check(boss == 9 && Campaign.BattleAtProgress(chapter, chapter + 1, 0) == boss, "cleared saves replay bosses");
             Check(Campaign.BattleAtProgress(chapter, chapter, 0) == 0, "new chapters begin at battle one");
-            Check(Campaign.BattleAtProgress(chapter, chapter, 10) == boss, "ten wins unlock the boss");
+            Check(Campaign.BattleAtProgress(chapter, chapter, Campaign.SkirmishesPerChapter) == boss, "nine wins unlock the boss");
             Check(Campaign.BattleAtProgress(chapter + 1, chapter, 10) == 0, "locked chapters preview battle one");
             var names = new HashSet<string>();
             for (int battle = 0; battle <= boss; battle++)

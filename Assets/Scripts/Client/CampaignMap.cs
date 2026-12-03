@@ -57,7 +57,7 @@ namespace Wolfsun
             var mains = CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray();
             var all = CampaignMeta.Encounters;
             ColorBox(root, "Map shade", 0, 128, 1920, 952, new Color(0, 0, 0, .18f));
-            Banner("Ragnarök", "Choose your route. Ten skirmishes open the road to each chapter boss.");
+            Banner("Ragnarök", "Choose your route. Nine skirmishes, each tougher than the last, open the road to the chapter boss.");
             if (string.IsNullOrEmpty(mapFocus) || all.All(e => e.Id != mapFocus))
                 mapFocus = (mains.FirstOrDefault(e => !EncounterCleared(e.Id)) ?? mains.Last()).Id;
 
@@ -122,7 +122,7 @@ namespace Wolfsun
                     var region = Pic(root, CampaignArt(index), 62, 400, 436, 180);
                     var uv = CampaignArtUv(11);
                     region.uvRect = new Rect(uv.x, uv.y + uv.height * .29f, uv.width, uv.height * .42f);
-                    var next = Mathf.Clamp(battle, 0, Campaign.SkirmishesPerChapter);
+                    var next = Campaign.ArtCell(Mathf.Clamp(battle, 0, Campaign.SkirmishesPerChapter));
                     CirclePortrait(root, CampaignArt(index), 366, 418, 122, HeroFrameArt(ch.Hero),
                         cropToFace: false, artUv: CampaignArtUv(next));
                 }

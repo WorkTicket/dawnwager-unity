@@ -76,17 +76,22 @@ namespace Wolfsun
         public static int ChapterAtProgress(int progress) => Math.Max(0, Math.Min(progress, Chapters.Length - 1));
         public static bool CanPlayChapter(int chapter, int progress) => chapter >= 0 && chapter < Chapters.Length && chapter <= progress;
 
-        public const int SkirmishesPerChapter = 10;
+        /// <summary>Nine skirmishes that grow steadily stronger, then the boss: ten battles in every chapter.</summary>
+        public const int SkirmishesPerChapter = 9;
+        /// <summary>The campaign atlases still hold ten skirmish portraits plus the boss; this one is no longer used (a fifth-fight foe that was cut).</summary>
+        public const int CutArtCell = 4;
+        /// <summary>Atlas cell (0-based) holding a battle's portrait: skirmishes skip the cut cell, the boss is always cell 10.</summary>
+        public static int ArtCell(int battle) => battle >= SkirmishesPerChapter ? 10 : battle < CutArtCell ? battle : battle + 1;
 
         private static readonly string[][] ChapterOpponents =
         {
-            new[] { "Lantern Runner", "Frostbank Trapper", "Ford Watcher", "Ice Oarsman", "Pier Carpenter", "Snowfield Scout", "Ferry Militia", "Breakwater Guard", "Hearth Warden", "Longboat Captain" },
-            new[] { "Bridge Squire", "Ring Smith", "Gate Lookout", "Hall Spear", "Shield Keeper", "Banner Warden", "Raven Marshal", "Valkyrie Escort", "White-Hall Veteran", "Horn Captain" },
-            new[] { "Grave Candle Bearer", "Barrow Drifter", "Lamp Tender", "Threshold Warden", "Kindly Dead", "Bone Listener", "Mound Crossing Guide", "Winter Witness", "Barrow Bailiff", "Guest of the Barrow" },
-            new[] { "Crag Rat", "Frost-Born Porter", "Basalt Whelp", "Outcrop Hunter", "Shore Reaver", "Ice-Maw Bruiser", "Gorge Keeper", "Granite Mother", "Old Road Raider", "Naglfar Helmsman" },
-            new[] { "Wolf Pup", "Crag Tracker", "Ironwood Whelp", "Chain Tinker", "Ravine Hunter", "Rime Brute", "Mountain-Back Bear", "Ironwood Brood Warden", "Wolf Keeper", "Chain Warder" },
-            new[] { "Ice-Road Pickpocket", "White Hare", "Wandering Double", "Mouth of Rumor", "Mask Bearer", "Borrowed Raven", "Promise Thief", "Ash-Mask Performer", "Treaty Keeper", "Winter Envoy" },
-            new[] { "Cinder Scout", "Ash Spear", "Smoke Runner", "Charcoal Smith", "Ember Hound", "Blackglass Guard", "Furnace Keeper", "Ash Captain", "Fire Jötunn", "Last Gate Warden" }
+            new[] { "Lantern Runner", "Frostbank Trapper", "Ford Watcher", "Ice Oarsman", "Snowfield Scout", "Ferry Militia", "Breakwater Guard", "Hearth Warden", "Longboat Captain" },
+            new[] { "Bridge Squire", "Ring Smith", "Gate Lookout", "Hall Spear", "Banner Warden", "Raven Marshal", "Valkyrie Escort", "White-Hall Veteran", "Horn Captain" },
+            new[] { "Grave Candle Bearer", "Barrow Drifter", "Lamp Tender", "Threshold Warden", "Bone Listener", "Mound Crossing Guide", "Winter Witness", "Barrow Bailiff", "Guest of the Barrow" },
+            new[] { "Crag Rat", "Frost-Born Porter", "Basalt Whelp", "Outcrop Hunter", "Ice-Maw Bruiser", "Gorge Keeper", "Granite Mother", "Old Road Raider", "Naglfar Helmsman" },
+            new[] { "Wolf Pup", "Crag Tracker", "Ironwood Whelp", "Chain Tinker", "Rime Brute", "Mountain-Back Bear", "Ironwood Brood Warden", "Wolf Keeper", "Chain Warder" },
+            new[] { "Ice-Road Pickpocket", "White Hare", "Wandering Double", "Mouth of Rumor", "Borrowed Raven", "Promise Thief", "Ash-Mask Performer", "Treaty Keeper", "Winter Envoy" },
+            new[] { "Cinder Scout", "Ash Spear", "Smoke Runner", "Charcoal Smith", "Blackglass Guard", "Furnace Keeper", "Ash Captain", "Fire Jötunn", "Last Gate Warden" }
         };
 
         public static int BattleAtProgress(int chapter, int completedChapters, int completedBattles) =>
@@ -97,7 +102,7 @@ namespace Wolfsun
             battle == SkirmishesPerChapter ? Chapters[chapter].Boss : ChapterOpponents[chapter][battle];
 
         /// <summary>
-        /// The ten skirmishes climb in strength from the first fight to the last, and the boss sits above all of them.
+        /// The nine skirmishes climb in strength from the first fight to the last, and the boss sits above all of them.
         /// Two dials rise together: the foe's Bastion health and how strong its deck is (see <see cref="EnemyDeck(int,int)"/>).
         /// </summary>
         public static int FoeHealth(int chapter, int battle)
@@ -109,7 +114,7 @@ namespace Wolfsun
         /// <summary>How weak the first skirmish deck is, as a share of the card pool skipped from the top (0 = full strength from the start).</summary>
         /// <summary>First and last skirmish deck strength per chapter (0 weakest, 1 the faction's best). Tuned so each chapter climbs evenly against the cards the player has by then.</summary>
         private static readonly float[] SkirmishDeckLow = { .10f, .50f, .55f, .50f, .50f, .70f, .55f };
-        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, .80f, 1.0f, .90f };
+        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, .80f, 1.0f, .84f };
 
         private static float CardQuality(Card card)
         {
@@ -132,7 +137,7 @@ namespace Wolfsun
         }
         /// <summary>Plain-word difficulty of a fight, shown on the campaign map so the climb is visible.</summary>
         public static string ThreatName(int battle) =>
-            battle >= SkirmishesPerChapter ? "Boss" : battle <= 2 ? "Gentle" : battle <= 5 ? "Fair" : battle <= 8 ? "Fierce" : "Deadly";
+            battle >= SkirmishesPerChapter ? "Boss" : battle <= 2 ? "Gentle" : battle <= 5 ? "Fair" : "Fierce";
         public const double AiEasyStart = .6, AiEasyDrop = .07, AiHardStep = .14;
 
         /// <summary>Per-chapter nudge to skirmish Bastion health, because factions differ in how hard their cards hit.</summary>

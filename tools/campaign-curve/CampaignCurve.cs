@@ -28,7 +28,7 @@ static class CampaignCurve
                 }
                 row.Add((100 * wins / games).ToString().PadLeft(3));
             }
-            Console.WriteLine("Ch" + (i + 1) + " hp" + c.Health + "  " + string.Join(" ", row.Take(10)) + "  | boss " + row[10]);
+            Console.WriteLine("Ch" + (i + 1) + " hp" + c.Health + "  " + string.Join(" ", row.Take(Campaign.SkirmishesPerChapter)) + "  | boss " + row[Campaign.SkirmishesPerChapter]);
             past.UnionWith(Campaign.Rewards(i));
         }
     }
