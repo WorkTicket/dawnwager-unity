@@ -313,7 +313,10 @@ namespace Wolfsun
             ChromePanel(root, "Heroes", 580, 400, 1280, 330, "Panel");
             OutlinedText(root, "Heroes · " + Mathf.Min(profile.progress, Campaign.Chapters.Length) + " / " + Campaign.Chapters.Length + " chapters cleared", 610, 408, 900, 40, 26, Gold, true, TextAnchor.MiddleLeft, 16);
             DrawHeroFactionTabs(610, 450, 1210);
-            var factionHeroes = Hero.All.Where(heroInfo => heroInfo.Faction == HeroPickerFaction).ToArray();
+            var realm = Faction.Of(HeroPickerFaction);
+            SafeText(root, "Realm leader · " + Hero.Info(realm.LeaderId).Name, 1420, 410, 400, 38, 20,
+                Muted, false, TextAnchor.MiddleRight, 13);
+            var factionHeroes = realm.Heroes;
             for (int i = 0; i < factionHeroes.Length; i++)
             {
                 var h = factionHeroes[i];

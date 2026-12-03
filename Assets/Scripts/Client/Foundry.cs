@@ -27,18 +27,19 @@ namespace Wolfsun
         private char heroPickerFaction;
         private char HeroPickerFaction => heroPickerFaction == '\0' ? Hero.Info(profile.hero).Faction : heroPickerFaction;
 
+        private static string FactionEmblem(char faction) => "FactionEmblems/" + faction;
+
         private void DrawHeroFactionTabs(float x, float y, float width)
         {
-            const string factions = "AMHJL";
-            float cell = width / factions.Length;
-            for (int i = 0; i < factions.Length; i++)
+            float cell = width / Faction.All.Length;
+            for (int i = 0; i < Faction.All.Length; i++)
             {
-                char faction = factions[i];
-                TableButton(Faction.NameOf(faction), x + i * cell, y, cell - 5, 30, () =>
+                var faction = Faction.All[i];
+                TableButton(faction.Name, x + i * cell, y, cell - 5, 30, () =>
                 {
-                    heroPickerFaction = faction;
+                    heroPickerFaction = faction.Letter;
                     Render();
-                }, true, faction == HeroPickerFaction);
+                }, true, faction.Letter == HeroPickerFaction, icon: FactionEmblem(faction.Letter));
             }
         }
 

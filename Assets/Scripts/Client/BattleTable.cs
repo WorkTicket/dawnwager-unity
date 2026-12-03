@@ -303,7 +303,15 @@ namespace Wolfsun
             float row = y + 190f * badgeScale + 6f;
             var nameChip = ColorBox(Table, "Hero name chip " + side, visLeft, row, visW, 28, new Color(.05f, .07f, .1f, .92f));
             ColorBox(nameChip, "Accent", 0, 0, 4, 28, side == Me ? AllySage : EnemyCopper);
-            OutlinedText(nameChip, name, 6, 0, visW - 10f, 28, 18, White, true, TextAnchor.MiddleCenter, 18);
+            string emblem = FactionEmblem(Hero.Info(pilot.Hero).Faction);
+            float nameLeft = 6f;
+            if (Texture(emblem) != null)
+            {
+                Pic(nameChip, emblem, 7, 2, 24, 24);
+                nameLeft = 34f;
+            }
+            OutlinedText(nameChip, name, nameLeft, 0, visW - nameLeft - 4f, 28, 18,
+                White, true, TextAnchor.MiddleCenter, 13);
             row += 32f;
             var gold = new Color(1f, .86f, .45f, 1f);
             Color sideTint = side == Me ? AllySage : EnemyCopper;

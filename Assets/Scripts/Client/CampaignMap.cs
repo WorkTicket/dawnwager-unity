@@ -106,12 +106,15 @@ namespace Wolfsun
             bool open = EncounterAvailable(enc);
             bool cleared = EncounterCleared(enc.Id);
             OutlinedText(root, enc.Name, 60, 296, 460, 54, 36, Gold, true, TextAnchor.MiddleLeft, 18);
-            SafeText(root, enc.IsOptional ? "Optional detour" : "Main route · chapter " + (MainIndex(enc) + 1), 62, 350, 460, 28, 20, Muted, false, TextAnchor.MiddleLeft, 12);
             string story;
             if (!enc.IsOptional)
             {
                 int index = MainIndex(enc);
                 var ch = Campaign.Chapters[Mathf.Clamp(index, 0, Campaign.Chapters.Length - 1)];
+                var realm = Faction.Of(ch.Hero[0]);
+                Pic(root, FactionEmblem(realm.Letter), 62, 346, 31, 31);
+                SafeText(root, realm.Name + " · Chapter " + (index + 1), 100, 350, 400, 28, 20,
+                    Muted, false, TextAnchor.MiddleLeft, 12);
                 story = cleared ? ch.After : ch.Before;
                 int battle = NextCampaignBattle(index);
                 if (Texture(CampaignArt(index)) != null)
@@ -136,7 +139,11 @@ namespace Wolfsun
                     Pic(root, marker, 65 + 39 * i, 637, 27, 27, i <= battle ? Color.white : Quiet);
                 }
             }
-            else story = "Special rule: " + enc.BossOrRule + ".";
+            else
+            {
+                SafeText(root, "Optional detour", 62, 350, 460, 28, 20, Muted, false, TextAnchor.MiddleLeft, 12);
+                story = "Special rule: " + enc.BossOrRule + ".";
+            }
             SafeText(root, story, 62, enc.IsOptional ? 420 : 676, 440, enc.IsOptional ? 280 : 96, 21,
                 White, false, TextAnchor.UpperLeft, 13);
             float y = 787;

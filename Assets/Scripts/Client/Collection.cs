@@ -82,13 +82,18 @@ namespace Wolfsun
         {
             Banner("Collection", owned.Count(id => Catalog.All.Any(c => c.Id == id && c.Faction != 'X' && c.Faction != 'P')) + " cards owned · click a card to add it, click a deck row to remove it");
             // filters
-            string[] labels = { "All", Faction.NameOf('A'), Faction.NameOf('M'), Faction.NameOf('J'), Faction.NameOf('H'), Faction.NameOf('L'), "Neutral" };
-            for (int i = 0; i < labels.Length; i++)
+            for (int i = 0; i <= FilterLetters.Length; i++)
             {
-                int f = i;
-                float tx = 50 + i * 128;
-                TextLink(labels[i], tx, 262, 140, 48, 25, filter == f ? Gold : Muted, () => { filter = f; collectionPage = 0; UiSound("tab"); Render(); });
-                if (filter == f) ColorBox(root, "Tab line", tx, 310, 100, 3, Gold);
+                int target = i;
+                char letter = i == 0 ? '\0' : FilterLetters[i - 1];
+                string label = i == 0 ? "All" : Faction.NameOf(letter);
+                string icon = Faction.Of(letter) == null ? null : FactionEmblem(letter);
+                TableButton(label, 50 + i * 126, 266, 120, 44, () =>
+                {
+                    filter = target;
+                    collectionPage = 0;
+                    Render();
+                }, true, filter == i, icon: icon);
             }
             TableButton(new[] { "Any cost", "Cost 0-2", "Cost 3-4", "Cost 5+" }[costFilter], 940, 266, 140, 44, () => { costFilter = (costFilter + 1) % 4; collectionPage = 0; UiSound("tab"); Render(); }, true, costFilter != 0);
             TableButton(ownedOnly ? "Owned only" : "Show all", 1090, 266, 140, 44, () => { ownedOnly = !ownedOnly; collectionPage = 0; Render(); }, true, ownedOnly);
@@ -154,7 +159,7 @@ namespace Wolfsun
         {
             ChromePanel(root, "Deck panel", 1396, 272, 500, 790, "Panel");
             DrawHeroFactionTabs(1416, 278, 460);
-            var factionHeroes = Hero.All.Where(hero => hero.Faction == HeroPickerFaction).ToArray();
+            var factionHeroes = Faction.Of(HeroPickerFaction).Heroes;
             for (int i = 0; i < factionHeroes.Length; i++)
             {
                 var hero = factionHeroes[i];

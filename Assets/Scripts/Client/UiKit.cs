@@ -248,7 +248,7 @@ namespace Wolfsun
         }
 
         private void TableButton(string text, float x, float y, float w, float h, Action click,
-            bool enabled = true, bool primary = false, Transform parent = null, bool pulse = false)
+            bool enabled = true, bool primary = false, Transform parent = null, bool pulse = false, string icon = null)
         {
             string family = primary ? "Primary" : "Secondary";
             // Battle buttons belong on the HUD canvas. While a menu is being built, root is that menu's canvas.
@@ -281,7 +281,17 @@ namespace Wolfsun
             bool critical = h >= 64f;
             if (critical) size = Mathf.Max(size, CriticalTextFloor);
             Color ink = enabled ? (primary ? InkOnGold : new Color32(241, 223, 174, 255)) : Quiet;
-            SafeText(rect, text, 16, 0, w - 32, h, size, ink, true, TextAnchor.MiddleCenter, 13, critical);
+            float textLeft = 16f, textRight = 16f;
+            if (!string.IsNullOrEmpty(icon) && Texture(icon) != null)
+            {
+                float iconSize = Mathf.Min(w < 100f ? 18f : 26f, h - 6f);
+                Pic(rect, icon, 5, (h - iconSize) / 2f, iconSize, iconSize,
+                    enabled ? Color.white : Quiet);
+                textLeft = iconSize + 8f;
+                textRight = 4f;
+            }
+            SafeText(rect, text, textLeft, 0, w - textLeft - textRight, h, size, ink,
+                true, TextAnchor.MiddleCenter, 13, critical);
             if (pulse && enabled) PulseEndTurn(rect, true);
         }
 
