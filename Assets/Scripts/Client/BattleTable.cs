@@ -68,6 +68,7 @@ namespace Wolfsun
             DrawPlayHistory();
             if (!match.Opening) DrawHand(legal);
             if (!match.Opening) DrawControls(legal, choices);
+            DrawGuideLine(legal);
             DrawTurnClock();
             DrawPlayConfirm();
             if (match.Opening) OpeningPanel();
