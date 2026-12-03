@@ -240,10 +240,12 @@ namespace Wolfsun
             // Soft ground shadow, warmed when the unit can act.
             Shade(tile, -12 * sc, 176 * sc - 4, 200 * sc, 46 * sc, new Color(0, 0, 0, .75f));
             if (picked || target || ready) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, target || picked ? .85f : .8f));
-            bool framed = Texture("BoardPortraits/" + unit.Card.Id) != null && UnitMedallion(tile, unit.Card.Id, mine, sc, tint);
-            if (!framed) FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 166 * sc, (TileW - 16) * sc, 23 * sc, tint);
+            string portrait = UnitArt(unit.Card.Id);
+            if (portrait.StartsWith("BoardPortraits/", StringComparison.Ordinal))
+                UnitMedallion(tile, unit.Card.Id, mine, sc, tint);
+            FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 176 * sc, (TileW - 16) * sc, 20 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
-            DrawBoardUnit(art, UnitArt(unit.Card.Id), sc, tint);
+            DrawBoardUnit(art, portrait, sc, tint);
             if (!reduceMotion && !unit.Spent) StartCoroutine(Breathe(art, unit.Key.GetHashCode() & 0x7FFFFFFF));
             Medal(tile, "Attack", unit.Attack.ToString(), -2 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Medal(tile, "Health", unit.Hp.ToString(), 120 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));

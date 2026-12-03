@@ -1,6 +1,6 @@
 # Dawnwager VFX integration handoff
 
-Implement and finish the mapped card VFX atlases in the Unity project. Keep the established ink-slate, brass, frost, and ember palette; the effects should read clearly over the 1920×1080 screen-space battle board without obscuring card art, unit names, stats, targeting, or rules. Do not replace the game’s existing bespoke fallback animations.
+Verify the mapped card VFX atlases in the Unity project. All 49 source PNGs and their Unity import metadata are committed on `claude/ui-rebuild`. Keep the established ink-slate, brass, frost, and ember palette; the effects should read clearly over the 1920×1080 screen-space battle board without obscuring card art, unit names, stats, targeting, or rules. Do not replace the game’s existing bespoke fallback animations.
 
 ## Runtime already wired
 
@@ -11,9 +11,9 @@ Implement and finish the mapped card VFX atlases in the Unity project. Keep the 
 - Additive sheets use `UI/Foundry VFX Additive`; alpha-blended smoke, dust, water, and frost use standard UI alpha blending.
 - Options already shows the required Vinish attribution. Keep it visible while any of these sheets ship.
 
-## Source asset import
+## Source asset reference
 
-Use the original Vinish.dev sheets listed below, under the publisher’s CC BY 4.0 terms. For each effect, open its category page, choose **View and download**, select the **2048 px** PNG sheet (8×8 cells, transparent, 30 fps), then save it under the exact `Assets/Resources/Art/VFX/<key>.png` path below. Do not trim, recolor, or flatten the alpha unless the change is recorded in the credits. Preset JSON files are optional; runtime uses the game manifest and fixed 8×8 / 30 fps timing.
+If a source file needs to be restored, use its copy from [the original asset commit](https://github.com/WorkTicket/dawnwager-unity/commit/5a652a5b837c3dff62a89767c28a63152f6f0730). The original Vinish.dev **2048 px** PNGs (8×8 cells, transparent, 30 fps) are licensed under CC BY 4.0 and live under the exact `Assets/Resources/Art/VFX/<key>.png` path below. Do not trim, recolor, or flatten the alpha unless the change is recorded in the credits. Preset JSON files are optional; runtime uses the game manifest and fixed 8×8 / 30 fps timing.
 
 | Effect | Unity file key | Publisher page |
 |---|---|---|

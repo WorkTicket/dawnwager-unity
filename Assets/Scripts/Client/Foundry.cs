@@ -20,7 +20,7 @@ namespace Wolfsun
         {
             string path = Foundry + "HeroFrame-" + id;
             if (Texture(path) != null) return path;
-            string factionFrame = Foundry + "HeroFrame-" + Hero.Info(id).PowerId;
+            string factionFrame = Foundry + "HeroFrame-" + Faction.Of(Hero.Info(id).Faction).LeaderId;
             return Texture(factionFrame) != null ? factionFrame : Foundry + "HeroFrame";
         }
 

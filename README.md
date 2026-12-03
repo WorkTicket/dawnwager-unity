@@ -1,14 +1,16 @@
 # Dawnwager
 
-An offline tactical card game aimed at Steam Early Access. Build a deck, cross the frozen bridge, and win back the dawn. Includes a guided tutorial, Road to Ragnarök campaign, Beacon Ladder (Casual/Ranked find-match with Ranked-sim AI fill), daily quests, and a 144-card collection. See `Steam/EA-ROADMAP.md`.
+An offline tactical card game aimed at Steam Early Access. Build a deck, cross the frozen bridge, and win back the dawn. Includes a guided tutorial, Road to Ragnarök campaign, Beacon Ladder (Casual/Ranked find-match with Ranked-sim AI fill), daily quests, and a 144 collectible cards. See `Steam/EA-ROADMAP.md`.
 
 ## Play and build
 
-1. Extract the archive and add the **Dawnwager-Unity** folder in Unity Hub with Unity **6000.0.61f1**.
+1. Extract the archive and add the **Dawnwager-Unity** folder in Unity Hub with Unity **6000.5.9f1**.
 2. Open `Assets/Scenes/TheLastDawn.unity` and press **Play**. For a larger in-editor preview, maximize the Game view.
 3. With Windows Build Support installed, select **Dawnwager → Build Windows Player**. Launch `Builds/Dawnwager-Windows/Dawnwager.exe`. Keep the executable and the rest of that folder together.
 
 The standalone player defaults to borderless fullscreen at the desktop resolution. **F11** and **Options → Display** switch between fullscreen and a resizable window. The backdrop covers the entire screen while the game keeps the controls inside a centered safe area. The Windows player checks for a save from the former WOLFSUN build if Dawnwager has no profile yet.
+
+See [the Unity art handoff](ArtBrief/CLAUDE-UNITY-ART-HANDOFF.md) for asset paths and import checks.
 
 ## Campaign and battle
 

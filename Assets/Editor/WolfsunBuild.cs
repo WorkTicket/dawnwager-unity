@@ -58,6 +58,7 @@ namespace Wolfsun.Editor
             Debug.Log("Built Builds/Dawnwager-Windows/Dawnwager.exe and verified its accompanying runtime files.");
         }
 
+        [MenuItem("Dawnwager/Check Art Imports")]
         public static void ImportSmoke()
         {
             Require<Texture2D>("Art/Foundry/DawnPass");
@@ -73,11 +74,23 @@ namespace Wolfsun.Editor
             Require<Font>("Body");
             Require<AudioClip>("Audio/Menu");
             Require<AudioClip>("Audio/Cards/A23");
-            foreach (var hero in Hero.All) Require<Texture2D>("Art/Foundry/Hero-" + hero.Id);
+            foreach (var faction in Faction.All)
+            {
+                Require<Texture2D>("Art/FactionEmblems/" + faction.Letter);
+                Require<Texture2D>("Art/Foundry/HeroFrame-" + faction.LeaderId);
+                Require<Texture2D>("Art/HeroBusts/" + faction.LeaderId);
+                Require<Texture2D>("Art/HeroPortraits/" + faction.LeaderId);
+            }
+            foreach (var hero in Hero.All) Require<Texture2D>("Art/HeroBusts/" + hero.Id);
+            for (int chapter = 1; chapter <= Campaign.Chapters.Length; chapter++)
+                Require<Texture2D>("Art/Campaign/Chapter-" + chapter.ToString("00"));
+            Require<Texture2D>("Art/Foundry/UnitTerrain");
+
             foreach (var card in Catalog.All)
             {
-                string group = card.Kind == Kind.Unit ? "Units" : card.Kind == Kind.Order ? "Cards" : "Places";
-                Require<Texture2D>("Art/" + group + "/" + (card.Id == "X11" ? "X02" : card.Id));
+                Require<Texture2D>("Art/CardFaces/" + card.Id);
+                if (card.Kind == Kind.Unit || card.Kind == Kind.Site)
+                    Require<Texture2D>("Art/BoardPortraits/" + card.Id);
                 string frame = "Art/Foundry/Card-" + card.Faction + "-" + card.Kind +
                                (card.Legendary && card.Kind == Kind.Unit ? "-Mythic" : "");
                 Require<Texture2D>(frame);

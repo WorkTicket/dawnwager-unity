@@ -43,8 +43,8 @@ namespace Wolfsun
             return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f);
         }
 
-        /// <summary>Draws the framed window behind a unit's cut-out. Returns false (and draws nothing) when the card has no painted scene.</summary>
-        private bool UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, Color tint)
+        /// <summary>Draws a faction-tinted window behind the painted unit cutout.</summary>
+        private void UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, Color tint)
         {
             if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); }
             float x = 10 * sc, y = 44 * sc, w = (TileW - 20) * sc, h = 138 * sc;
@@ -74,7 +74,6 @@ namespace Wolfsun
             keyline.sprite = ovalRim; keyline.color = new Color(.02f, .03f, .05f, .95f); keyline.raycastTarget = false;
             var rim = Box(tile, "Rim", x, y, w, h).gameObject.AddComponent<Image>();
             rim.sprite = ovalRim; rim.color = metal; rim.raycastTarget = false;
-            return true;
         }
     }
 }
