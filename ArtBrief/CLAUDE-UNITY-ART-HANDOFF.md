@@ -41,7 +41,7 @@ Runa appears as the Midgard realm leader and campaign opponent. The current play
 
 ### Campaign atlas order
 
-Each 1024 × 768 atlas is a **4-column × 3-row** sheet of 256 × 256 cells. Count across from the top left. Cells 1–10 are the ten skirmish opponents in play order, cell 11 is the boss, and cell 12 is the chapter landscape. Keep the same ordering used by `ChapterOpponents` in `Assets/Scripts/Core/Campaign.cs`.
+Each 1024 × 768 atlas is a **4-column × 3-row** sheet of 256 × 256 cells. Count across from the top left. Cells 1–10 hold ten skirmish portraits, cell 11 is the boss, and cell 12 is the chapter landscape. The campaign now plays **nine skirmishes plus the boss**, so cell 5 (the old fifth opponent) is skipped; `Campaign.ArtCell(battle)` maps each fight to its cell. Keep the order used by `ChapterOpponents` in `Assets/Scripts/Core/Campaign.cs`.
 
 | File | Chapter |
 |---|---|
@@ -55,7 +55,7 @@ Each 1024 × 768 atlas is a **4-column × 3-row** sheet of 256 × 256 cells. Cou
 
 ## Unity review
 
-1. Run **Dawnwager → Check Art Imports**, then **Dawnwager → Check Campaign in Play Mode**. Check that the chapter preview, battle portrait, and opponent name track the encounter. Compare the first and tenth skirmish and the boss against their atlas cells. Repeat in all seven chapters using a test profile.
+1. Run **Dawnwager → Check Art Imports**, then **Dawnwager → Check Campaign in Play Mode**. Check that the chapter preview, battle portrait, and opponent name track the encounter. Compare the first and ninth skirmish and the boss against their atlas cells. Repeat in all seven chapters using a test profile.
 2. In Collection and Career, check all five emblems and cycle through all four selectable heroes for each realm. Confirm portraits and frame apertures match in menus and battle. Use the Runa encounter to verify her portrait and Midgard frame.
 3. Play a humanoid Unit, an animal Unit, and a Site. Verify cutout edges, the painted terrain below Units, and that nameplates and stats stay readable in both lanes. Compare the card and played art for N06 Fisher of the Sound and inspect the completed N19–N24 and X01–X11 faces. Check Legendary foils with Reduce Motion both on and off.
 4. Follow the [VFX review checklist](VFX/CLAUDE-VFX-IMPLEMENTATION.md) for a targeted Order, Unit, Site, summon, and all six Prophecies. Check normal and additive blending, secondary layering, invalid plays, Reduce Motion, a missing atlas, and leaving battle during playback. Keep the original PNGs intact and the Options credit visible.
