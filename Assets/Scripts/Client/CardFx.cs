@@ -578,8 +578,6 @@ namespace Wolfsun
         {
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
             if (!layer || match == null || page != Page.Battle || reduceMotion) yield break;
-            float width = card.Kind == Kind.Site ? 120f : 240f;
-            if (TryStartCardVfx(layer, card.Id, at, Vector2.one * width)) yield break;
             StartCoroutine(UnitEntranceFx(layer, card, at));
         }
 
@@ -587,40 +585,10 @@ namespace Wolfsun
         private IEnumerator UnitEntranceFx(RectTransform layer, Card card, Vector2 at)
         {
             if (!layer || reduceMotion) yield break;
-            var pal = Pal(card.Faction);
-            int motif = Motif(card.Id);
-            float spin = motif % 2 == 0 ? 90f : -90f;
-            var list = new List<Spark>();
-            StartCoroutine(RunSparks(list, 1.6f));
-            StartCoroutine(RingFx(layer, at + new Vector2(0, -80f), 40f, card.Guard ? 430f : 300f, pal[0], .5f, spin));
-            StartCoroutine(Flash(layer, at, 300f, pal[1], .3f));
-            StartCoroutine(Pillar(layer, at, card.Legendary ? new Color(1f, .85f, .4f) : pal[0], card.Legendary ? .8f : .4f, card.Legendary ? 190f : 90f));
-            int count = 10 + motif % 8;
-            for (int i = 0; i < count; i++)
-            {
-                float a = i / (float)count * Mathf.PI * 2f + motif * .1f;
-                float speed = 140f + (motif % 5) * 30f + Random.value * 90f;
-                Emit(list, layer, at + new Vector2(0, -60f), new Vector2(Mathf.Cos(a) * speed, Mathf.Sin(a) * speed * .6f + 120f), Random.Range(.5f, .9f), Random.Range(14f, 28f), 3f, pal[0], pal[1], -260f);
-            }
-            if (card.Guard)
-            {
-                UiSound("card-play-site");
-                /* unit landings no longer shake the screen */
-                for (int i = 0; i < 10; i++)
-                    Emit(list, layer, at + new Vector2(Random.Range(-60f, 60f), -80f), new Vector2((i % 2 == 0 ? 1f : -1f) * Random.Range(120f, 260f), Random.Range(10f, 60f)), 1f, 46f, 140f,
-                        new Color(.62f, .55f, .46f, .5f), new Color(.4f, .36f, .3f, 0f));
-            }
-            if (card.Rush)
-            {
-                float side = motif % 2 == 0 ? -1f : 1f;
-                for (int i = 0; i < 9; i++)
-                    Emit(list, layer, at + new Vector2(side * 420f, Random.Range(-70f, 70f)), new Vector2(-side * Random.Range(1300f, 1900f), 0f), .3f, Random.Range(22f, 36f), 6f, Color.white, pal[0], 0f, Random.Range(0f, .1f), true);
-            }
-            if (card.Legendary)
-            {
-                StartCoroutine(Shake(10f));
-                StartCoroutine(LegendBanner(layer, card, pal[0]));
-            }
+            // One landing per unit: the drop-and-settle with its dust ring (SpawnReveal) is the whole animation, so the
+            // card art, name and numbers stay readable. Guard and Rush show as symbols on the tile, not as effects.
+            if (card.Guard) UiSound("card-play-site");
+            if (card.Legendary) StartCoroutine(LegendBanner(layer, card, Pal(card.Faction)[0]));
         }
 
         private IEnumerator LegendBanner(RectTransform layer, Card card, Color tint)
