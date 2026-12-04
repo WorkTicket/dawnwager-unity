@@ -56,18 +56,32 @@ namespace Wolfsun
         private IEnumerator StrikeLunge(RectTransform layer, string art, Vector2 from, Vector2 to, RectTransform realTile, Color accent, Card striker = null, RectTransform victimTile = null)
         {
             if (!layer || reduceMotion) yield break;
+            // The flying copy is a clone of the real tile, so it carries the same frame, figure, name and numbers as the unit
+            // it came from; a bare cut-out would swap the frame for a loose figure mid-attack.
+            RectTransform holder;
+            if (realTile)
+            {
+                holder = Instantiate(realTile.gameObject, layer, false).GetComponent<RectTransform>();
+                holder.name = "Striker";
+                holder.sizeDelta = realTile.sizeDelta;
+            }
+            else
+            {
+                holder = Box(layer, "Striker", 0, 0, TileW, TileH);
+                Shade(holder, -12, 176, 200, 46, new Color(0, 0, 0, .6f));
+                var body = Box(holder, "Art", 0, 0, TileW, 184);
+                DrawBoardUnit(body, art, 1f, Color.white);
+            }
+            var group = Ensure<CanvasGroup>(holder.gameObject);
+            group.alpha = 1f;
+            group.blocksRaycasts = false;
+            group.interactable = false;
             CanvasGroup realGroup = null;
             if (realTile)
             {
                 realGroup = Ensure<CanvasGroup>(realTile.gameObject);
                 realGroup.alpha = 0f;
             }
-            var holder = Box(layer, "Striker", 0, 0, TileW, TileH);
-            var group = holder.gameObject.AddComponent<CanvasGroup>();
-            group.blocksRaycasts = false;
-            Shade(holder, -12, 176, 200, 46, new Color(0, 0, 0, .6f));
-            var body = Box(holder, "Art", 0, 0, TileW, 184);
-            DrawBoardUnit(body, art, 1f, Color.white);
             // Pivot at the centre so scale and tilt look natural; anchored y is negative downwards.
             holder.pivot = new Vector2(.5f, .5f);
             Vector2 dir = to - from;
