@@ -214,7 +214,7 @@ namespace Wolfsun
             PollOnline();
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
-            if (keyboard != null) { BattleKeys(keyboard); FeedbackKeys(keyboard); }
+            if (keyboard != null) { BattleKeys(keyboard); FeedbackKeys(keyboard); TourKeys(keyboard); }
             if (presenting && page == Page.Battle && match != null && !ai)
             {
                 var pointer = Mouse.current;

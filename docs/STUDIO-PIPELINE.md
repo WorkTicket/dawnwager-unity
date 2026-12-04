@@ -20,3 +20,6 @@ No machine has compiled this client yet. A real pipeline needs a Unity build on 
 - Rules and balance changes ship with a test or a simulation result (`BALANCE-SIMULATION.md`, `CAMPAIGN-BALANCE.md`).
 - Anything the player sees is reviewed in Unity before merge. Screenshots or a recording go on the pull request.
 - Bump `BuildStamp` on every build handed to testers so bug reports name the build.
+
+## Screen tour (F9)
+Press F9 in a running build. The game saves a PNG of home, play, collection, story, career, skills and a tutorial battle (opening, 5 s, 12 s) to `tour-<build>` inside Unity's persistent data folder (the path is printed in the Console), plus `report.txt` listing text that does not fit, leaves the screen or overlaps other text. Send the folder with each build so reviews work from pictures.
