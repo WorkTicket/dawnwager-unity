@@ -237,20 +237,16 @@ namespace Wolfsun
             bool blocked = !mine && !target && choosing && selected == ActionKind.Attack && choices.Any(m => m.Kind == ActionKind.Attack && m.Target != 0);
             Color tint = blocked ? new Color(.45f, .45f, .5f, 1f) : unit.Spent ? new Color(.62f, .62f, .68f, 1f) : Color.white;
             Color glow = target ? (mine ? AllySage : EnemyCopper) : picked ? Gold : new Color(1f, .88f, .5f, 1f);
-            // Soft ground shadow, warmed when the unit can act.
-            Shade(tile, -12 * sc, 176 * sc - 4, 200 * sc, 46 * sc, new Color(0, 0, 0, .75f));
-            if (picked || target) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, .85f));
-            else if (ready) ColorBox(tile, "Ready bar", TileW * sc * .5f - 46 * sc, 213 * sc, 92 * sc, 4 * sc, new Color(1f, .88f, .5f, .95f));
+            // One shared rectangular frame; the border thickens in the action colour when the unit can be picked or struck.
+            UnitFrame(tile, unit.Card.Id, mine, sc, unit.Spent || blocked, target || picked ? glow : (Color?)null);
             string portrait = UnitArt(unit.Card.Id);
-            // Every unit gets the same frame, whatever art it uses.
-            UnitMedallion(tile, unit.Card.Id, mine, sc, unit.Spent || blocked);
-            FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 176 * sc, (TileW - 16) * sc, 20 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
             DrawBoardUnit(art, portrait, sc, tint);
+            if (ready) ColorBox(tile, "Ready bar", 4 * sc + 84 * sc - 46 * sc, 215 * sc, 92 * sc, 4 * sc, new Color(1f, .88f, .5f, .95f));
             Medal(tile, "Attack", unit.Attack.ToString(), -2 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Medal(tile, "Health", unit.Hp.ToString(), 120 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
-            Pic(tile, Foundry + "UnitPlate", 44 * sc, 180 * sc, 88 * sc, 30 * sc, new Color(1, 1, 1, .92f));
-            OutlinedText(tile, unit.Card.Name, 50 * sc, 182 * sc, 76 * sc, 26 * sc, Mathf.RoundToInt(14 * sc), unit.Card.Legendary ? Gold : White, true, TextAnchor.MiddleCenter, 8);
+            ColorBox(tile, "Name strip", 7 * sc, 182 * sc, 162 * sc, 27 * sc, new Color(.03f, .04f, .07f, .94f));
+            OutlinedText(tile, unit.Card.Name, 50 * sc, 182 * sc, 76 * sc, 27 * sc, Mathf.RoundToInt(14 * sc), unit.Card.Legendary ? Gold : White, true, TextAnchor.MiddleCenter, 8);
             // Status glyphs sit in the gap between the two stat medals, never over the painted figure.
             var marks = new List<(string glyph, Color color)>();
             if (unit.Guard) marks.Add(("◆", Frost));

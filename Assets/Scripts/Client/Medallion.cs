@@ -43,38 +43,27 @@ namespace Wolfsun
             return Sprite.Create(tex, new Rect(0, 0, n, n), new Vector2(.5f, .5f), 100f);
         }
 
-        /// <summary>Draws a faction-tinted window behind the painted unit cutout.</summary>
-        private void UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, bool dim)
+        /// <summary>
+        /// The board frame every unit shares: one plain rectangle with a single even border (gold for your units, copper for the foe's),
+        /// a dark ground tinted by faction behind the painted figure, and a soft drop shadow. No ovals, halos or glows.
+        /// </summary>
+        private void UnitFrame(RectTransform tile, string cardId, bool mine, float sc, bool dim, Color? edge)
         {
-            if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); }
-            float x = 10 * sc, y = 44 * sc, w = (TileW - 20) * sc, h = 138 * sc;
-
-            // soft drop shadow under the whole medallion
-            var shadow = Box(tile, "Medal shadow", x - 2 * sc, y + 3 * sc, w + 4 * sc, h + 2 * sc).gameObject.AddComponent<Image>();
-            shadow.sprite = ovalSolid; shadow.color = new Color(0, 0, 0, .4f); shadow.raycastTarget = false;
-
-            // the window: the scene art clipped to an oval
-            var window = Box(tile, "Window", x, y, w, h);
-            var cut = window.gameObject.AddComponent<Image>();
-            cut.sprite = ovalSolid; cut.raycastTarget = false;
-            var mask = window.gameObject.AddComponent<Mask>();
-            mask.showMaskGraphic = false;
-            // Same treatment for every unit: a deep window tinted by the card's faction, so figures read on a consistent ground.
+            float x = 4 * sc, w = 168 * sc, h = 212 * sc;
+            Color metal = mine ? new Color(1f, .84f, .46f, 1f) : new Color(.86f, .42f, .3f, 1f);
+            // A spent or blocked unit is dimmed by the same amount everywhere.
+            if (dim) metal = Color.Lerp(metal, new Color(.5f, .5f, .55f, 1f), .45f);
+            float b = 3 * sc;
+            // A unit you can pick or strike gets a thicker border in the action colour.
+            if (edge.HasValue) { metal = edge.Value; b = 5 * sc; }
+            ColorBox(tile, "Drop shadow", x + 4 * sc, 7 * sc, w, h, new Color(0, 0, 0, .42f));
+            ColorBox(tile, "Frame", x, 0, w, h, metal, true);
+            var ground = Box(tile, "Window", x + b, b, w - 2 * b, h - 2 * b);
             var pal = Pal(Catalog.Get(cardId).Faction);
             Color top = Color.Lerp(new Color(.05f, .06f, .09f, 1f), pal[0], .38f);
             Color bottom = Color.Lerp(new Color(.02f, .03f, .05f, 1f), pal[1], .14f);
-            Gradient(window, "Window ground", 0, 0, w, h, top, bottom, true);
-            Gradient(window, "Window light", 0, 0, w, h * .4f, new Color(1, 1, 1, .08f), new Color(1, 1, 1, 0f), true);
-            Gradient(window, "Window shade", 0, h * .45f, w, h * .55f, new Color(0, 0, 0, 0f), new Color(0, 0, 0, .5f), true);
-
-            // the rim: allegiance colour, bevelled, with a dark keyline outside
-            Color metal = mine ? new Color(1f, .84f, .46f, 1f) : new Color(.86f, .42f, .3f, 1f);
-            // One fixed colour per side; a spent or blocked unit is dimmed by the same amount everywhere.
-            if (dim) metal = Color.Lerp(metal, new Color(.5f, .5f, .55f, 1f), .45f);
-            var keyline = Box(tile, "Rim keyline", x - 3 * sc, y - 3 * sc, w + 6 * sc, h + 6 * sc).gameObject.AddComponent<Image>();
-            keyline.sprite = ovalRim; keyline.color = new Color(.02f, .03f, .05f, .95f); keyline.raycastTarget = false;
-            var rim = Box(tile, "Rim", x, y, w, h).gameObject.AddComponent<Image>();
-            rim.sprite = ovalRim; rim.color = metal; rim.raycastTarget = false;
+            Gradient(ground, "Ground", 0, 0, w - 2 * b, h - 2 * b, top, bottom, true);
+            Gradient(ground, "Light", 0, 0, w - 2 * b, (h - 2 * b) * .35f, new Color(1, 1, 1, .07f), new Color(1, 1, 1, 0f), true);
         }
     }
 }

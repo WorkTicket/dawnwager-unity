@@ -77,15 +77,7 @@ namespace Wolfsun
             var art = tile.Find("Art");
             RawImage figure = art ? art.GetComponentInChildren<RawImage>() : null;
             if (figure == null || figure.texture == null) return;
-            var mask = AlphaMask(figure.texture);
-            if (mask != null)
-            {
-                var filter = tile.gameObject.AddComponent<ShapedHit>();
-                filter.Figure = figure.rectTransform;
-                filter.Tile = tile;
-                filter.Mask = mask;
-                filter.LowerBand = .26f;
-            }
+            // Units are plain rectangles now, so the whole frame is clickable; only the hover outline uses the figure's shape.
             var silhouette = Silhouette(figure.texture);
             if (silhouette == null) return;
             var relay = Ensure<PointerRelay>(tile.gameObject);
