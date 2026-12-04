@@ -34,8 +34,12 @@ namespace Wolfsun
         private const int HandCardW = 204;
         private const int HandCardH = 289;
         private const int TileW = 176, TileH = 220;
-        private const float EnemyRowY = 302f, AllyRowY = 530f, EnemySiteY = 262f, AllySiteY = 744f;
-        private const float EnemyFoot = 478f, AllyFoot = 742f, EnemyScale = .9f, AllyScale = 1f;
+        // Both sides use one tile scale and mirror each other around the lane divider (MidY), so a unit sits in the same
+        // relative spot whoever owns it: the foe's row above the line, yours below it, each the same distance from it.
+        private const float UnitScale = .95f, MidY = 515f;
+        private const float EnemyFoot = 492f, AllyFoot = 724f, EnemyScale = UnitScale, AllyScale = UnitScale;
+        private const float EnemyRowY = EnemyFoot - 200f * UnitScale + 4f, AllyRowY = AllyFoot - 200f * UnitScale + 4f;
+        private const float EnemySiteY = 262f, AllySiteY = 744f;
 
         private static float RowY(int side) => side != Me ? EnemyRowY : AllyRowY;
         private static float SlotCx(int lane, int index) => LaneX[lane] + 26 + (LaneWidth - 52) / 3f * (index + .5f);
@@ -82,7 +86,7 @@ namespace Wolfsun
             TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
             TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
             // One quiet panel holds the match state top to bottom: round, seals, turn (with the clock), prophecy, then the last events.
-            ChromePanel(Hud, "Match panel", 24, 100, 282, 600, "Panel");
+            ChromePanel(Hud, "Match panel", 24, 100, 282, 424, "Panel");
             SafeText(Hud, "ROUND", 40, 112, 250, 24, 18, Quiet, true, TextAnchor.MiddleLeft, 18);
             OutlinedText(Hud, Mathf.Max(1, match.Round).ToString(), 40, 134, 250, 62, 52, Gold, true, TextAnchor.MiddleLeft, 30);
             OutlinedText(Hud, "Seals   " + match.Players[Me].Seals + " – " + match.Players[Foe].Seals + "   of 6", 40, 202, 250, 36, 26, White, true, TextAnchor.MiddleLeft, 18);
@@ -93,19 +97,15 @@ namespace Wolfsun
                 OutlinedText(Hud, match.Turn == Me ? "Your turn" : "Enemy turn", 40, 314, 250, 40, 28, match.Turn == Me ? AllySage : EnemyCopper, true, TextAnchor.MiddleLeft, 22);
             ColorBox(Hud, "Rule 2", 40, 416, 250, 1, new Color(1, 1, 1, .14f));
             var fresh = match.Prophecies.FirstOrDefault(p => !p.Spent);
-            string line = fresh == null ? "All prophecies spent" : (match.Round == fresh.Round ? "Prophecy now" : "Prophecy, round " + fresh.Round);
-            var note = SafeText(Hud, line + (fresh != null ? "\n" + fresh.Card.Name : "") +
-                "\n" + (match.Contested < 0 ? "No contested lane" : Lane(match.Contested) + " lane contested"), 40, 424, 250, 96, 22, Muted, false, TextAnchor.UpperLeft, 22);
+            SafeText(Hud, "NEXT PROPHECY", 40, 426, 250, 22, 16, Quiet, true, TextAnchor.MiddleLeft, 16);
+            string when = fresh == null ? "None left" : match.Round == fresh.Round ? "Happens now" : "Round " + fresh.Round;
+            var note = SafeText(Hud, fresh == null ? when : fresh.Card.Name + "\n" + when, 40, 450, 250, 60, 22, Muted, false, TextAnchor.UpperLeft, 20);
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
                 Click(note.rectTransform, () => { inspected = id; UiSound("open"); Render(); }, true, note).transition = Selectable.Transition.None;
                 BindPreview(note.rectTransform, id, null);
             }
-            ColorBox(Hud, "Rule 3", 40, 526, 250, 1, new Color(1, 1, 1, .14f));
-            var lines = match.Log.Skip(Mathf.Max(0, match.Log.Count - 3)).Select(b => b.Text).ToArray();
-            for (int i = 0; i < lines.Length; i++)
-                SafeText(Hud, lines[i], 40, 534 + i * 54, 250, 50, 22, i == lines.Length - 1 ? White : Muted, false, TextAnchor.UpperLeft, 22);
         }
 
         // ---------------------------------------------------------------- lanes (text labels only)
@@ -130,7 +130,7 @@ namespace Wolfsun
             ColorBox(Table, "Lane edge b", lx, zoneTop + zoneH - et, LaneWidth, et, rule);
             ColorBox(Table, "Lane edge l", lx, zoneTop, et, zoneH, rule);
             ColorBox(Table, "Lane edge r", lx + LaneWidth - et, zoneTop, et, zoneH, rule);
-            ColorBox(Table, "Lane divider " + lane, lx + 40, zoneTop + zoneH * .5f, LaneWidth - 80, 1, new Color(1f, 1f, 1f, .08f));
+            ColorBox(Table, "Lane divider " + lane, lx + 40, MidY, LaneWidth - 80, 1, new Color(1f, 1f, 1f, .08f));
             ColorBox(Table, "Lane header rule " + lane, lx + 16, zoneTop + 84, LaneWidth - 32, 1, new Color(1f, 1f, 1f, .1f));
             OutlinedText(Table, Lane(lane).ToUpperInvariant() + (contested ? "  ·  CONTESTED" : ""), lx + 130, zoneTop + 8, LaneWidth - 260, 30, 22, contested ? Gold : new Color32(228, 232, 234, 255), true, TextAnchor.MiddleCenter, 18);
             DrawSealSocket(lx + 24, zoneTop + 8, mine, mine >= theirs && mine > 0 ? AllySage : White);
@@ -148,11 +148,10 @@ namespace Wolfsun
             }
             // Open-lane cues: a lane with no defenders is where the Bastion can be struck, so say so in plain words on the empty row.
             bool myUnits = match.Units(Me, lane).Any(), foeUnits = match.Units(1 - Me, lane).Any();
-            float rowH = (zoneH * .5f - 90f);
-            if (myUnits && !foeUnits)
-                OutlinedText(Table, "OPEN LANE\nYour units can strike the Bastion", lx + 40, zoneTop + 90 + rowH * .5f - 34, LaneWidth - 80, 68, 22, AllySage, false, TextAnchor.MiddleCenter, 18, true);
+                        if (myUnits && !foeUnits)
+                OutlinedText(Table, "OPEN LANE\nYour units can strike the Bastion", lx + 40, EnemyRowY + TileH * UnitScale * .5f - 34, LaneWidth - 80, 68, 22, AllySage, false, TextAnchor.MiddleCenter, 18, true);
             else if (foeUnits && !myUnits)
-                OutlinedText(Table, "NO DEFENDERS\nThe foe can strike your Bastion", lx + 40, zoneTop + zoneH * .5f + 8 + rowH * .5f - 34, LaneWidth - 80, 68, 22, EnemyCopper, false, TextAnchor.MiddleCenter, 18, true);
+                OutlinedText(Table, "NO DEFENDERS\nThe foe can strike your Bastion", lx + 40, AllyRowY + TileH * UnitScale * .5f - 34, LaneWidth - 80, 68, 22, EnemyCopper, false, TextAnchor.MiddleCenter, 18, true);
             if (zone != null)
             {
                 string verb = zone.Kind == ActionKind.March ? "March " : zone.Kind == ActionKind.Power ? "Invoke in " : "Play in ";
@@ -240,14 +239,14 @@ namespace Wolfsun
             Color glow = target ? (mine ? AllySage : EnemyCopper) : picked ? Gold : new Color(1f, .88f, .5f, 1f);
             // Soft ground shadow, warmed when the unit can act.
             Shade(tile, -12 * sc, 176 * sc - 4, 200 * sc, 46 * sc, new Color(0, 0, 0, .75f));
-            if (picked || target || ready) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, target || picked ? .85f : .8f));
+            if (picked || target) Shade(tile, -4 * sc, 150 * sc, 184 * sc, 52 * sc, new Color(glow.r, glow.g, glow.b, .85f));
+            else if (ready) ColorBox(tile, "Ready bar", TileW * sc * .5f - 46 * sc, 213 * sc, 92 * sc, 4 * sc, new Color(1f, .88f, .5f, .95f));
             string portrait = UnitArt(unit.Card.Id);
-            if (portrait.StartsWith("BoardPortraits/", StringComparison.Ordinal))
-                UnitMedallion(tile, unit.Card.Id, mine, sc, tint);
+            // Every unit gets the same frame, whatever art it uses.
+            UnitMedallion(tile, unit.Card.Id, mine, sc, unit.Spent || blocked);
             FitSafe(tile, Foundry + "UnitTerrain", 8 * sc, 176 * sc, (TileW - 16) * sc, 20 * sc, tint);
             var art = Box(tile, "Art", 0, 0, TileW * sc, 184 * sc);
             DrawBoardUnit(art, portrait, sc, tint);
-            if (!reduceMotion && !unit.Spent) StartCoroutine(Breathe(art, unit.Key.GetHashCode() & 0x7FFFFFFF));
             Medal(tile, "Attack", unit.Attack.ToString(), -2 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Medal(tile, "Health", unit.Hp.ToString(), 120 * sc, 156 * sc, 58 * sc, Mathf.RoundToInt(28 * sc));
             Pic(tile, Foundry + "UnitPlate", 44 * sc, 180 * sc, 88 * sc, 30 * sc, new Color(1, 1, 1, .92f));
@@ -698,7 +697,6 @@ namespace Wolfsun
             if (canAct && endTurnArmed && !idle) label = "Confirm End";
             GoldPill(label, 40, 692, 220, 56, EndTurnPressed, canAct, idle);
             // Stay left of the West lane (x = 300) and wrap instead of running under the plate.
-            if (canAct) SafeText(Hud, "Space pass · 1-8 cards · Q power · R rules", 40, 754, 248, 56, 18, Quiet, false, TextAnchor.UpperLeft, 18);
         }
 
         private void EndTurnWithAutoCombat()

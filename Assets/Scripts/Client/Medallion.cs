@@ -44,7 +44,7 @@ namespace Wolfsun
         }
 
         /// <summary>Draws a faction-tinted window behind the painted unit cutout.</summary>
-        private void UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, Color tint)
+        private void UnitMedallion(RectTransform tile, string cardId, bool mine, float sc, bool dim)
         {
             if (ovalSolid == null) { ovalSolid = BuildOval(false); ovalRim = BuildOval(true); }
             float x = 10 * sc, y = 44 * sc, w = (TileW - 20) * sc, h = 138 * sc;
@@ -69,7 +69,8 @@ namespace Wolfsun
 
             // the rim: allegiance colour, bevelled, with a dark keyline outside
             Color metal = mine ? new Color(1f, .84f, .46f, 1f) : new Color(.86f, .42f, .3f, 1f);
-            metal = Color.Lerp(metal, tint, .35f);
+            // One fixed colour per side; a spent or blocked unit is dimmed by the same amount everywhere.
+            if (dim) metal = Color.Lerp(metal, new Color(.5f, .5f, .55f, 1f), .45f);
             var keyline = Box(tile, "Rim keyline", x - 3 * sc, y - 3 * sc, w + 6 * sc, h + 6 * sc).gameObject.AddComponent<Image>();
             keyline.sprite = ovalRim; keyline.color = new Color(.02f, .03f, .05f, .95f); keyline.raycastTarget = false;
             var rim = Box(tile, "Rim", x, y, w, h).gameObject.AddComponent<Image>();

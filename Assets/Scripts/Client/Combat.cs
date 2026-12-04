@@ -342,41 +342,11 @@ namespace Wolfsun
             if (!layer || reduceMotion) yield break;
             int power = striker != null ? Mathf.Clamp(striker.Attack, 1, 9) : 3;
             float weight = Mathf.Lerp(7f, 15f, power / 9f);
-            StartCoroutine(Shake(weight));
-            StartCoroutine(Burst(layer, at, accent, 8 + power, 240f + power * 25f));
-            StartCoroutine(RingFx(layer, at, 30f, 180f + power * 14f, accent, .32f, 0f));
-            StartCoroutine(Flash(layer, at, 240f + power * 18f, Color.white, .16f));
-            // Two crossing slash arcs, angled along the line of attack.
-            float baseAngle = Mathf.Atan2(dir.y, dir.x);
-            var bars = new List<RectTransform>();
-            for (int i = 0; i < 2; i++)
-            {
-                float a = baseAngle + (i == 0 ? .9f : -.9f);
-                var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (110f + power * 8f);
-                bars.Add(Bar(layer, at - d, at + d, 10f, new Color(accent.r, accent.g, accent.b, .75f)));
-                bars.Add(Bar(layer, at - d, at + d, 3f, Color.white));
-            }
-            StartCoroutine(FadeBars(bars, .03f, .2f));
+            // One clear beat: a short shake, a single ring where the blow lands, and the victim recoils.
+            // No full-screen flash, crossing slashes or particle clouds over the card art, so the numbers stay readable.
+            StartCoroutine(Shake(weight * .6f));
+            StartCoroutine(RingFx(layer, at, 30f, 150f + power * 8f, accent, .28f, 0f));
             if (victimTile) StartCoroutine(Recoil(victimTile, dir, weight));
-            // Faction flavour on top of the generic spark burst.
-            if (striker != null)
-            {
-                var list = new List<Spark>();
-                StartCoroutine(RunSparks(list, .9f));
-                var pal = Pal(striker.Faction);
-                for (int i = 0; i < 8; i++)
-                {
-                    Vector2 v = Random.insideUnitCircle * 260f + dir * 160f;
-                    switch (striker.Faction)
-                    {
-                        case 'J': Emit(list, layer, at, v, .5f, 24f, 4f, pal[1], pal[0], -200f, 0f, true); break;
-                        case 'H': Emit(list, layer, at, new Vector2(v.x * .3f, Mathf.Abs(v.y) * .6f + 40f), .8f, 34f, 8f, pal[0], new Color(pal[1].r, pal[1].g, pal[1].b, 0f)); break;
-                        case 'L': Emit(list, layer, at, v, .55f, 26f, 5f, pal[0], pal[1], 0f, 0f, true); break;
-                        case 'A': Emit(list, layer, at, v * 1.2f, .3f, 28f, 3f, Color.white, pal[1], 0f, 0f, true); break;
-                        default: Emit(list, layer, at, v, .5f, 22f, 4f, pal[1], pal[0], -420f, 0f, true); break;
-                    }
-                }
-            }
         }
 
         private Material AdditiveVfxMaterial()
