@@ -207,7 +207,7 @@ static class Program
                 Check(skirmish.Winner >= 0, "skirmish finishes");
             }
         }
-        Console.WriteLine("PASS campaign progression, 77 opponent decks, and 70 no-hero-power skirmishes.");
+        Console.WriteLine("PASS campaign progression, 60 opponent decks, and 54 no-hero-power skirmishes.");
 
         int runs=0,wins=0; var past=new HashSet<string>(Campaign.Starter);
         
@@ -247,7 +247,7 @@ static class Program
         Check(campMatch.Players[0].MaxHp == 29 && campMatch.Players[0].Hp == 29, "campaign MaxHp applied at match start");
         var casual = new Match(Campaign.Starter, Campaign.EnemyDeck(0), "A23", "M23", "P01", "P02", 12, 24, CampaignRules.Empty);
         Check(casual.Players[0].MaxHp == 24 && casual.Players[0].Hp == 24, "casual match ignores campaign rules");
-        Check(CampaignMeta.Encounters.Length >= 10, "encounters CSV/fallback loaded");
+        Check(CampaignMeta.Encounters.Length == 6 && CampaignMeta.Encounters.All(e => !e.IsOptional), "six chapter encounters CSV/fallback loaded");
         Check(CampaignMeta.Passives.Length == 18, "18 skill nodes");
         Check(CampaignMeta.Relics.Length == 4, "four test relics");
         var r1 = new CampaignRules(new[] { "R1" }, Array.Empty<string>(), "C01");

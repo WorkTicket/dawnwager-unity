@@ -60,9 +60,6 @@ namespace Wolfsun
             new Chapter("The Road to Hel","Hel, Keeper of the Names","H23","H23","The Long Wake","P04","P02",21,
                 "Hermóðr once rode this road to plead for Baldr. Hel agreed to release him if all things wept, but one voice refused. Seek a hearing with Hel before you ride to the final battle.",
                 "Hel lets the living leave. Baldr will return after the old world falls.","H23"),
-            new Chapter("Naglfar Sets Sail","The Mountain Host","J23","J21","Winter on Credit","P01","P03",22,
-                "Jörmungandr churns the sea and the ship Naglfar breaks loose. A host of giants comes ashore. Hold the landing long enough to reach Vígríðr.",
-                "The landing is won. Beyond the surf, the serpent rises and the giants march inland."),
             new Chapter("Fenrir at Vígríðr","Fenrir, Chainbreaker","J23","J23","Ferry of Giants","P05","P03",23,
                 "On Vígríðr, Fenrir swallows Odin. Víðarr steps forward to avenge his father. Hold the wolf’s attention while Víðarr closes in.",
                 "Víðarr avenges Odin. The wolf falls, and the plain grows quiet for a breath.","J23"),
@@ -88,7 +85,6 @@ namespace Wolfsun
             new[] { "Lantern Runner", "Frostbank Trapper", "Ford Watcher", "Ice Oarsman", "Snowfield Scout", "Ferry Militia", "Breakwater Guard", "Hearth Warden", "Longboat Captain" },
             new[] { "Bridge Squire", "Ring Smith", "Gate Lookout", "Hall Spear", "Banner Warden", "Raven Marshal", "Valkyrie Escort", "White-Hall Veteran", "Horn Captain" },
             new[] { "Grave Candle Bearer", "Barrow Drifter", "Lamp Tender", "Threshold Warden", "Bone Listener", "Mound Crossing Guide", "Winter Witness", "Barrow Bailiff", "Guest of the Barrow" },
-            new[] { "Crag Rat", "Frost-Born Porter", "Basalt Whelp", "Outcrop Hunter", "Ice-Maw Bruiser", "Gorge Keeper", "Granite Mother", "Old Road Raider", "Naglfar Helmsman" },
             new[] { "Wolf Pup", "Crag Tracker", "Ironwood Whelp", "Chain Tinker", "Rime Brute", "Mountain-Back Bear", "Ironwood Brood Warden", "Wolf Keeper", "Chain Warder" },
             new[] { "Ice-Road Pickpocket", "White Hare", "Wandering Double", "Mouth of Rumor", "Borrowed Raven", "Promise Thief", "Ash-Mask Performer", "Treaty Keeper", "Winter Envoy" },
             new[] { "Cinder Scout", "Ash Spear", "Smoke Runner", "Charcoal Smith", "Blackglass Guard", "Furnace Keeper", "Ash Captain", "Fire Jötunn", "Last Gate Warden" }
@@ -113,8 +109,8 @@ namespace Wolfsun
         public const float SkirmishHealthRamp = 1.1f;
         /// <summary>How weak the first skirmish deck is, as a share of the card pool skipped from the top (0 = full strength from the start).</summary>
         /// <summary>First and last skirmish deck strength per chapter (0 weakest, 1 the faction's best). Tuned so each chapter climbs evenly against the cards the player has by then.</summary>
-        private static readonly float[] SkirmishDeckLow = { .10f, .50f, .55f, .50f, .50f, .70f, .55f };
-        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, .80f, 1.0f, .84f };
+        private static readonly float[] SkirmishDeckLow = { .10f, .50f, .55f, .50f, .70f, .55f };
+        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, 1.0f, .84f };
 
         private static float CardQuality(Card card)
         {
@@ -141,9 +137,9 @@ namespace Wolfsun
         public const double AiEasyStart = .6, AiEasyDrop = .07, AiHardStep = .14;
 
         /// <summary>Per-chapter nudge to skirmish Bastion health, because factions differ in how hard their cards hit.</summary>
-        private static readonly int[] SkirmishHealthBonus = { 0, 0, 3, -2, -2, 4, 0 };
+        private static readonly int[] SkirmishHealthBonus = { 0, 0, 3, -2, 4, 0 };
         /// <summary>Boss deck strength, 0 to 1 of the best deck the faction can build. Negative keeps the themed deck.</summary>
-        private static readonly float[] BossStrength = { -1f, .70f, .85f, .65f, .68f, 1f, .74f };
+        private static readonly float[] BossStrength = { -1f, .70f, .85f, .68f, 1f, .74f };
 
         private static string[] QualityDeck(char faction, float strength, bool legends)
         {
@@ -193,9 +189,9 @@ namespace Wolfsun
                 case "M25": case "M26": case "M27": case "M28": return completedChapters >= 1;
                 case "A24": case "A25": case "A26": return completedChapters >= 2;
                 case "H24": case "H25": case "H26": return completedChapters >= 3;
-                case "J25": case "J26": return completedChapters >= 5;
-                case "L24": case "L25": case "L26": return completedChapters >= 6;
-                case "J24": return completedChapters >= 7;
+                case "J25": case "J26": return completedChapters >= 4;
+                case "L24": case "L25": case "L26": return completedChapters >= 5;
+                case "J24": return completedChapters >= 6;
                 default: return false;
             }
         }
@@ -212,12 +208,12 @@ namespace Wolfsun
             ("Wrong Side of the River", 19, "P01", "P02", "Wrong Side of the River"),
             ("Oathbreaker’s Debt", 23, "P02", "P03", "The Broken Oath")
         };
-        private static readonly string[] Pools={"MN","AN","HN","JN","JMN","LN","AHJMLN"};
+        private static readonly string[] Pools={"MN","AN","HN","JMN","LN","AHJMLN"};
         public static string[] Starter => Catalog.Deck("A01 A01 A02 A02 A03 A03 A05 A05 A06 A06 A09 A09 A10 A10 A11 A11 A12 A12 A14 A14 A19 A19 N01 N01 N03 N03 N06 N06 N11 N11");
         public static IEnumerable<string> Rewards(int chapter)
         {
             if(chapter==Chapters.Length-1)return Catalog.All.Where(c=>c.Faction!='X'&&c.Faction!='P').Select(c=>c.Id);
-            var pool=Pools[chapter];int ceiling=chapter<2?4:chapter<4?5:chapter<6?8:10;
+            var pool=Pools[chapter];int ceiling=chapter<2?4:chapter<3?5:chapter<5?8:10;
             var award=Catalog.All.Where(c=>pool.Contains(c.Faction)&&c.Cost<=ceiling).Select(c=>c.Id).ToList();
             if(Chapters[chapter].Unlock.Length>0)award.Add(Chapters[chapter].Unlock);
             return award;

@@ -23,7 +23,8 @@ namespace Wolfsun
         private bool CanContinueChapter => activeCampaignBattle >= 0 &&
             activeCampaignBattle < Campaign.SkirmishesPerChapter;
 
-        private static string CampaignArt(int index) => "Campaign/Chapter-" + (index + 1).ToString("00");
+        // Art files are numbered for the original seven chapters; Chapter-04 belonged to the cut Naglfar chapter.
+        private static string CampaignArt(int index) => "Campaign/Chapter-" + (index + (index >= 3 ? 2 : 1)).ToString("00");
 
         private static Rect CampaignArtUv(int index)
         {
@@ -47,7 +48,7 @@ namespace Wolfsun
         private void MigrateCampaignFromProgress()
         {
             // Derive completed main encounters from legacy chapter progress without replaying rewards.
-            var mains = CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray();
+            var mains = CampaignMeta.Encounters;
             var done = new HashSet<string>(profile.completedEncounters ?? Array.Empty<string>());
             for (int i = 0; i < profile.progress && i < mains.Length; i++)
                 done.Add(mains[i].Id);

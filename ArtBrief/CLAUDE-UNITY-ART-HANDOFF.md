@@ -24,7 +24,7 @@ Paths in this table start at `Assets/Resources/Art/`. Scripts are under `Assets/
 | Five dedicated battle portraits | `HeroPortraits/A23.png`, `M23.png`, `J23.png`, `H23.png`, `L23.png` | The realm leaders' battle crops. `BattleTable.cs` loads a dedicated crop before falling back to the same hero's bust. |
 | Five Norse hero frames | `Foundry/HeroFrame-<leader-id>.png` | `Foundry.cs` resolves a hero-specific frame first, then the hero's realm frame. `UiKit.cs` sets the frame aperture. |
 | Five realm emblems | `FactionEmblems/<realm-letter>.png` | Collection filters, hero selection, campaign chapter details, and battle nameplates. `Assets/Scripts/Core/Factions.cs` defines the realm and its leader. |
-| Seven campaign atlases | `Campaign/Chapter-01.jpg` through `Chapter-07.jpg` | Used in the campaign map and enemy battle badges. See `CampaignMap.cs`, `CampaignProgress.cs`, and `BattleTable.cs`. |
+| Six chapter atlases (files numbered 01–07; 04 is unused) | `Campaign/Chapter-01.jpg`–`03`, `05`–`07` | Used in the campaign map and enemy battle badges. See `CampaignMap.cs`, `CampaignProgress.cs`, and `BattleTable.cs`. |
 | 49 original card VFX atlases | `VFX/<effect-key>.png` | `CardVfx.cs` reads `Assets/Resources/Data/VfxByCard.json` for all 161 card IDs. Preserve the original 8 × 8 layout, top-left frame order at 30 fps, blend settings, and Vinish CC BY 4.0 credit. |
 
 ### Realm keys
@@ -48,14 +48,14 @@ Each 1024 × 768 atlas is a **4-column × 3-row** sheet of 256 × 256 cells. Cou
 | `Chapter-01.jpg` | Fimbulwinter |
 | `Chapter-02.jpg` | Heimdall’s Horn |
 | `Chapter-03.jpg` | The Road to Hel |
-| `Chapter-04.jpg` | Naglfar Sets Sail |
+| `Chapter-04.jpg` | Unused (cut Naglfar chapter) |
 | `Chapter-05.jpg` | Fenrir at Vígríðr |
 | `Chapter-06.jpg` | Loki at the Broken Bridge |
 | `Chapter-07.jpg` | Surtr’s Fire |
 
 ## Unity review
 
-1. Run **Dawnwager → Check Art Imports**, then **Dawnwager → Check Campaign in Play Mode**. Check that the chapter preview, battle portrait, and opponent name track the encounter. Compare the first and ninth skirmish and the boss against their atlas cells. Repeat in all seven chapters using a test profile.
+1. Run **Dawnwager → Check Art Imports**, then **Dawnwager → Check Campaign in Play Mode**. Check that the chapter preview, battle portrait, and opponent name track the encounter. Compare the first and ninth skirmish and the boss against their atlas cells. Repeat in all six chapters using a test profile.
 2. In Collection and Career, check all five emblems and cycle through all four selectable heroes for each realm. Confirm portraits and frame apertures match in menus and battle. Use the Runa encounter to verify her portrait and Midgard frame.
 3. Play a humanoid Unit, an animal Unit, and a Site. Verify cutout edges, the painted terrain below Units, and that nameplates and stats stay readable in both lanes. Compare the card and played art for N06 Fisher of the Sound and inspect the completed N19–N24 and X01–X11 faces. Check Legendary foils with Reduce Motion both on and off.
 4. Follow the [VFX review checklist](VFX/CLAUDE-VFX-IMPLEMENTATION.md) for a targeted Order, Unit, Site, summon, and all six Prophecies. Check normal and additive blending, secondary layering, invalid plays, Reduce Motion, a missing atlas, and leaving battle during playback. Keep the original PNGs intact and the Options credit visible.

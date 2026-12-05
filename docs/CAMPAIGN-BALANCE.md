@@ -16,15 +16,16 @@ A bot (Normal difficulty, the best deck the chapter rewards allow) plays 100 gam
 
 | Chapter | Skirmishes 1 to 9 | Boss |
 |---|---|---|
-| 1 | 99 99 100 100 100 100 93 85 72 | 48 |
-| 2 | 97 85 88 91 90 80 81 65 62 | 37 |
-| 3 | 99 98 96 99 98 95 94 92 84 | 44 |
-| 4 | 100 100 100 100 100 97 89 79 62 | 45 |
-| 5 | 100 99 100 100 98 97 87 83 73 | 34 |
-| 6 | 100 100 98 99 100 94 74 78 61 | 50 |
-| 7 | 100 100 100 100 100 96 94 92 68 | 57 |
+| 1 | 100 100 100 100 100 100 87 85 67 | 57 |
+| 2 | 97 80 90 95 92 82 82 70 65 | 45 |
+| 3 | 97 100 97 100 100 95 92 87 97 | 42 |
+| 4 | 100 97 100 100 97 95 82 77 67 | 15 |
+| 5 | 100 97 100 92 95 80 55 47 22 | 27 |
+| 6 | 100 100 100 100 100 92 95 92 65 | 52 |
 
-In every chapter the boss is harder than the last skirmish, and the skirmishes get harder from first to last.
+Six chapters (the Naglfar chapter was cut). Known rough spots: chapter 3's last skirmish is easier than its boss by a wide gap, chapter 4's boss (Fenrir) is very hard at 15%, and chapter 5's ninth skirmish dips to 22%. These need tuning with real play data.
+
+Skirmishes rise in difficulty overall; the bot numbers are noisy at 100 games per fight.
 
 ## Art mapping
 

@@ -207,7 +207,7 @@ namespace Wolfsun
         }
 
         /// <summary>Bumped with each pushed change so a tester can confirm which build they are looking at.</summary>
-        private const string BuildStamp = "ea-63";
+        private const string BuildStamp = "ea-64";
 
         private bool concedeArmed, refundArmed;
 
@@ -436,11 +436,7 @@ namespace Wolfsun
                 900, by, 360, 76, () => { if (won && CanContinueChapter) StartMatch(false); else LeaveOutcome(); }, true, true);
             if (won && CanContinueChapter) TableButton("Campaign Map", 1290, by, 270, 76, LeaveOutcome);
             if (duel && !tutorialMatch) TableButton("Play Again", 1290, by, 270, 76, () => StartMatch(true));
-            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 76, () =>
-            {
-                if (activeCampaignBattle >= 0) StartMatch(false);
-                else StartOptionalEncounter(activeEncounterId);
-            });
+            else if (!won && !duel && !tutorialMatch) TableButton("Try Again", 1290, by, 270, 76, () => StartMatch(false));
             else if (tutorialMatch) TableButton("Replay Tutorial", 1290, by, 270, 76, () => StartTutorial());
         }
 

@@ -4,41 +4,31 @@ using UnityEngine;
 
 namespace Wolfsun
 {
-    /// <summary>The Ragnarök map: seven main encounters along the river and three optional detours.</summary>
+    /// <summary>
+    /// The campaign: six chapters, each with its own map showing nine skirmishes that climb in strength and then the boss.
+    /// The map is the chapter's own painting with a route over it; each chapter's route has a different shape.
+    /// </summary>
     public sealed partial class Game
     {
-        private string mapFocus = "";
+        private int mapBattle = -1;
 
-        private static readonly Vector2[] MainNodes =
-        {
-            new Vector2(1260, 860), new Vector2(1060, 740), new Vector2(880, 630), new Vector2(860, 470),
-            new Vector2(1040, 350), new Vector2(1280, 300), new Vector2(1620, 230)
-        };
+        private static readonly string[] ChapterTabNames = { "Fimbulwinter", "Heimdall’s Horn", "Road to Hel", "Fenrir", "Loki", "Surtr’s Fire" };
 
-        private static Vector2 OptionalNode(string id)
+        private const float MapX = 580f, MapY = 300f, MapW = 1300f, MapH = 740f;
+
+        /// <summary>Ten route points (nine skirmishes and the boss), shaped differently for each chapter.</summary>
+        private static Vector2[] RoutePoints(int chapterIndex)
         {
-            switch (id)
+            var points = new Vector2[Campaign.SkirmishesPerChapter + 1];
+            float phase = chapterIndex * 1.15f, waves = 1f + (chapterIndex % 3) * .3f, amplitude = 150f + (chapterIndex % 2) * 40f;
+            for (int i = 0; i < points.Length; i++)
             {
-                case "O01": return new Vector2(1520, 740);
-                case "O02": return new Vector2(690, 540);
-                case "O04": return new Vector2(1400, 610);
-                case "O05": return new Vector2(660, 380);
-                default: return new Vector2(1240, 470);
+                float t = i / (float)(points.Length - 1);
+                float y = 670f + amplitude * Mathf.Sin(t * Mathf.PI * 2f * waves + phase);
+                points[i] = new Vector2(Mathf.Lerp(670f, 1780f, t), Mathf.Clamp(y, 450f, 900f));
             }
+            return points;
         }
-
-        private bool EncounterAvailable(CampaignEncounter enc)
-        {
-            if (!enc.IsOptional)
-            {
-                int index = Array.FindIndex(CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray(), e => e.Id == enc.Id);
-                return Campaign.CanPlayChapter(index, profile.progress);
-            }
-            return string.IsNullOrEmpty(enc.UnlockAfter) || EncounterCleared(enc.UnlockAfter);
-        }
-
-        private int MainIndex(CampaignEncounter enc) =>
-            Array.FindIndex(CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray(), e => e.Id == enc.Id);
 
         private void MapLine(Vector2 a, Vector2 b, bool lit)
         {
@@ -48,156 +38,116 @@ namespace Wolfsun
             line.anchoredPosition = new Vector2(a.x, -a.y);
             line.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(-d.y, d.x) * Mathf.Rad2Deg);
             var image = line.gameObject.AddComponent<UnityEngine.UI.Image>();
-            image.color = lit ? new Color(Brass.r, Brass.g, Brass.b, .9f) : new Color(1, 1, 1, .22f);
+            image.color = lit ? new Color(Brass.r, Brass.g, Brass.b, .95f) : new Color(1, 1, 1, .3f);
             image.raycastTarget = false;
         }
 
         private void Story()
         {
-            var mains = CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray();
-            var all = CampaignMeta.Encounters;
-            ColorBox(root, "Map shade", 0, 128, 1920, 952, new Color(0, 0, 0, .18f));
-            Banner("Ragnarök", "Choose your route. Nine skirmishes, each tougher than the last, open the road to the chapter boss.");
-            if (string.IsNullOrEmpty(mapFocus) || all.All(e => e.Id != mapFocus))
-                mapFocus = (mains.FirstOrDefault(e => !EncounterCleared(e.Id)) ?? mains.Last()).Id;
+            var mains = CampaignMeta.Encounters;
+            chapter = Mathf.Clamp(chapter, 0, mains.Length - 1);
+            Banner("Ragnarök", "Six chapters, each on its own map. Nine skirmishes, each tougher than the last, open the road to the boss.");
 
-            for (int i = 0; i + 1 < mains.Length && i + 1 < MainNodes.Length; i++)
-                MapLine(MainNodes[i], MainNodes[i + 1], EncounterCleared(mains[i].Id));
-            foreach (var opt in all.Where(e => e.IsOptional))
+            // Chapter tabs.
+            for (int i = 0; i < mains.Length; i++)
             {
-                var parent = all.FirstOrDefault(e => e.Id == opt.UnlockAfter);
-                int pi = parent != null ? MainIndex(parent) : -1;
-                if (pi >= 0 && pi < MainNodes.Length) MapLine(MainNodes[pi], OptionalNode(opt.Id), EncounterAvailable(opt));
+                int index = i;
+                bool open = Campaign.CanPlayChapter(i, profile.progress);
+                string label = (i + 1) + "  " + ChapterTabNames[Mathf.Min(i, ChapterTabNames.Length - 1)];
+                TableButton(label, MapX + i * 218f, 238f, 208f, 48f, open || true ? () => { chapter = index; mapBattle = -1; UiSound("tab"); Render(); } : (Action)null, open, i == chapter);
             }
-            foreach (var enc in all)
+
+            // This chapter's map: its own painting under a dark wash, with the route over it.
+            ColorBox(root, "Map frame", MapX - 3, MapY - 3, MapW + 6, MapH + 6, new Color(Brass.r, Brass.g, Brass.b, .9f));
+            string art = CampaignArt(chapter);
+            if (Texture(art) != null)
             {
-                Vector2 at;
-                if (enc.IsOptional) at = OptionalNode(enc.Id);
-                else { int i = MainIndex(enc); if (i < 0 || i >= MainNodes.Length) continue; at = MainNodes[i]; }
-                DrawMapNode(enc, at);
+                var ground = Pic(root, art, MapX, MapY, MapW, MapH);
+                var uv = CampaignArtUv(11);
+                float h = uv.height * (MapH / MapW) * (uv.width / uv.height);
+                ground.uvRect = new Rect(uv.x, uv.y + (uv.height - h) * .5f, uv.width, h);
             }
-            DrawEncounterPanel(all.First(e => e.Id == mapFocus));
+            else ColorBox(root, "Map ground", MapX, MapY, MapW, MapH, Ink);
+            ColorBox(root, "Map wash", MapX, MapY, MapW, MapH, new Color(.01f, .02f, .035f, .5f));
+
+            bool chapterCleared = chapter < profile.progress;
+            bool chapterOpen = Campaign.CanPlayChapter(chapter, profile.progress);
+            int next = NextCampaignBattle(chapter);
+            var route = RoutePoints(chapter);
+            for (int i = 0; i + 1 < route.Length; i++)
+                MapLine(route[i], route[i + 1], chapterCleared || i + 1 <= next);
+            for (int i = 0; i < route.Length; i++) DrawMapNode(i, route[i], next, chapterCleared, chapterOpen);
+            DrawEncounterPanel(mains[chapter], mapBattle >= 0 ? mapBattle : next);
         }
 
-        private void DrawMapNode(CampaignEncounter enc, Vector2 at)
+        private void DrawMapNode(int battle, Vector2 at, int next, bool chapterCleared, bool chapterOpen)
         {
-            bool open = EncounterAvailable(enc);
-            bool cleared = EncounterCleared(enc.Id);
-            bool focus = mapFocus == enc.Id;
-            float size = enc.IsOptional ? 78 : 96;
-            var node = Box(root, enc.Id, at.x - size / 2, at.y - size / 2, size, size);
-            if (focus) Pic(node, Foundry + "UnitTokenGlow", -size * .22f, -size * .22f, size * 1.44f, size * 1.44f, Gold);
-            string art = cleared ? "Campaign/NodePurchased" : open ? "Campaign/NodeAvailable" : "Campaign/NodeLocked";
-            Pic(node, art, 0, 0, size, size);
-            string icon = enc.IsOptional ? "Campaign/EncounterShrine" : "Campaign/EncounterBoss";
-            Pic(node, icon, size * .25f, size * .25f, size * .5f, size * .5f, open ? Color.white : new Color(.6f, .6f, .6f, 1));
-            if (cleared) Pic(node, Foundry + "SealLit", size * .58f, -8, size * .46f, size * .46f);
-            string name = enc.Name;
-            ColorBox(root, "Label back", at.x - 118, at.y + size / 2 + 3, 236, 28, new Color(.016f, .024f, .04f, .6f));
-            OutlinedText(root, name, at.x - 130, at.y + size / 2 + 2, 260, 30, 20, open ? White : Quiet, true, TextAnchor.MiddleCenter, 11);
-            string id = enc.Id;
-            Click(node, () => { mapFocus = id; UiSound("tab"); Render(); }).transition = UnityEngine.UI.Selectable.Transition.None;
+            bool boss = battle == Campaign.SkirmishesPerChapter;
+            bool cleared = chapterCleared || battle < next;
+            bool current = chapterOpen && !chapterCleared && battle == next;
+            bool focus = (mapBattle >= 0 ? mapBattle : next) == battle;
+            float size = boss ? 112 : 74;
+            var node = Box(root, "Battle " + (battle + 1), at.x - size / 2, at.y - size / 2, size, size);
+            if (current || focus) Pic(node, Foundry + "UnitTokenGlow", -size * .22f, -size * .22f, size * 1.44f, size * 1.44f, current ? Gold : new Color(Gold.r, Gold.g, Gold.b, .5f));
+            Pic(node, cleared ? "Campaign/NodePurchased" : current ? "Campaign/NodeAvailable" : "Campaign/NodeLocked", 0, 0, size, size);
+            if (boss) Pic(node, "Campaign/EncounterBoss", size * .25f, size * .25f, size * .5f, size * .5f, chapterOpen ? Color.white : new Color(.6f, .6f, .6f, 1));
+            else OutlinedText(node, (battle + 1).ToString(), 0, 0, size, size, 30, cleared || current ? White : Quiet, true, TextAnchor.MiddleCenter, 16);
+            if (cleared && !boss) Pic(node, Foundry + "SealLit", size * .6f, -6, size * .42f, size * .42f);
+            // Names alternate above and below the route so neighbours never overlap.
+            string name = Campaign.FoeName(chapter, battle);
+            float ly = battle % 2 == 0 ? at.y + size / 2 + 4 : at.y - size / 2 - 32;
+            ColorBox(root, "Label back", at.x - 112, ly + 1, 224, 28, new Color(.016f, .024f, .04f, .62f));
+            OutlinedText(root, name, at.x - 118, ly, 236, 30, 18, current ? Gold : cleared ? White : Muted, true, TextAnchor.MiddleCenter, 11);
+            int index = battle;
+            Click(node, () => { mapBattle = index; UiSound("tab"); Render(); }).transition = UnityEngine.UI.Selectable.Transition.None;
             HoverCue(node);
         }
 
-        private void DrawEncounterPanel(CampaignEncounter enc)
+        private void DrawEncounterPanel(CampaignEncounter enc, int battle)
         {
             ChromePanel(root, "Encounter", 40, 280, 500, 770, "PanelGold");
-            bool open = EncounterAvailable(enc);
-            bool cleared = EncounterCleared(enc.Id);
+            bool cleared = chapter < profile.progress;
+            bool open = Campaign.CanPlayChapter(chapter, profile.progress);
+            var ch = Campaign.Chapters[Mathf.Clamp(chapter, 0, Campaign.Chapters.Length - 1)];
             OutlinedText(root, enc.Name, 60, 296, 460, 54, 36, Gold, true, TextAnchor.MiddleLeft, 18);
-            string story;
-            if (!enc.IsOptional)
+            var realm = Faction.Of(ch.Hero[0]);
+            Pic(root, FactionEmblem(realm.Letter), 62, 346, 31, 31);
+            SafeText(root, realm.Name + " · Chapter " + (chapter + 1) + " of " + Campaign.Chapters.Length, 100, 350, 400, 28, 20, Muted, false, TextAnchor.MiddleLeft, 12);
+            if (Texture(CampaignArt(chapter)) != null)
             {
-                int index = MainIndex(enc);
-                var ch = Campaign.Chapters[Mathf.Clamp(index, 0, Campaign.Chapters.Length - 1)];
-                var realm = Faction.Of(ch.Hero[0]);
-                Pic(root, FactionEmblem(realm.Letter), 62, 346, 31, 31);
-                SafeText(root, realm.Name + " · Chapter " + (index + 1), 100, 350, 400, 28, 20,
-                    Muted, false, TextAnchor.MiddleLeft, 12);
-                story = cleared ? ch.After : ch.Before;
-                int battle = NextCampaignBattle(index);
-                if (Texture(CampaignArt(index)) != null)
-                {
-                    var region = Pic(root, CampaignArt(index), 62, 400, 436, 180);
-                    var uv = CampaignArtUv(11);
-                    region.uvRect = new Rect(uv.x, uv.y + uv.height * .29f, uv.width, uv.height * .42f);
-                    var next = Campaign.ArtCell(Mathf.Clamp(battle, 0, Campaign.SkirmishesPerChapter));
-                    CirclePortrait(root, CampaignArt(index), 366, 418, 122, HeroFrameArt(ch.Hero),
-                        cropToFace: false, artUv: CampaignArtUv(next));
-                }
-                else CirclePortrait(root, HeroArt(ch.Hero), 366, 418, 122, HeroFrameArt(ch.Hero));
-                string progress = battle == Campaign.SkirmishesPerChapter ? "Boss battle" :
-                    "Battle " + (battle + 1) + " of " + Campaign.SkirmishesPerChapter;
-                SafeText(root, progress + " · " + Campaign.FoeName(index, battle) + " · " +
-                    Campaign.FoeHealth(index, battle) + " health · " + Campaign.ThreatName(battle), 62, 592, 460, 34, 22, EnemyCopper,
-                    true, TextAnchor.MiddleLeft, 13);
-                for (int i = 0; i <= Campaign.SkirmishesPerChapter; i++)
-                {
-                    string marker = i == Campaign.SkirmishesPerChapter ? "Campaign/EncounterBoss" :
-                        i < battle || cleared ? "Foundry/SealLit" : "Foundry/SealDim";
-                    // Seals warm from green to red along the chapter, so the climb to the boss reads at a glance.
-                    Color ramp = i == Campaign.SkirmishesPerChapter ? new Color(.86f, .22f, .2f, 1f)
-                        : Color.Lerp(new Color(.55f, .85f, .5f, 1f), new Color(.95f, .55f, .25f, 1f), i / (float)(Campaign.SkirmishesPerChapter - 1));
-                    Pic(root, marker, 65 + 39 * i, 637, 27, 27, i < battle || cleared ? ramp : i == battle ? Color.Lerp(ramp, Color.white, .35f) : new Color(ramp.r, ramp.g, ramp.b, .45f));
-                }
+                var region = Pic(root, CampaignArt(chapter), 62, 400, 436, 180);
+                var uv = CampaignArtUv(11);
+                region.uvRect = new Rect(uv.x, uv.y + uv.height * .29f, uv.width, uv.height * .42f);
+                CirclePortrait(root, CampaignArt(chapter), 366, 418, 122, HeroFrameArt(ch.Hero),
+                    cropToFace: false, artUv: CampaignArtUv(Campaign.ArtCell(Mathf.Clamp(battle, 0, Campaign.SkirmishesPerChapter))));
             }
-            else
-            {
-                SafeText(root, "Optional detour", 62, 350, 460, 28, 20, Muted, false, TextAnchor.MiddleLeft, 12);
-                story = "Special rule: " + enc.BossOrRule + ".";
-            }
-            SafeText(root, story, 62, enc.IsOptional ? 420 : 676, 440, enc.IsOptional ? 280 : 96, 21,
-                White, false, TextAnchor.UpperLeft, 13);
+            else CirclePortrait(root, HeroArt(ch.Hero), 366, 418, 122, HeroFrameArt(ch.Hero));
+            bool isBoss = battle == Campaign.SkirmishesPerChapter;
+            string progress = isBoss ? "Boss battle" : "Battle " + (battle + 1) + " of " + Campaign.SkirmishesPerChapter;
+            SafeText(root, progress + " · " + Campaign.FoeName(chapter, battle) + " · " +
+                Campaign.FoeHealth(chapter, battle) + " health · " + Campaign.ThreatName(battle), 62, 592, 460, 34, 22, EnemyCopper,
+                true, TextAnchor.MiddleLeft, 13);
+            SafeText(root, cleared ? ch.After : ch.Before, 62, 640, 440, 140, 21, White, false, TextAnchor.UpperLeft, 13);
             float y = 787;
-            Label(root, "First clear rewards", 62, y, 440, 30, 22, Gold, true);
+            Label(root, "Chapter rewards", 62, y, 440, 30, 22, Gold, true);
             string reward = "+" + enc.FirstWinSkillPoints + " skill point" + (enc.FirstWinSkillPoints == 1 ? "" : "s");
             if (!string.IsNullOrEmpty(enc.Relic)) reward += " · relic: " + enc.Relic;
-            if (!enc.IsOptional && MainIndex(enc) == profile.progress) reward += " · new cards";
-            SafeText(root, cleared ? "Claimed — replays give no repeat rewards." : reward, 62, y + 32, 440, 56, 19, cleared ? Muted : White, false, TextAnchor.UpperLeft, 12);
+            if (chapter == profile.progress) reward += " · new cards";
+            SafeText(root, cleared ? "Claimed — replays give no repeat rewards." : reward + " (for beating the boss)", 62, y + 32, 440, 56, 19, cleared ? Muted : White, false, TextAnchor.UpperLeft, 12);
             Label(root, "Skill points to spend: " + UnspentSkillPoints(profile.hero), 62, y + 90, 440, 28, 19, Frost);
             if (!open)
             {
-                string needs = enc.IsOptional ? "Clear " + enc.UnlockAfter + " first." : "Clear the previous chapter first.";
-                Label(root, needs, 62, 960, 440, 30, 20, EnemyCopper, false, TextAnchor.MiddleCenter);
+                Label(root, "Clear the previous chapter first.", 62, 960, 440, 30, 20, EnemyCopper, false, TextAnchor.MiddleCenter);
                 TableButton("Locked", 60, 988, 220, 52, null, false);
             }
             else
             {
-                string id = enc.Id;
-                TableButton(enc.IsOptional ? (cleared ? "Replay Detour" : "Begin Battle") : cleared ? "Replay Boss" :
-                    NextCampaignBattle(MainIndex(enc)) == Campaign.SkirmishesPerChapter ? "Challenge Boss" : "Begin Skirmish", 60, 988, 250, 52, () =>
-                {
-                    if (enc.IsOptional) StartOptionalEncounter(id);
-                    else { chapter = MainIndex(enc); StartMatch(false); }
-                }, true, true);
+                int next = NextCampaignBattle(chapter);
+                string label = cleared ? "Replay Boss" : next == Campaign.SkirmishesPerChapter ? "Challenge Boss" : "Begin Battle " + (next + 1);
+                TableButton(label, 60, 988, 250, 52, () => StartMatch(false), true, true);
             }
             TableButton("Skills", 326, 988, 100, 52, () => Go(Page.Skills));
             TableButton("Deck", 436, 988, 96, 52, () => Go(Page.Collection));
-        }
-
-        private void StartOptionalEncounter(string encounterId)
-        {
-            var enc = CampaignMeta.Encounters.FirstOrDefault(e => e.Id == encounterId);
-            if (enc == null || !enc.IsOptional) return;
-            if (!string.IsNullOrEmpty(enc.UnlockAfter) && !EncounterCleared(enc.UnlockAfter)) return;
-            StopAllCoroutines();
-            if (!Campaign.LegalDeck(profile.deck, owned))
-            {
-                profile.deck = Campaign.Starter;
-                Save();
-            }
-            ResetMatchState();
-            returnPage = Page.Story;
-            duel = false;
-            tutorialMatch = false;
-            activeEncounterId = enc.Id;
-            var foe = CampaignMeta.OptionalFoe(enc.Id);
-            var rules = SnapshotCampaignRules(enc.Id);
-            match = new Match(profile.deck, Catalog.Deck(Catalog.ThemedDecks[foe.Deck]), profile.hero, foe.Hero, foe.First, foe.Second,
-                Environment.TickCount, foe.Health, rules);
-            Go(Page.Battle);
-            DealOpeningHand();
         }
     }
 }

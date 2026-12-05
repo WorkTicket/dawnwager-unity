@@ -237,8 +237,7 @@ namespace Wolfsun
                 }
                 else if(!duel&&!tutorialMatch)
                 {
-                    bool optionalRun=CampaignMeta.Encounters.Any(e=>e.Id==activeEncounterId&&e.IsOptional);
-                    bool firstMainClear=!optionalRun&&chapter==profile.progress;
+                                        bool firstMainClear=chapter==profile.progress;
                     if(firstMainClear)
                     {
                         profile.progress++;profile.campaignBattlesCleared=0;LoadOwned();

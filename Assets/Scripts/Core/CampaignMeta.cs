@@ -193,17 +193,11 @@ namespace Wolfsun
         private static CampaignEncounter[] FallbackEncounters() => new[]
         {
             new CampaignEncounter("C01", "Main", "Fimbulwinter", "Runa Ice Ferrier", "", 1, "Ferry Bell"),
-            new CampaignEncounter("C02", "Main", "Heimdalls Horn", "The Oathguard", "C01", 1, ""),
+            new CampaignEncounter("C02", "Main", "Heimdalls Horn", "The Oathguard", "C01", 1, "Frost Nail"),
             new CampaignEncounter("C03", "Main", "The Road to Hel", "Hel Keeper of the Names", "C02", 1, ""),
-            new CampaignEncounter("C04", "Main", "Naglfar Sets Sail", "The Mountain Host", "C03", 1, "Charred Coin"),
-            new CampaignEncounter("C05", "Main", "Fenrir at Vigridr", "Fenrir Chainbreaker", "C04", 1, ""),
-            new CampaignEncounter("C06", "Main", "Loki at the Broken Bridge", "Loki Oathbreaker", "C05", 1, ""),
-            new CampaignEncounter("C07", "Main", "Surtrs Fire", "Surtr the Coming Fire", "C06", 1, "Last Lantern"),
-            new CampaignEncounter("O01", "Optional", "The Frost Ford", "Start with a quiet Site in each lane", "C01", 1, "Frost Nail"),
-            new CampaignEncounter("O02", "Optional", "The Toll at Gjoll", "Enemy starts with one Guard in each lane", "C03", 1, "Ferry Bell"),
-            new CampaignEncounter("O03", "Optional", "The Buried Forge", "The first unit each side plays gains Shield", "C05", 1, "Charred Coin"),
-            new CampaignEncounter("O04", "Optional", "The Lantern Road", "Enemy Bastion starts with 4 extra health", "C02", 1, ""),
-            new CampaignEncounter("O05", "Optional", "The Long Ledger", "Both sides start with a Guard in the East lane", "C04", 2, ""),
+            new CampaignEncounter("C04", "Main", "Fenrir at Vigridr", "Fenrir Chainbreaker", "C03", 1, "Charred Coin"),
+            new CampaignEncounter("C05", "Main", "Loki at the Broken Bridge", "Loki Oathbreaker", "C04", 1, ""),
+            new CampaignEncounter("C06", "Main", "Surtrs Fire", "Surtr the Coming Fire", "C05", 1, "Last Lantern"),
         };
 
         private static CampaignPassive[] FallbackPassives() => new[]
