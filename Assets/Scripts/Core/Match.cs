@@ -38,6 +38,7 @@ namespace Wolfsun
         public int Hp=24, MaxHp=24, Charge, Seals, Fatigue;
         public int Dead, OmenDead, PowerRound;
         public string Hero;
+        public bool HeroPowerEnabled = true;
         public readonly List<string> Hand=new List<string>(), Pile=new List<string>(), Discard=new List<string>();
         public readonly List<Card> Graves=new List<Card>(), OmenGraves=new List<Card>();
         public readonly int[] Bonus=new int[2], Moved=new int[2];
@@ -73,7 +74,7 @@ namespace Wolfsun
         public int Turn {get;private set;}
         public int Winner {get;private set;}=-1;
         public int Contested => Round<2?-1:Round%2;
-        public int Capacity=>Math.Min(10,Round);
+        public int Capacity=>Math.Min(10,Round+1);
         public bool Opening {get;private set;}=true;
         public bool AwaitingSecondPass => passes == 1 && !Opening && Winner < 0;
         private readonly Queue<Action> pending=new Queue<Action>();
@@ -105,6 +106,7 @@ namespace Wolfsun
             }
             Prophecies[0]=new Prophecy{Card=Catalog.Get(first),Round=3};
             Prophecies[1]=new Prophecy{Card=Catalog.Get(second),Round=5};
+            ApplyEncounterStart();
         }
         private readonly bool[] openingHandChosen=new bool[2];
         public void Keep(IEnumerable<int> replace)
@@ -209,6 +211,7 @@ namespace Wolfsun
             var u=new Piece{Card=card,Side=p,Lane=lane,Key=nextKey++,Hp=card.Health,Max=card.Health,Power=card.Attack,
                 Guard=card.Guard,Born=Round,Spent=!card.Rush};
             Board.Add(u);
+            ForgeShield(u);
             return u;
         }
         private Piece Summon(string id,int p,int lane)

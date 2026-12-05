@@ -15,11 +15,29 @@ namespace Wolfsun
 
         private string skillFocusId;
         private string activeEncounterId = "";
+        private int activeCampaignBattle = -1;
+
+        private int NextCampaignBattle(int index) =>
+            Campaign.BattleAtProgress(index, profile.progress, profile.campaignBattlesCleared);
+
+        private bool CanContinueChapter => activeCampaignBattle >= 0 &&
+            activeCampaignBattle < Campaign.SkirmishesPerChapter;
+
+        // Art files are numbered for the original seven chapters; Chapter-04 belonged to the cut Naglfar chapter.
+        private static string CampaignArt(int index) => "Campaign/Chapter-" + (index + (index >= 3 ? 2 : 1)).ToString("00");
+
+        private static Rect CampaignArtUv(int index)
+        {
+            const float edge = 1f / 1024f;
+            return new Rect(index % 4 * .25f + edge, 1f - (index / 4 + 1) / 3f + edge,
+                .25f - 2f * edge, 1f / 3f - 2f * edge);
+        }
         private string[] pendingRelicChoices = Array.Empty<string>();
         private string pendingRelicEncounter = "";
 
         private void EnsureCampaignProfile()
         {
+            profile.campaignBattlesCleared = Mathf.Clamp(profile.campaignBattlesCleared, 0, Campaign.SkirmishesPerChapter);
             profile.completedEncounters = profile.completedEncounters ?? Array.Empty<string>();
             profile.ownedRelics = profile.ownedRelics ?? Array.Empty<string>();
             profile.equippedRelics = profile.equippedRelics ?? Array.Empty<string>();
@@ -30,7 +48,7 @@ namespace Wolfsun
         private void MigrateCampaignFromProgress()
         {
             // Derive completed main encounters from legacy chapter progress without replaying rewards.
-            var mains = CampaignMeta.Encounters.Where(e => !e.IsOptional).ToArray();
+            var mains = CampaignMeta.Encounters;
             var done = new HashSet<string>(profile.completedEncounters ?? Array.Empty<string>());
             for (int i = 0; i < profile.progress && i < mains.Length; i++)
                 done.Add(mains[i].Id);

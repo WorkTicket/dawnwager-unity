@@ -43,3 +43,7 @@ ServerData/
 *.p12
 credentials.json
 **/secrets/**
+
+# Server build output
+Server/**/bin/
+Server/**/obj/

@@ -1,8 +1,10 @@
+#pragma warning disable CS0414
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using Random = UnityEngine.Random;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
@@ -26,7 +28,7 @@ namespace Wolfsun
         }
         [Serializable] private sealed class Profile
         {
-            public int progress, wins, losses, sealsClaimed, embers;
+            public int progress, campaignBattlesCleared, wins, losses, sealsClaimed, embers, xp;
             public string hero="A23";
             public string[] deck=Campaign.Starter;
             public List<DeckSlot> loadouts=new List<DeckSlot>();
@@ -85,7 +87,8 @@ namespace Wolfsun
 
         private void Awake()
         {
-            Application.targetFrameRate=60;
+            StartErrorLog();
+            QualitySettings.vSyncCount=1;Application.targetFrameRate=-1;
 #if UNITY_STANDALONE_WIN && !UNITY_EDITOR
             ImportPreviousWindowsProfile();
 #endif
@@ -99,10 +102,12 @@ namespace Wolfsun
             score=gameObject.AddComponent<AudioSource>();score.loop=true;score.spatialBlend=0;
             sfx=gameObject.AddComponent<AudioSource>();sfx.spatialBlend=0;
             reduceMotion=PlayerPrefs.GetInt("wolfsun.reduceMotion",0)!=0;
+            turnTimerOn=PlayerPrefs.GetInt("wolfsun.turnTimer",1)!=0;
+            confirmPlays=PlayerPrefs.GetInt("wolfsun.confirmPlays",0)!=0;
+            shakeOn=PlayerPrefs.GetInt("wolfsun.shake",1)!=0;
             score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
             sfx.volume=PlayerPrefs.GetFloat("wolfsun.effects",.8f);
-            try{profile=JsonUtility.FromJson<Profile>(PlayerPrefs.GetString("wolfsun.profile",""))??new Profile();}
-            catch(ArgumentException){profile=new Profile();}
+            profile=LoadProfileSafely();
             profile.progress=Mathf.Clamp(profile.progress,0,Campaign.Chapters.Length);
             if(!UnlockedHero(profile.hero))profile.hero="A23";
             LoadOwned();
@@ -133,6 +138,7 @@ namespace Wolfsun
             scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
             if(FindAnyObjectByType<EventSystem>()==null)
                 new GameObject("Event System",typeof(EventSystem),typeof(InputSystemUIInputModule));
+            BuildBadgeTextures();
             CreateBackdrop(canvas.transform);
             var o=new GameObject("Stage",typeof(RectTransform));
             stage=o.GetComponent<RectTransform>();stage.SetParent(canvas.transform,false);
@@ -142,17 +148,46 @@ namespace Wolfsun
 
         private bool UnlockedHero(string id)
         {
-            return id=="A23"||Campaign.Chapters.Take(profile.progress).Any(c=>c.Unlock==id);
+            return Campaign.HeroUnlocked(id, profile.progress);
         }
         private void LoadOwned()
         {
             owned.Clear();
             foreach(var id in Campaign.Starter)owned.Add(id);
             for(int i=0;i<profile.progress;i++)foreach(var id in Campaign.Rewards(i))owned.Add(id);
+            ApplyFounders();
         }
         private void Save()
         {
+            string current=PlayerPrefs.GetString("wolfsun.profile","");
+            // Keep the previous good save so a corrupted write can be recovered on the next launch.
+            if(!string.IsNullOrEmpty(current))PlayerPrefs.SetString("wolfsun.profile.bak",current);
             PlayerPrefs.SetString("wolfsun.profile",JsonUtility.ToJson(profile));PlayerPrefs.Save();
+        }
+        private static Profile TryParseProfile(string json)
+        {
+            if(string.IsNullOrWhiteSpace(json))return null;
+            try
+            {
+                var loaded = JsonUtility.FromJson<Profile>(json);
+                if (loaded == null) return null;
+                loaded.hero = Hero.PlayableId(loaded.hero);
+                loaded.favoriteHero = Hero.PlayableId(loaded.favoriteHero);
+                loaded.loadouts = loaded.loadouts ?? new List<DeckSlot>();
+                loaded.skillBuilds = loaded.skillBuilds ?? new List<HeroSkillBuild>();
+                foreach (var loadout in loaded.loadouts) loadout.hero = Hero.PlayableId(loadout.hero);
+                foreach (var skillBuild in loaded.skillBuilds) skillBuild.hero = Hero.PlayableId(skillBuild.hero);
+                return loaded;
+            }
+            catch (ArgumentException) { return null; }
+        }
+        private Profile LoadProfileSafely()
+        {
+            var loaded=TryParseProfile(PlayerPrefs.GetString("wolfsun.profile",""));
+            if(loaded!=null)return loaded;
+            var backup=TryParseProfile(PlayerPrefs.GetString("wolfsun.profile.bak",""));
+            if(backup!=null){Debug.LogWarning("Dawnwager: save was unreadable, restored the previous backup.");return backup;}
+            return new Profile();
         }
         private void StoreDeck()
         {
@@ -168,36 +203,85 @@ namespace Wolfsun
             profile.deck=saved!=null&&Campaign.LegalDeck(saved.cards,owned)?saved.cards:Campaign.Recommend(owned,id);
             build=profile.deck.ToList();Save();status="Deck equipped for "+Hero.Info(id).Name+".";Render();
         }
+        // The local player's seat. Offline it is always 0; in an online match the server assigns it.
+        private static int mySeat;
+        private static int Me => mySeat;
+        private static int Foe => 1 - mySeat;
+
         private void Update()
         {
+            TickDuck();
+            PollOnline();
             var keyboard = Keyboard.current;
             if (keyboard != null && keyboard.f11Key.wasPressedThisFrame) ToggleFullscreen();
+            if (keyboard != null) { BattleKeys(keyboard); FeedbackKeys(keyboard); TourKeys(keyboard); }
+            if (presenting && page == Page.Battle && match != null && !ai)
+            {
+                var pointer = Mouse.current;
+                if ((pointer != null && pointer.leftButton.wasPressedThisFrame) || (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)) SkipPresentation();
+            }
+            if (dragLayer != null) RefreshDrag();
+            TickTurnClock();
             if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame || presenting) return;
             if(dragLayer){CancelDrag();return;}
+            if(showAbout){showAbout=false;Render();return;}
+            if(showFounders){showFounders=false;Render();return;}
             if(showRules){showRules=false;Render();return;}
-            if(settings){settings=false;PlayerPrefs.Save();Render();return;}
+            if(settings){settings=false;concedeArmed=false;quitArmed=false;PlayerPrefs.Save();Render();return;}
             if(inspected!=null||choosing){inspected=null;choosing=false;selected=ActionKind.Pass;Render();return;}
             if(page==Page.Home||page==Page.Battle){settings=true;Render();}
             else Go(Page.Home);
         }
 
+        private bool fadeNextRender;
+        private bool drawingModal;
         private void Go(Page destination)
         {
-            if(page==Page.Battle&&destination!=Page.Battle)StopAllCoroutines();
+            if(destination!=page&&!reduceMotion)fadeNextRender=true;
+            if(page==Page.Battle&&destination!=Page.Battle){StopAllCoroutines();ambientOn=false;ambientRunning=false;fuseRunning=false;fuseSparks.Clear();FinishMusicFade();ClearEffects();shaking=false;shakeEnergy=0f;if(stage){stage.anchoredPosition=Vector2.zero;stage.localRotation=Quaternion.identity;}}
+            if(destination!=Page.Play&&destination!=Page.Battle)AbortOnlineQueue();
+            if(destination==Page.Battle&&!onlineStarting&&online)LeaveOnline();
             if(destination!=Page.Play){queueSearching=false;queueStatus="";}
             if(destination!=Page.Home&&menuAmbience!=null&&menuAmbience.isPlaying)menuAmbience.Stop();
-            ai=false;presenting=false;showRules=false;page=destination;inspected=null;settings=false;status="";
-            if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;}
+            var previousPage=page;
+            ai=false;presenting=false;quitArmed=false;concedeArmed=false;refundArmed=false;showRules=false;showFounders=false;showAbout=false;page=destination;inspected=null;settings=false;status="";
+            if(destination!=Page.Battle&&destination!=Page.Outcome){tutorialMatch=false;onlineDuel=null;if(online)LeaveOnline();}
             if(destination!=Page.Battle)ResetPhaseAnnouncements();
             Render();
+            if(previousPage!=destination&&!reduceMotion)StartCoroutine(ScreenIn());
         }
+
+        /// <summary>A short fade and rise when a new screen opens.</summary>
+        private System.Collections.IEnumerator ScreenIn()
+        {
+            var target=root;
+            if(!target)yield break;
+            var group=Ensure<CanvasGroup>(target.gameObject);
+            var extras=new System.Collections.Generic.List<CanvasGroup>();
+            if(tableLayer)extras.Add(Ensure<CanvasGroup>(tableLayer.gameObject));
+            if(hudLayer)extras.Add(Ensure<CanvasGroup>(hudLayer.gameObject));
+            foreach(var extra in extras)extra.alpha=0f;
+            const float duration=.24f;
+            for(float t=0;t<duration&&target;t+=Time.unscaledDeltaTime)
+            {
+                float k=t/duration,e=1f-(1f-k)*(1f-k)*(1f-k);
+                group.alpha=e;
+                foreach(var extra in extras)if(extra)extra.alpha=e;
+                target.anchoredPosition=new Vector2(0,-16f*(1f-e));
+                yield return null;
+            }
+            if(target){group.alpha=1f;target.anchoredPosition=Vector2.zero;}
+            foreach(var extra in extras)if(extra)extra.alpha=1f;
+        }
+        private readonly System.Collections.Generic.HashSet<string> missingTextures = new System.Collections.Generic.HashSet<string>();
         private Texture2D Texture(string name)
         {
-            if (!textures.TryGetValue(name, out var tex) || tex == null)
-            {
-                tex = Resources.Load<Texture2D>("Art/" + name);
-                textures[name] = tex;
-            }
+            if (textures.TryGetValue(name, out var tex) && tex != null) return tex;
+            // Art that does not exist is remembered, so a board redraw does not hit Resources for it again every time.
+            if (missingTextures.Contains(name)) return null;
+            tex = Resources.Load<Texture2D>("Art/" + name);
+            if (tex == null) missingTextures.Add(name);
+            else textures[name] = tex;
             return tex;
         }
         private AudioClip Clip(string name)
@@ -209,32 +293,179 @@ namespace Wolfsun
         {
             if(string.IsNullOrEmpty(cue))return;
             var path=cue.Length==3&&char.IsDigit(cue[1])?"Cards/"+cue:cue;
-            var clip=Clip(path);if(clip)sfx.PlayOneShot(clip,path.StartsWith("Cards/")?.8f:.65f);
+            var clip=Clip(path);if(clip){sfx.PlayOneShot(clip,path.StartsWith("Cards/")?.8f:.65f);if(DuckCues.Contains(cue))DuckMusic(clip.length*.8f+.3f);}
         }
+        private AudioSource[] sfxPool;
+        private float duckUntil, duckDepth=1f, duckLevel=1f;
+        private static readonly HashSet<string> DuckCues=new HashSet<string>{"hero-hit","boss-intro","prophecy-reveal","fimbulwinter","defeat","rank-up","relic-reveal","beacon-claim","match-found"};
+
+        /// <summary>Dips the music under a big stinger or impact and lets it swell back.</summary>
+        private void DuckMusic(float seconds,float depth=.45f){duckUntil=Mathf.Max(duckUntil,Time.unscaledTime+seconds);duckDepth=Mathf.Min(duckDepth<1f&&Time.unscaledTime<duckUntil?duckDepth:1f,depth);}
+        private void TickDuck()
+        {
+            bool on=Time.unscaledTime<duckUntil;
+            duckLevel=Mathf.MoveTowards(duckLevel,on?duckDepth:1f,Time.unscaledDeltaTime*(on?6f:1.2f));
+            if(!on)duckDepth=1f;
+            if(score!=null&&musicFade==null)score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f)*duckLevel;
+        }
+        private int sfxPoolNext;
+        private int hitVariant;
+
+        /// <summary>One-shot with a little pitch and volume variation from a small pool, so repeated impacts never sound identical.</summary>
+        private void SoundVaried(string cue, float pitchJitter = .06f, float pitchBias = 0f)
+        {
+            if(string.IsNullOrEmpty(cue)||sfx==null)return;
+            if(cue=="unit-hit"){string[] hits={"unit-hit","unit-hit-2","unit-hit-3"};cue=hits[hitVariant++%hits.Length];}
+            var path=cue.Length==3&&char.IsDigit(cue[1])?"Cards/"+cue:cue;
+            var clip=Clip(path);if(!clip)return;
+            if(sfxPool==null)
+            {
+                sfxPool=new AudioSource[8];
+                for(int i=0;i<sfxPool.Length;i++){sfxPool[i]=gameObject.AddComponent<AudioSource>();sfxPool[i].spatialBlend=0;sfxPool[i].playOnAwake=false;}
+            }
+            var source=sfxPool[sfxPoolNext++%sfxPool.Length];
+            source.pitch=1f+pitchBias+Random.Range(-pitchJitter,pitchJitter);
+            source.volume=sfx.volume*(path.StartsWith("Cards/")?.8f:.65f)*Random.Range(.88f,1f);
+            source.PlayOneShot(clip);
+            if(DuckCues.Contains(cue))DuckMusic(Mathf.Min(1.8f,clip.length*.8f+.3f),.55f);
+        }
+
+        private AudioSource score2;
+        private Coroutine musicFade;
+
+        /// <summary>Switches the score with a 1.5 s equal-power crossfade instead of cutting.</summary>
         private void Music(string cue)
         {
             if(musicName==cue)return;
-            musicName=cue;score.clip=Clip(cue);if(score.clip)score.Play();
+            musicName=cue;
+            var clip=Clip(cue);
+            if(!clip)return;
+            if(!score.isPlaying||reduceMotion){score.clip=clip;score.Play();return;}
+            if(musicFade!=null)StopCoroutine(musicFade);
+            musicFade=StartCoroutine(CrossfadeMusic(clip));
         }
+
+        /// <summary>If a crossfade was cut short by StopAllCoroutines, settle on the incoming track at full volume.</summary>
+        private void FinishMusicFade()
+        {
+            if(musicFade==null||score2==null)return;
+            musicFade=null;
+            var old=score;score=score2;score2=old;
+            old.Stop();old.volume=0f;
+            score.volume=PlayerPrefs.GetFloat("wolfsun.music",.62f);
+        }
+
+        private IEnumerator CrossfadeMusic(AudioClip clip)
+        {
+            if(score2==null){score2=gameObject.AddComponent<AudioSource>();score2.loop=true;score2.spatialBlend=0;}
+            float target=score.volume>0f?score.volume:PlayerPrefs.GetFloat("wolfsun.music",.6f);
+            score2.clip=clip;score2.volume=0f;score2.Play();
+            const float duration=1.5f;
+            var outgoing=score;
+            for(float t=0;t<duration;t+=Time.unscaledDeltaTime)
+            {
+                float k=t/duration;
+                outgoing.volume=target*Mathf.Cos(k*Mathf.PI*.5f);
+                score2.volume=target*Mathf.Sin(k*Mathf.PI*.5f);
+                yield return null;
+            }
+            outgoing.Stop();outgoing.volume=0f;
+            score2.volume=target;
+            score=score2;score2=outgoing;
+            musicFade=null;
+        }
+        // How often and how long the screen is rebuilt; the F9 tour writes this into its report so a Unity run gives real numbers.
+        private int renderCount, battleRenderCount, renderRequests;
+        private double renderMsTotal, battleRenderMsTotal, renderMsMax;
+        private bool renderWanted;
+
+        /// <summary>
+        /// Ask for a rebuild at the end of this frame. Several requests in one frame cost one rebuild. Use it from click
+        /// handlers that do nothing with the new screen afterwards; code that needs the new pieces at once calls Render().
+        /// </summary>
+        private void RenderSoon() { renderRequests++; renderWanted = true; }
+
         private void Render()
+        {
+            renderWanted = false;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            RenderNow();
+            watch.Stop();
+            double ms = watch.Elapsed.TotalMilliseconds;
+            renderCount++; renderMsTotal += ms; if (ms > renderMsMax) renderMsMax = ms;
+            if (page == Page.Battle) { battleRenderCount++; battleRenderMsTotal += ms; }
+        }
+
+        private string RenderReport() =>
+            "Rebuilds: " + renderCount + " (" + battleRenderCount + " on the battle board), " + renderRequests + " deferred requests, " +
+            (renderCount > 0 ? (renderMsTotal / renderCount).ToString("0.0") : "0") + " ms average, " + renderMsMax.ToString("0.0") + " ms worst.";
+
+        private void RenderNow()
         {
             CancelDrag();
             ClearCardPreview();
             viewportShades.Clear();
+            tableLayer=null;
+            hudLayer=null;
+            if(stage)stage.anchoredPosition=Vector2.zero;
             if(root)
             {
                 root.gameObject.SetActive(false);
                 Destroy(root.gameObject);
             }
             root=Box(stage,"Screen",0,0,1920,1080);
-            // Fresh start: no client UI. Core rules remain in Assets/Scripts/Core.
-            ColorBox(root,"Blank",0,0,1920,1080,Ink);
-            Label(root,"Dawnwager",80,80,800,80,48,White,true);
-            Label(root,"UI cleared. Core rules only.",80,180,1000,40,22,Muted);
-            Label(root,"Match · Catalog · Campaign · Abilities wired under Assets/Scripts/Core.",80,240,1400,40,18,Muted);
-            inspected=null;
-            settings=false;
-            showRules=false;
+            if(underFx)underFx.SetSiblingIndex(Mathf.Max(0,root.GetSiblingIndex()-1));
+            RaiseTopLayers();
+            bool openingFade=fadeNextRender;
+            if(fadeNextRender){fadeNextRender=false;FadeLayer(root);}
+            UpdateBackdrop();
+            if(page!=Page.Home&&page!=Page.Battle&&page!=Page.Outcome)Nav();
+            switch(page)
+            {
+                case Page.Home:Home();break;
+                case Page.Story:Story();break;
+                case Page.Collection:Collection();break;
+                case Page.Battle:Battle();break;
+                case Page.Outcome:Outcome();break;
+                case Page.Play:PlayHub();break;
+                case Page.Career:Career();break;
+                case Page.Skills:SkillTree();break;
+            }
+            if(page==Page.Home)TryMenuAmbience();
+            Music(page==Page.Battle?(!duel&&!tutorialMatch&&chapter==Campaign.Chapters.Length-1?"Boss":"Battle")
+                :page==Page.Story||page==Page.Skills?"Campaign":"Menu");
+            DrawModals();
+            if(openingFade){FadeLayer(tableLayer);FadeLayer(hudLayer);}
+        }
+
+        /// <summary>Menus sit on their own canvas above the battle layers and below toasts.</summary>
+        private void DrawModals()
+        {
+            bool any=inspected!=null||showRules||showFounders||showAbout||settings;
+            if(!any)return;
+            var screen=root;
+            var modal=Box(screen,"Modals",0,0,1920,1080);
+            MountCanvas(modal,SortModal,true);
+            var previous=drawingModal;
+            drawingModal=true;
+            root=modal;
+            try
+            {
+                if(inspected!=null)Inspect();
+                if(showRules)RulesOverlay();
+                if(showFounders)FoundersOverlay();
+                if(showAbout)AboutOverlay();
+                if(settings)Settings();
+            }
+            finally{drawingModal=previous;root=screen;}
+        }
+
+        private void FadeLayer(RectTransform target)
+        {
+            if(!target)return;
+            var group=Ensure<CanvasGroup>(target.gameObject);
+            group.alpha=0f;
+            StartCoroutine(FadeIn(group,.22f));
         }
         private RectTransform Box(Transform parent,string name,float x,float y,float w,float h)
         {
@@ -269,18 +500,42 @@ namespace Wolfsun
         }
         private RectTransform ColorBox(Transform parent,string name,float x,float y,float w,float h,Color fill,bool hit=false)
         {var box=Box(parent,name,x,y,w,h);Fill(box,fill,hit);return box;}
-        private Text Label(Transform parent,string words,float x,float y,float w,float h,int size,Color color,bool formal=false,TextAnchor anchor=TextAnchor.MiddleLeft)
+        /// <summary>Body copy never draws under 18px. Health, attack, cost and other in-match numbers never draw under 22px.</summary>
+        private const int BodyTextFloor = 18;
+        private const int CriticalTextFloor = 22;
+
+        /// <summary>Floor in CanvasScaler reference pixels (the 1920×1080 layout), not screen pixels and not a parent scale.</summary>
+        private int TextFloor(Transform parent, bool critical)
         {
+            return critical ? CriticalTextFloor : BodyTextFloor;
+        }
+
+        private Text Label(Transform parent,string words,float x,float y,float w,float h,int size,Color color,bool formal=false,TextAnchor anchor=TextAnchor.MiddleLeft, bool micro=false, bool critical=false)
+        {
+            if(!micro)
+            {
+                int floor=TextFloor(parent, critical);
+                if(size<floor)size=floor;
+                // A line shorter than the face clips descenders. Grow only that box.
+                if(h>0f&&h<size+6f)h=size+6f;
+            }
             var o=Box(parent,words,x,y,w,h);
             var t=o.gameObject.AddComponent<Text>();t.font=formal?titleFont:bodyFont;
             t.text=words;t.fontSize=size;t.color=color;t.alignment=anchor;t.raycastTarget=false;
             t.horizontalOverflow=HorizontalWrapMode.Wrap;t.verticalOverflow=VerticalWrapMode.Truncate;
             return t;
         }
+        /// <summary>Unity's == null aware GetOrAdd; the ?? operator misses destroyed/missing components in the Editor.</summary>
+        private static T Ensure<T>(GameObject go) where T:Component
+        {
+            var c=go.GetComponent<T>();
+            return c?c:go.AddComponent<T>();
+        }
         private Button Click(RectTransform rect,Action action,bool enabled=true,Graphic graphic=null)
         {
             // Unity allows only one Graphic on a GameObject. Clickable panels can already have an Image.
-            graphic=graphic??rect.GetComponent<Graphic>()??Fill(rect,new Color(0,0,0,.012f),true);
+            if(!graphic)graphic=rect.GetComponent<Graphic>();
+            if(!graphic)graphic=Fill(rect,new Color(0,0,0,.012f),true);
             graphic.raycastTarget=true;
             var b=rect.gameObject.AddComponent<Button>();b.targetGraphic=graphic;b.interactable=enabled;
             if(action!=null)b.onClick.AddListener(()=>action());

@@ -71,6 +71,7 @@ namespace Wolfsun
                 quest.claimed = true;
                 profile.embers += quest.rewardEmbers;
                 status = "Daily complete · +" + quest.rewardEmbers + " Embers";
+                Toast("Quest complete", quest.label + " · +" + quest.rewardEmbers + " Embers", Gold);
                 UnlockAchievement("daily_" + id);
             }
         }
@@ -79,10 +80,57 @@ namespace Wolfsun
         {
             if (profile.unlockedAchievements.Contains(id)) return;
             profile.unlockedAchievements = profile.unlockedAchievements.Concat(new[] { id }).ToArray();
+            var named = AchievementList.FirstOrDefault(a => a.id == id);
+            if (named.id != null) Toast("Achievement", named.name + " — " + named.text, AllySage);
+        }
+
+        // ---------------------------------------------------------------- player level and match rewards
+
+        private struct MatchReward { public int embers, xp, levelBefore, levelAfter, levelEmbers; public string unlock; }
+        private MatchReward lastReward;
+
+        private static int XpForLevel(int level) => 100 + 40 * level;
+
+        /// <summary>Splits total XP into a level, the XP inside it and the XP that level needs.</summary>
+        private static void LevelOf(int xp, out int level, out int into, out int need)
+        {
+            level = 1; need = XpForLevel(level);
+            while (xp >= need) { xp -= need; level++; need = XpForLevel(level); }
+            into = xp;
+        }
+
+        private void GrantMatchReward(bool won, int sealsDelta)
+        {
+            LevelOf(profile.xp, out int before, out _, out _);
+            int streakBonus = won ? Mathf.Min(5, profile.winStreak) * 5 : 0;
+            var reward = new MatchReward { embers = (won ? 30 : 10) + streakBonus, xp = (won ? 60 : 25) + Mathf.Max(0, sealsDelta) * 5, levelBefore = before };
+            profile.xp += reward.xp;
+            profile.embers += reward.embers;
+            LevelOf(profile.xp, out int after, out _, out _);
+            reward.levelAfter = after;
+            for (int level = before + 1; level <= after; level++)
+            {
+                reward.levelEmbers += 60;
+                profile.embers += 60;
+                if (level % 5 == 0)
+                {
+                    // Every fifth level unlocks the next card back for free.
+                    foreach (var path in CardBackCatalog)
+                        if (!profile.unlockedCardBacks.Contains(path))
+                        {
+                            profile.unlockedCardBacks = profile.unlockedCardBacks.Concat(new[] { path }).ToArray();
+                            reward.unlock = "New card back unlocked";
+                            break;
+                        }
+                }
+            }
+            if (after > before) Toast("Level " + after, "+" + reward.levelEmbers + " Embers" + (reward.unlock != null ? " · " + reward.unlock : ""), Gold);
+            lastReward = reward;
         }
 
         private void RecordMatchEnd(bool won, bool wasDuel, int sealsDelta)
         {
+            GrantMatchReward(won, sealsDelta);
             if (won) profile.wins++;
             else if (match != null && match.Winner != 2) profile.losses++;
             if (sealsDelta > 0)

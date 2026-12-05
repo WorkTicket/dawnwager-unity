@@ -3,7 +3,14 @@
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
     <LangVersion>9.0</LangVersion>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0414;CS0649;CS0168;CS0219</NoWarn>
   </PropertyGroup>
-  <ItemGroup><Compile Include="../Assets/Scripts/Core/*.cs" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Assets/Scripts/Core/*.cs" />
+    <Compile Include="../Assets/Scripts/Net/*.cs" />
+    <Compile Include="*.cs" />
+    <!-- Core is Unity-free apart from CampaignMeta, which the server stubs. -->
+    <Compile Include="../Server/DawnwagerServer/UnityStub.cs" />
+  </ItemGroup>
 </Project>

@@ -17,7 +17,8 @@ namespace Wolfsun
             ["Unchain"] = "Costs 1 less Charge per enemy Seal, up to the stated discount.",
             ["Exhaust"] = "An exhausted unit can't strike or march until it is readied.",
             ["Recall"] = "Return the unit to its owner’s hand. Generated units disappear instead.",
-            ["Revive"] = "Return an eligible fallen unit to the board at full health."
+            ["Revive"] = "Return an eligible fallen unit to the board at full health.",
+            ["Shift"] = "Move the next prophecy one round earlier or later, if its timing allows. Cards also say delay (later) or advance (earlier)."
         };
 
         // The rules engine resolves these secondary choices automatically.

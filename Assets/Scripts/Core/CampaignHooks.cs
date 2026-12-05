@@ -121,5 +121,37 @@ namespace Wolfsun
             if (Rules == null || Rules == CampaignRules.Empty) return;
             if (Rules.Has("R5") && Winner < 0 && Rules.Once("R5")) Draw(0, 1);
         }
+
+        // ---------------------------------------------------------------- optional encounter rules
+
+        private readonly bool[] forgeShielded = new bool[2];
+
+        /// <summary>Applies the starting-board rule of an optional encounter (called once the match is built).</summary>
+        private void ApplyEncounterStart()
+        {
+            switch (Rules.EncounterId)
+            {
+                case "O01": // The Frost Ford: you begin with a quiet Site in each lane.
+                    Place(Catalog.Get("A08"), 0, 0);
+                    Place(Catalog.Get("M08"), 0, 1);
+                    break;
+                case "O02": // The Toll at Gjoll: the enemy begins with a Guard in each lane.
+                    Place(Catalog.Get("A01"), 1, 0);
+                    Place(Catalog.Get("A01"), 1, 1);
+                    break;
+                case "O05": // The Long Ledger: both sides begin with a Guard in the East lane.
+                    Place(Catalog.Get("A01"), 0, 1);
+                    Place(Catalog.Get("A01"), 1, 1);
+                    break;
+            }
+        }
+
+        /// <summary>The Buried Forge: the first unit each side puts on the board gains Shield.</summary>
+        private void ForgeShield(Piece placed)
+        {
+            if (placed == null || Rules.EncounterId != "O03" || placed.Card.Kind != Kind.Unit || forgeShielded[placed.Side]) return;
+            forgeShielded[placed.Side] = true;
+            placed.Shield = true;
+        }
     }
 }

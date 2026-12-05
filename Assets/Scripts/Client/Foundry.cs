@@ -10,8 +10,37 @@ namespace Wolfsun
         private readonly System.Collections.Generic.Dictionary<(Color, Color, bool), Texture2D> gradients = new System.Collections.Generic.Dictionary<(Color, Color, bool), Texture2D>();
         private string HeroArt(string id)
         {
+            var bust = "HeroBusts/" + id;
+            if (Texture(bust) != null) return bust;
             var path = Foundry + "Hero-" + id;
             return Texture(path) != null ? path : "Units/" + id;
+        }
+
+        private string HeroFrameArt(string id)
+        {
+            string path = Foundry + "HeroFrame-" + id;
+            if (Texture(path) != null) return path;
+            string factionFrame = Foundry + "HeroFrame-" + Faction.Of(Hero.Info(id).Faction).LeaderId;
+            return Texture(factionFrame) != null ? factionFrame : Foundry + "HeroFrame";
+        }
+
+        private char heroPickerFaction;
+        private char HeroPickerFaction => heroPickerFaction == '\0' ? Hero.Info(profile.hero).Faction : heroPickerFaction;
+
+        private static string FactionEmblem(char faction) => "FactionEmblems/" + faction;
+
+        private void DrawHeroFactionTabs(float x, float y, float width)
+        {
+            float cell = width / Faction.All.Length;
+            for (int i = 0; i < Faction.All.Length; i++)
+            {
+                var faction = Faction.All[i];
+                TableButton(faction.Name, x + i * cell, y, cell - 5, 30, () =>
+                {
+                    heroPickerFaction = faction.Letter;
+                    Render();
+                }, true, faction.Letter == HeroPickerFaction, icon: FactionEmblem(faction.Letter));
+            }
         }
 
         private void Gradient(Transform parent, string name, float x, float y, float w, float h, Color from, Color to, bool vertical)
@@ -31,14 +60,19 @@ namespace Wolfsun
             graphic.raycastTarget = false;
         }
 
-        private void Medal(Transform parent, string type, string value, float x, float y, float size, int fontSize)
+        private void Medal(Transform parent, string type, string value, float x, float y, float size, int fontSize, Color? numeral = null)
         {
             Picture(parent, Foundry + type, x, y, size, size);
             // Dead-center the numeral in the gem — outlined for HS readability.
-            var num = Label(parent, value, x, y, size, size, fontSize, White, false, TextAnchor.MiddleCenter);
+            // Attack, Health and Cost are gameplay-critical once the medal is large enough to hold 22px.
+            bool micro = size < 36f;
+            bool critical = !micro && (type == "Attack" || type == "Health" || type == "Cost");
+            int face = fontSize;
+            if (!micro) face = Mathf.Max(face, critical ? CriticalTextFloor : BodyTextFloor);
+            var num = Label(parent, value, x, y + (type == "Health" ? size * .08f : 0f), size, size, face, numeral ?? White, false, TextAnchor.MiddleCenter, micro, critical);
             num.resizeTextForBestFit = true;
-            num.resizeTextMinSize = Mathf.Max(8, fontSize - 8);
-            num.resizeTextMaxSize = fontSize;
+            num.resizeTextMinSize = micro ? Mathf.Max(8, fontSize - 8) : face;
+            num.resizeTextMaxSize = face;
             num.horizontalOverflow = HorizontalWrapMode.Overflow;
             num.verticalOverflow = VerticalWrapMode.Truncate;
             num.fontStyle = FontStyle.Bold;
@@ -92,6 +126,33 @@ namespace Wolfsun
                 yield return null;
             }
             if (sweep) sweep.color = Color.clear;
+        }
+
+        private IEnumerator ResolveArt(RectTransform layer, string cardId, Vector2 at, float width)
+        {
+            if (!layer) yield break;
+            string path = "ResolveEffects/" + cardId;
+            if (Texture(path) == null) yield break;
+            var art = Pic(layer, path, 0, 0, width, width);
+            art.rectTransform.pivot = new Vector2(.5f, .5f);
+            art.rectTransform.anchoredPosition = at;
+            if (reduceMotion)
+            {
+                yield return new WaitForSecondsRealtime(.24f);
+            }
+            else
+            {
+                const float duration = .46f;
+                for (float time = 0; time < duration && art; time += Time.unscaledDeltaTime)
+                {
+                    float phase = time / duration;
+                    float scale = Mathf.Lerp(.62f, 1.16f, 1f - (1f - phase) * (1f - phase));
+                    art.rectTransform.localScale = Vector3.one * scale;
+                    art.color = new Color(1f, 1f, 1f, 1f - phase * phase);
+                    yield return null;
+                }
+            }
+            if (art) Destroy(art.gameObject);
         }
 
         private IEnumerator CardImpact(RectTransform layer, Card card, Vector2 position, bool strike)
