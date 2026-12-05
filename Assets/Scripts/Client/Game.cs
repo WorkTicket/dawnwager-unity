@@ -273,13 +273,15 @@ namespace Wolfsun
             if(target){group.alpha=1f;target.anchoredPosition=Vector2.zero;}
             foreach(var extra in extras)if(extra)extra.alpha=1f;
         }
+        private readonly System.Collections.Generic.HashSet<string> missingTextures = new System.Collections.Generic.HashSet<string>();
         private Texture2D Texture(string name)
         {
-            if (!textures.TryGetValue(name, out var tex) || tex == null)
-            {
-                tex = Resources.Load<Texture2D>("Art/" + name);
-                textures[name] = tex;
-            }
+            if (textures.TryGetValue(name, out var tex) && tex != null) return tex;
+            // Art that does not exist is remembered, so a board redraw does not hit Resources for it again every time.
+            if (missingTextures.Contains(name)) return null;
+            tex = Resources.Load<Texture2D>("Art/" + name);
+            if (tex == null) missingTextures.Add(name);
+            else textures[name] = tex;
             return tex;
         }
         private AudioClip Clip(string name)
