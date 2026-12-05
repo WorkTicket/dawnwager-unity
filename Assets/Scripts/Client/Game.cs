@@ -374,7 +374,33 @@ namespace Wolfsun
             score=score2;score2=outgoing;
             musicFade=null;
         }
+        // How often and how long the screen is rebuilt; the F9 tour writes this into its report so a Unity run gives real numbers.
+        private int renderCount, battleRenderCount, renderRequests;
+        private double renderMsTotal, battleRenderMsTotal, renderMsMax;
+        private bool renderWanted;
+
+        /// <summary>
+        /// Ask for a rebuild at the end of this frame. Several requests in one frame cost one rebuild. Use it from click
+        /// handlers that do nothing with the new screen afterwards; code that needs the new pieces at once calls Render().
+        /// </summary>
+        private void RenderSoon() { renderRequests++; renderWanted = true; }
+
         private void Render()
+        {
+            renderWanted = false;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            RenderNow();
+            watch.Stop();
+            double ms = watch.Elapsed.TotalMilliseconds;
+            renderCount++; renderMsTotal += ms; if (ms > renderMsMax) renderMsMax = ms;
+            if (page == Page.Battle) { battleRenderCount++; battleRenderMsTotal += ms; }
+        }
+
+        private string RenderReport() =>
+            "Rebuilds: " + renderCount + " (" + battleRenderCount + " on the battle board), " + renderRequests + " deferred requests, " +
+            (renderCount > 0 ? (renderMsTotal / renderCount).ToString("0.0") : "0") + " ms average, " + renderMsMax.ToString("0.0") + " ms worst.";
+
+        private void RenderNow()
         {
             CancelDrag();
             ClearCardPreview();

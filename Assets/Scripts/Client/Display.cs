@@ -83,6 +83,7 @@ namespace Wolfsun
         private void LateUpdate()
         {
             if (viewport && viewportSize != viewport.rect.size) ResizeArtwork();
+            if (renderWanted) Render();
         }
 
         private void ResizeArtwork()

@@ -53,6 +53,7 @@ namespace Wolfsun
                 foreach (var line in LayoutProblems()) report.AppendLine(line);
                 yield return null;
             }
+            report.AppendLine("\n== Rendering").AppendLine(RenderReport());
             File.WriteAllText(Path.Combine(dir, "report.txt"), report.ToString());
             Debug.Log("Screen tour saved to " + dir);
             touring = false;

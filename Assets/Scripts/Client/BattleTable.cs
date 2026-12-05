@@ -83,7 +83,7 @@ namespace Wolfsun
 
         private void DrawLeftHud()
         {
-            TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); Render(); });
+            TextLink("Menu", 40, 20, 200, 34, 22, new Color32(207, 213, 216, 255), () => { settings = true; UiSound("open"); RenderSoon(); });
             TextLink("Rules", 40, 54, 200, 32, 18, Muted, () => OpenRules(), false);
             // One quiet panel holds the match state top to bottom: round, seals, turn (with the clock), prophecy, then the last events.
             ChromePanel(Hud, "Match panel", 24, 100, 282, 424, "Panel");
@@ -103,7 +103,7 @@ namespace Wolfsun
             if (fresh != null)
             {
                 string id = fresh.Card.Id;
-                Click(note.rectTransform, () => { inspected = id; UiSound("open"); Render(); }, true, note).transition = Selectable.Transition.None;
+                Click(note.rectTransform, () => { inspected = id; UiSound("open"); RenderSoon(); }, true, note).transition = Selectable.Transition.None;
                 BindPreview(note.rectTransform, id, null);
             }
         }
@@ -432,7 +432,7 @@ namespace Wolfsun
             SafeText(Hud, "Costs " + match.Cost(Me, card) + " — this cannot be undone.", 680, 500, 560, 34, 20, Muted, false, TextAnchor.MiddleCenter, 12);
             var go = pendingPlay;
             TableButton("Play", 700, 560, 240, 64, () => { pendingPlay = null; CommitMoveNow(go); }, true, true);
-            TableButton("Cancel", 980, 560, 240, 64, () => { pendingPlay = null; UiSound("close"); Render(); });
+            TableButton("Cancel", 980, 560, 240, 64, () => { pendingPlay = null; UiSound("close"); RenderSoon(); });
         }
 
         private void CommitMoveNow(Move move)
@@ -483,7 +483,7 @@ namespace Wolfsun
             Render();
         }
 
-        private void SelectInfo(string id) { inspected = id; UiSound("open"); Render(); }
+        private void SelectInfo(string id) { inspected = id; UiSound("open"); RenderSoon(); }
 
         /// <summary>Marks an area as a card: hover preview, right-click inspect and an optional click action.</summary>
         private void CardTarget(RectTransform area, string id, Action click, bool fromHand = false, Piece piece = null, bool canPlay = false)
@@ -646,7 +646,7 @@ namespace Wolfsun
             };
             var enter = relay.Enter;
             relay.Enter = () => { hoverToken++; hoveredHand = card; enter(); };
-            relay.RightClick = _ => { inspected = id; UiSound("open"); Render(); };
+            relay.RightClick = _ => { inspected = id; UiSound("open"); RenderSoon(); };
         }
 
         private RectTransform hoveredHand;
