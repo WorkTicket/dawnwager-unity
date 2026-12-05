@@ -110,7 +110,7 @@ namespace Wolfsun
         /// <summary>How weak the first skirmish deck is, as a share of the card pool skipped from the top (0 = full strength from the start).</summary>
         /// <summary>First and last skirmish deck strength per chapter (0 weakest, 1 the faction's best). Tuned so each chapter climbs evenly against the cards the player has by then.</summary>
         private static readonly float[] SkirmishDeckLow = { .10f, .50f, .55f, .50f, .70f, .55f };
-        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .88f, .80f, 1.0f, .84f };
+        private static readonly float[] SkirmishDeckHigh = { .60f, .82f, .91f, .80f, .90f, .84f };
 
         private static float CardQuality(Card card)
         {
@@ -139,7 +139,7 @@ namespace Wolfsun
         /// <summary>Per-chapter nudge to skirmish Bastion health, because factions differ in how hard their cards hit.</summary>
         private static readonly int[] SkirmishHealthBonus = { 0, 0, 3, -2, 4, 0 };
         /// <summary>Boss deck strength, 0 to 1 of the best deck the faction can build. Negative keeps the themed deck.</summary>
-        private static readonly float[] BossStrength = { -1f, .70f, .85f, .68f, 1f, .74f };
+        private static readonly float[] BossStrength = { -1f, .70f, .85f, .55f, .93f, .74f };
 
         private static string[] QualityDeck(char faction, float strength, bool legends)
         {
